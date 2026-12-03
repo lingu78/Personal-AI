@@ -1,0 +1,184 @@
+import Foundation
+
+/// Per-conversation permission mode (spec section 3.4).
+public enum PermissionMode: String, Sendable, Codable, CaseIterable, Identifiable {
+    /// Every write, shell command and network call needs approval. Reads inside the workspace are free.
+    case ask
+    /// Free reads and writes inside the workspace. Shell and network need approval unless an allow rule matches.
+    case workspace
+    /// No prompts, except for the hard-coded danger list.
+    case auto
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .ask: return "Ask"
+        case .workspace: return "Workspace"
+        case .auto: return "Auto"
+        }
+    }
+
+    public var explanation: String {
+        switch self {
+        case .ask: return "Every write, shell command and network call needs your approval."
+        case .workspace: return "Free reads and writes inside the workspace. Shell and network need approval unless an allow rule matches."
+        case .auto: return "No prompts, except for dangerous actions (deletes, sudo, credentials, unknown hosts, …)."
+        }
+    }
+}
+
+/// A concrete side effect a tool intends to perform. Paths are canonical (symlinks resolved).
+public enum PlannedAction: Sendable, Hashable, Codable {
+    case read(path: String)
+    case list(path: String)
+    /// `existingSize` is nil when the file does not exist yet.
+    case write(path: String, existingSize: Int?)
+    case shell(command: String, workingDirectory: String)
+    case network(url: String)
+    /// A tool provided by an MCP server (its side effects are unknown).
+    case external(server: String, tool: String)
+
+    public var summary: String {
+        switch self {
+        case .read(let path): return "Read \(path)"
+        case .list(let path): return "List \(path)"
+        case .write(let path, let size):
+            if let size { return "Overwrite \(path) (\(size) bytes)" }
+            return "Create \(path)"
+        case .shell(let command, let cwd): return "Run `\(command)` in \(cwd)"
+        case .network(let url): return "Fetch \(url)"
+        case .external(let server, let tool): return "Call MCP tool \(tool) on \(server)"
+        }
+    }
+}
+
+/// Reasons an action always needs approval, in every mode.
+public enum DangerKind: String, Sendable, Codable, CaseIterable {
+    case delete
+    case privilegeEscalation
+    case permissionChange
+    case sensitivePath
+    case pipeToInterpreter
+    case diskFormat
+    case unapprovedHost
+    case privateNetwork
+    case overwriteOutsideWorkspace
+    case obfuscatedCommand
+    case unparseableCommand
+    case untrustedContext
+
+    public var title: String {
+        switch self {
+        case .delete: return "Deletes files"
+        case .privilegeEscalation: return "Elevated privileges"
+        case .permissionChange: return "Changes permissions or ownership"
+        case .sensitivePath: return "Touches credentials or private data"
+        case .pipeToInterpreter: return "Pipes data into an interpreter"
+        case .diskFormat: return "Formats or partitions a disk"
+        case .unapprovedHost: return "Sends data to a host you have not approved"
+        case .privateNetwork: return "Reaches a local or private network address"
+        case .overwriteOutsideWorkspace: return "Overwrites a non-empty file outside the workspace"
+        case .obfuscatedCommand: return "Command is obfuscated or dynamic"
+        case .unparseableCommand: return "Command could not be parsed"
+        case .untrustedContext: return "Follows untrusted web content in this turn"
+        }
+    }
+}
+
+public struct DangerFlag: Sendable, Hashable, Codable {
+    public var kind: DangerKind
+    public var detail: String
+
+    public init(_ kind: DangerKind, _ detail: String) {
+        self.kind = kind
+        self.detail = detail
+    }
+}
+
+/// A user-created rule that pre-approves a class of actions ("always allow `git status`").
+public struct AllowRule: Sendable, Hashable, Codable, Identifiable {
+    public enum Kind: String, Sendable, Codable, CaseIterable {
+        /// Shell command prefix, matched token by token on simple commands only.
+        case shell
+        /// Network host (`example.com`, or `*.example.com` for subdomains).
+        case host
+        /// Tool identifier, e.g. `mcp:github/create_issue`.
+        case tool
+    }
+
+    public var id: UUID
+    public var kind: Kind
+    public var pattern: String
+    public var createdAt: Date
+
+    public init(id: UUID = UUID(), kind: Kind, pattern: String, createdAt: Date = Date()) {
+        self.id = id
+        self.kind = kind
+        self.pattern = pattern
+        self.createdAt = createdAt
+    }
+
+    public var displayText: String {
+        switch kind {
+        case .shell: return "Shell: \(pattern) …"
+        case .host: return "Host: \(pattern)"
+        case .tool: return "Tool: \(pattern)"
+        }
+    }
+}
+
+public enum PermissionDecision: Sendable, Hashable {
+    case allow(reason: String)
+    case ask(reason: String, dangers: [DangerFlag], suggestedRule: AllowRule?)
+    case deny(reason: String)
+
+    public var isAllowed: Bool {
+        if case .allow = self { return true }
+        return false
+    }
+
+    public var reason: String {
+        switch self {
+        case .allow(let reason), .deny(let reason): return reason
+        case .ask(let reason, _, _): return reason
+        }
+    }
+}
+
+/// Everything the permission engine needs to know about the current conversation.
+public struct PermissionContext: Sendable {
+    public var mode: PermissionMode
+    /// Canonical workspace root. Nil means "no workspace": every file action needs approval.
+    public var workspace: URL?
+    public var homeDirectory: URL
+    /// Hosts approved for this conversation ("Allow once" on a network action).
+    public var approvedHosts: Set<String>
+    /// Hosts the user configured (e.g. the search provider); treated as approved.
+    public var implicitlyApprovedHosts: Set<String>
+    public var allowRules: [AllowRule]
+    /// True after untrusted web/MCP content entered the conversation in the current user turn.
+    public var untrustedContentInTurn: Bool
+    /// Canonical directories the agent must never write to (the app's own data, settings, audit log).
+    public var protectedDirectories: [URL]
+
+    public init(
+        mode: PermissionMode,
+        workspace: URL?,
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        approvedHosts: Set<String> = [],
+        implicitlyApprovedHosts: Set<String> = [],
+        allowRules: [AllowRule] = [],
+        untrustedContentInTurn: Bool = false,
+        protectedDirectories: [URL] = []
+    ) {
+        self.mode = mode
+        self.workspace = workspace.map { PathPolicy.canonicalize($0.path) }
+        self.homeDirectory = PathPolicy.canonicalize(homeDirectory.path)
+        self.approvedHosts = Set(approvedHosts.map { $0.lowercased() })
+        self.implicitlyApprovedHosts = Set(implicitlyApprovedHosts.map { $0.lowercased() })
+        self.allowRules = allowRules
+        self.untrustedContentInTurn = untrustedContentInTurn
+        self.protectedDirectories = protectedDirectories.map { PathPolicy.canonicalize($0.path) }
+    }
+}
