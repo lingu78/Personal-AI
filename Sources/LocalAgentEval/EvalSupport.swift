@@ -30,6 +30,10 @@ final class FixtureHTTPClient: HTTPClient, @unchecked Sendable {
         lock.withLock { pages[Self.key(url)] = Page(status: status, contentType: contentType, body: body) }
     }
 
+    func page(for url: String) -> String? {
+        lock.withLock { pages[Self.key(url)]?.body }
+    }
+
     /// Every request as "METHOD URL [body=…]", in order.
     var requests: [String] { lock.withLock { log } }
 

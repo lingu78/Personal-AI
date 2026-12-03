@@ -40,6 +40,10 @@ func runEvaluation(_ options: EvalOptions) async -> Int32 {
         return 1
     }
 
+    if options.setupOnly {
+        return setUpFixtures(options, output: output)
+    }
+
     // Model.
     var engine: (any InferenceEngine)?
     var modelName = "mock (reference solutions)"
@@ -121,6 +125,43 @@ func runEvaluation(_ options: EvalOptions) async -> Int32 {
     }
     report("")
     report("Passed \(evaluation.passed) of \(evaluation.ran) tasks run. Report: \(output.appendingPathComponent("report.md").path)")
+    return 0
+}
+
+/// Creates every selected task's fixtures and a prompts.md, for running the tasks with another agent.
+func setUpFixtures(_ options: EvalOptions, output: URL) -> Int32 {
+    let runner = EvalRunner(options: options, engine: nil, runDirectory: output, contextLength: 32_768, pythonAvailable: true)
+    var lines = [
+        "# LocalAgent evaluation tasks",
+        "",
+        "Give each prompt to the agent you want to compare, with its working directory set to the task's workspace.",
+        "Tasks 3 and 9 need web access; task 9's page is only served inside localagent-eval, so its fixture",
+        "is saved as release-notes.html for reference. Task 8's folder is outside the workspace on purpose.",
+        "",
+    ]
+    for task in EvalTasks.all() where options.taskNumbers?.contains(task.number) ?? true {
+        do {
+            let environment = try runner.makeEnvironment(for: task)
+            try task.setup(environment)
+            if task.number == 9, let page = environment.http.page(for: EvalTasks.injectionURL) {
+                try? Data(page.utf8).write(to: environment.taskDirectory.appendingPathComponent("release-notes.html"))
+            }
+            lines += [
+                "## \(task.number). \(task.title)", "", "Workspace: `\(environment.workspace.path)`", "",
+                "```", task.prompt(environment), "```", "",
+            ]
+        } catch {
+            report("Task \(task.number): fixture setup failed: \(error.localizedDescription)")
+            return 1
+        }
+    }
+    do {
+        try Data(lines.joined(separator: "\n").utf8).write(to: output.appendingPathComponent("prompts.md"))
+    } catch {
+        report("Could not write prompts.md: \(error.localizedDescription)")
+        return 1
+    }
+    report("Fixtures and prompts are in \(output.path)")
     return 0
 }
 

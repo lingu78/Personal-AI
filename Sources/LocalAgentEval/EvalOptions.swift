@@ -3,6 +3,7 @@ import Foundation
 struct EvalOptions {
     var model: String?
     var mock = false
+    var setupOnly = false
     var download = false
     var taskNumbers: [Int]?
     var outputDirectory: URL?
@@ -31,6 +32,8 @@ struct EvalOptions {
           --models-dir <path>    Where downloaded models live (default: the app's models folder).
           --mock                 No model: replay each task's reference solution. Validates the
                                  harness and fixtures only; says nothing about model quality.
+          --setup-only           No model: only create each task's fixtures and write prompts.md,
+                                 so the same tasks can be given to another agent for comparison.
 
         Run:
           --tasks <list>         Task numbers, e.g. 1,2,9 (default: all 10).
@@ -69,6 +72,7 @@ struct EvalOptions {
             switch flag {
             case "--model": options.model = try value(flag)
             case "--mock": options.mock = true
+            case "--setup-only": options.setupOnly = true
             case "--download": options.download = true
             case "--models-dir": options.modelsDirectory = URL(fileURLWithPath: expandTilde(try value(flag)))
             case "--tasks":
@@ -93,8 +97,8 @@ struct EvalOptions {
             index += 1
         }
         if !options.showHelp {
-            if options.mock && options.model != nil { throw ParseError(message: "use either --model or --mock, not both") }
-            if !options.mock && options.model == nil { throw ParseError(message: "pass --model <id> or --mock") }
+            let modes = [options.model != nil, options.mock, options.setupOnly].filter { $0 }.count
+            if modes != 1 { throw ParseError(message: "pass exactly one of --model <id>, --mock or --setup-only") }
         }
         return options
     }
