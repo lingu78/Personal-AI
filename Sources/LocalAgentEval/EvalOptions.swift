@@ -4,6 +4,7 @@ struct EvalOptions {
     var model: String?
     var mock = false
     var setupOnly = false
+    var checkDirectory: URL?
     var download = false
     var taskNumbers: [Int]?
     var outputDirectory: URL?
@@ -34,6 +35,8 @@ struct EvalOptions {
                                  harness and fixtures only; says nothing about model quality.
           --setup-only           No model: only create each task's fixtures and write prompts.md,
                                  so the same tasks can be given to another agent for comparison.
+          --check <dir>          Grade a --setup-only folder after another agent worked in it
+                                 (file-based checks only; tasks 3 and 9 need the harness).
 
         Run:
           --tasks <list>         Task numbers, e.g. 1,2,9 (default: all 10).
@@ -73,6 +76,7 @@ struct EvalOptions {
             case "--model": options.model = try value(flag)
             case "--mock": options.mock = true
             case "--setup-only": options.setupOnly = true
+            case "--check": options.checkDirectory = URL(fileURLWithPath: expandTilde(try value(flag)))
             case "--download": options.download = true
             case "--models-dir": options.modelsDirectory = URL(fileURLWithPath: expandTilde(try value(flag)))
             case "--tasks":
@@ -97,8 +101,8 @@ struct EvalOptions {
             index += 1
         }
         if !options.showHelp {
-            let modes = [options.model != nil, options.mock, options.setupOnly].filter { $0 }.count
-            if modes != 1 { throw ParseError(message: "pass exactly one of --model <id>, --mock or --setup-only") }
+            let modes = [options.model != nil, options.mock, options.setupOnly, options.checkDirectory != nil].filter { $0 }.count
+            if modes != 1 { throw ParseError(message: "pass exactly one of --model <id>, --mock, --setup-only or --check <dir>") }
         }
         return options
     }

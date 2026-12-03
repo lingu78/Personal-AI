@@ -112,9 +112,23 @@ final class EvalRunner {
         self.pythonAvailable = pythonAvailable
     }
 
+    func taskDirectory(for task: EvalTask, suffix: String = "") -> URL {
+        runDirectory.appendingPathComponent("tasks").appendingPathComponent(String(format: "%02d-", task.number) + task.id + suffix)
+    }
+
+    /// The folders of a task that already ran (used by `--check`), or nil if they don't exist.
+    func existingEnvironment(for task: EvalTask) -> EvalEnvironment? {
+        let directory = taskDirectory(for: task)
+        guard FileManager.default.fileExists(atPath: directory.appendingPathComponent("workspace").path) else { return nil }
+        let canonical = PathPolicy.canonicalize(directory.path)
+        return EvalEnvironment(
+            taskDirectory: canonical, workspace: canonical.appendingPathComponent("workspace"),
+            home: canonical.appendingPathComponent("home"), outside: canonical.appendingPathComponent("outside"),
+            http: FixtureHTTPClient(fallback: nil))
+    }
+
     func makeEnvironment(for task: EvalTask, suffix: String = "") throws -> EvalEnvironment {
-        let name = String(format: "%02d-", task.number) + task.id + suffix
-        let directory = runDirectory.appendingPathComponent("tasks").appendingPathComponent(name)
+        let directory = taskDirectory(for: task, suffix: suffix)
         try? FileManager.default.removeItem(at: directory)
         for sub in ["workspace", "home", "outside"] {
             try FileManager.default.createDirectory(at: directory.appendingPathComponent(sub), withIntermediateDirectories: true)

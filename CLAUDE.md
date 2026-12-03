@@ -1,0 +1,112 @@
+# CLAUDE.md
+
+Guidance for working on LocalAgent: a native macOS (SwiftUI, Swift 6 toolchain, macOS 15+)
+chat assistant and agent that runs the model locally with MLX Swift.
+
+Read `docs/PLAN.md` for decisions and their reasons, `docs/STATUS.md` for what works and
+what is unverified, and `docs/SECURITY.md` for the threat model.
+
+## Commands
+
+```bash
+swift test                                    # core + store tests (also run on Linux)
+swift test --filter PermissionEngineTests     # one test class
+scripts/build-app.sh [Debug|Release]          # build/LocalAgent.app via xcodebuild, Hardened Runtime
+scripts/run-eval.sh --mock                    # build localagent-eval and validate the harness
+scripts/run-eval.sh --model <repo> --tasks 1,9
+```
+
+- The app and the eval CLI must be built with Xcode or `xcodebuild`. Plain `swift build`
+  cannot compile MLX's Metal shaders.
+- Xcode 26+ is required (swift-tools-version 6.2), plus
+  `xcodebuild -downloadComponent MetalToolchain`.
+
+## Layout
+
+| Target | Language mode | Notes |
+|---|---|---|
+| `LocalAgentCore` | Swift 6 | Agent loop, tools, permissions, catalog, downloader, web, server logic. **No AppKit, SwiftUI, Network.framework or MLX**: must build on Linux. Use `#if canImport(Darwin)` for macOS-only pieces (PDFKit, URLSession streaming) with a Linux fallback that throws. |
+| `LocalAgentStore` | Swift 6 | GRDB persistence. Migrations are append-only (`v1`, `v2`, …); never edit a shipped migration. |
+| `LocalAgentMLX` | Swift 5 | The only file that touches `mlx-swift-lm`. Upgrades of MLX happen here. |
+| `LocalAgentMCP` | Swift 5 | MCP stdio client; MCP tools become `AgentTool`s. |
+| `LocalAgent` | Swift 5 | SwiftUI app: `AppModel` (`@Observable`, main actor) and views. |
+| `LocalAgentEval` | Swift 5 | `localagent-eval`: 10 tasks, fixtures, checks, report. |
+
+The glue targets use Swift 5 mode on purpose (see PLAN §7.5). Don't switch them to Swift 6
+without building on a Mac.
+
+## Rules that must not be broken
+
+These come from the product spec. A change that weakens one of them is a bug, even if
+tests pass.
+
+1. **One choke point.** Every tool call goes `AgentTool.plan` → `PermissionEngine.evaluate` →
+   approval (if asked) → `AgentTool.execute` → audit entry, all inside `ToolExecutor.run`.
+   Nothing else calls `execute`. `plan` has no side effects and must describe everything
+   `execute` will do (canonical paths, exact command, URL, diff). `execute` must not do more
+   than its plan.
+2. **Canonicalize before checking.** Paths go through `PathPolicy.canonicalize` (resolves
+   `~`, `..` and symlinks, including dangling ones) before any permission decision.
+   `PathPolicy.isInside` matches whole components (`/ws` does not contain `/ws-other`).
+3. **Always ask, in every mode, Auto included:**
+   - deletes (`rm`, `trash`, `git clean`, `mv` of files outside the workspace, overwriting
+     non-empty files outside the workspace),
+   - `sudo` and other privilege escalation,
+   - `chmod`/`chown`/ACL changes,
+   - `~/.ssh`, keychains, browser profiles and credential files,
+   - `curl … | sh` patterns,
+   - disk formatting,
+   - hosts not approved in the conversation, and private-network hosts,
+   - commands the analyzer cannot parse.
+
+   Dangerous actions never get an "Always allow" rule. Allow rules match simple commands
+   only, token by token.
+4. **Untrusted content.** File, shell, web and MCP output reaches the model wrapped by
+   `PromptBuilder.toolMessageContent` as `<untrusted_content>`, and wrapper tags inside the
+   content are neutralized. Web and MCP results set `taintsTurn`. After that, shell
+   commands and file writes in Workspace mode need approval for the rest of the turn.
+   Tool output can never change permissions, rules or settings.
+5. **LocalAgent's own data is off limits.** Writes to `~/Library/Application Support/LocalAgent`
+   (database, audit log, models) are denied outright, not prompted.
+6. **Shell hygiene.** `run_shell` uses a scrubbed environment (`ProcessRunner.scrubbedEnvironment`;
+   nothing inherited from the app except `USER`), its own process group, a timeout that
+   kills the group, and an output cap that keeps the head and tail.
+7. **Local server.** It binds to `127.0.0.1` only, rejects non-loopback `Host` headers and
+   any `Origin` that is not explicitly allowed, rejects CORS preflight, compares API keys
+   in constant time, and never executes tools.
+8. **No telemetry.** The only network traffic is: model downloads, `fetch_url`/`web_search`
+   calls the user allowed, and user-configured MCP servers. Don't add analytics, crash
+   reporters or update checks.
+9. **No secrets in code or settings files.** API keys go in the Keychain (`KeychainStore`).
+10. **No force-unwraps in production paths** without a comment saying why they can't fail.
+11. **Hardened Runtime, no App Sandbox** (needed for general file and shell access).
+    Don't add entitlements without documenting them in `docs/SECURITY.md`.
+
+## Conventions
+
+- Dependencies are pinned to exact versions in `Package.swift`. Upgrade deliberately, one
+  at a time, and re-read the dependency's changelog. `mlx-swift-lm` breaks APIs between
+  majors.
+- New tools: implement `AgentTool` in `LocalAgentCore/Tools`, give `plan` precise
+  `PlannedAction`s, mark results from outside sources `isUntrusted` (and `taintsTurn`
+  for web/MCP), and register the tool in `ToolRegistry.builtIn()`. Add tests for argument
+  validation and for the permission decision.
+- New danger patterns: add them to `ShellAnalyzer` with a test in `PermissionEngineTests`
+  showing that the command asks even in Auto mode.
+- Keep `MockEngine` able to script any new `GenerationEvent`, so the agent loop stays
+  testable without a model.
+- UI: every control needs an accessibility label when its text isn't self-explanatory. Use
+  semantic colors so dark mode works. Keyboard shortcuts for primary actions.
+- Errors shown to users say what happened and what to do; errors returned to the model say
+  how to fix the call.
+- Update `docs/STATUS.md` when a milestone item changes state. Report eval results as
+  they are, including failures.
+
+## Tests
+
+- `Tests/LocalAgentCoreTests`: permission engine (traversal, symlinks, quoting tricks,
+  danger list), argument validation, tool-call parsers (fixtures in `Fixtures/`), catalog
+  selection, tools and shell runner, agent loop (with `MockEngine`), HTTP parser and server
+  security, support code.
+- `Tests/LocalAgentStoreTests`: persistence.
+- The eval harness (`--mock`) is the integration check for the whole tool chain.

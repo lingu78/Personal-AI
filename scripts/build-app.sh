@@ -33,7 +33,11 @@ for lib in "$PRODUCTS"/*.metallib; do
   cp "$lib" "$APP/Contents/MacOS/"
 done
 
-codesign --force --deep --options runtime \
+# Notarization needs a secure timestamp; ad hoc signatures can't have one.
+TIMESTAMP=()
+if [ "$IDENTITY" != "-" ]; then TIMESTAMP=(--timestamp); fi
+
+codesign --force --deep --options runtime ${TIMESTAMP[@]+"${TIMESTAMP[@]}"} \
   --entitlements "$ROOT/Sources/LocalAgent/Support/LocalAgent.entitlements" \
   --sign "$IDENTITY" "$APP"
 

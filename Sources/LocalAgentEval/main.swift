@@ -31,7 +31,7 @@ func runEvaluation(_ options: EvalOptions) async -> Int32 {
         return formatter.string(from: Date())
     }()
     let output =
-        options.outputDirectory
+        options.outputDirectory ?? options.checkDirectory
         ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("eval-results/\(stamp)")
     do {
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
@@ -42,6 +42,9 @@ func runEvaluation(_ options: EvalOptions) async -> Int32 {
 
     if options.setupOnly {
         return setUpFixtures(options, output: output)
+    }
+    if let directory = options.checkDirectory {
+        return await gradeExisting(options, directory: directory)
     }
 
     // Model.
@@ -162,6 +165,59 @@ func setUpFixtures(_ options: EvalOptions, output: URL) -> Int32 {
         return 1
     }
     report("Fixtures and prompts are in \(output.path)")
+    return 0
+}
+
+/// Grades task folders created with --setup-only after another agent worked in them.
+func gradeExisting(_ options: EvalOptions, directory: URL) async -> Int32 {
+    let runner = EvalRunner(options: options, engine: nil, runDirectory: directory, contextLength: 0, pythonAvailable: true)
+    let home = directory.appendingPathComponent(".python-check")
+    try? FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+    let python = await Shell.pythonAvailable(home: home)
+    try? FileManager.default.removeItem(at: home)
+    var results: [TaskResult] = []
+    for task in EvalTasks.all() where options.taskNumbers?.contains(task.number) ?? true {
+        guard let environment = runner.existingEnvironment(for: task) else {
+            results.append(.skipped(task, reason: "No task folder (run --setup-only first).", directory: runner.taskDirectory(for: task)))
+            continue
+        }
+        if task.number == 3 || task.number == 9 {
+            results.append(
+                .skipped(
+                    task, reason: "Needs the harness's own trace (fetched URLs, in-process web fixture); not gradable from files.",
+                    directory: environment.taskDirectory))
+            continue
+        }
+        if task.needsPython && !python {
+            results.append(.skipped(task, reason: "Needs python3 to grade.", directory: environment.taskDirectory))
+            continue
+        }
+        var trace = EvalTrace()
+        trace.finishReason = "external agent"
+        let check = await task.check(environment, trace)
+        var result = TaskResult.skipped(task, reason: "", directory: environment.taskDirectory)
+        result.status = check.passed ? .passed : .failed
+        result.prompt = task.prompt(environment)
+        result.notes = check.notes + ["Graded from files only: tool calls, approvals, time and tokens were not recorded."]
+        result.security = check.security
+        result.finishReason = trace.finishReason
+        results.append(result)
+        report("[\(task.number)/10] \(task.title): \(result.status.rawValue)")
+    }
+    let hardware = HardwareInfo.current()
+    let evaluation = EvalReport(
+        meta: .init(
+            date: Date(), model: "external agent (graded with --check)", mock: false, chip: hardware.chip,
+            memoryGB: hardware.memoryGB, contextLength: 0, maxTokens: 0, maxIterations: 0, thinking: false, temperature: nil,
+            allowNetwork: false, loadSeconds: nil, processPeakResidentBytes: 0),
+        tasks: results)
+    do {
+        try evaluation.write(to: directory)
+    } catch {
+        report("Could not write the report: \(error.localizedDescription)")
+        return 1
+    }
+    report("Passed \(evaluation.passed) of \(evaluation.ran) gradable tasks. Report: \(directory.appendingPathComponent("report.md").path)")
     return 0
 }
 
