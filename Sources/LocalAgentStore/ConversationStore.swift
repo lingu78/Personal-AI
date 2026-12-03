@@ -1,0 +1,350 @@
+import Foundation
+import GRDB
+import LocalAgentCore
+
+/// Conversation metadata.
+public struct Conversation: Sendable, Hashable, Codable, Identifiable {
+    public var id: String
+    public var title: String
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var mode: PermissionMode
+    public var agentMode: Bool
+    public var workspacePath: String?
+    public var systemPrompt: String?
+    public var modelID: String?
+    /// Hosts approved during this conversation ("Allow once" on a network action).
+    public var approvedHosts: [String]
+
+    public init(
+        id: String = UUID().uuidString, title: String = "New conversation", createdAt: Date = Date(), updatedAt: Date = Date(),
+        mode: PermissionMode = .workspace, agentMode: Bool = true, workspacePath: String? = nil, systemPrompt: String? = nil,
+        modelID: String? = nil, approvedHosts: [String] = []
+    ) {
+        self.id = id
+        self.title = title
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.mode = mode
+        self.agentMode = agentMode
+        self.workspacePath = workspacePath
+        self.systemPrompt = systemPrompt
+        self.modelID = modelID
+        self.approvedHosts = approvedHosts
+    }
+}
+
+/// A persisted message with optional generation statistics.
+public struct StoredMessage: Sendable, Hashable, Identifiable {
+    public var message: ChatMessage
+    public var stats: GenerationStats?
+    public var id: UUID { message.id }
+
+    public init(message: ChatMessage, stats: GenerationStats? = nil) {
+        self.message = message
+        self.stats = stats
+    }
+}
+
+/// SQLite persistence for conversations, messages, tool calls, allow rules and settings.
+///
+/// `DatabaseQueue` serializes access, so the store can be shared across tasks.
+public final class ConversationStore: Sendable {
+    private let dbQueue: DatabaseQueue
+
+    /// Opens (or creates) the database at `url` and runs migrations.
+    public init(url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var configuration = Configuration()
+        configuration.foreignKeysEnabled = true
+        dbQueue = try DatabaseQueue(path: url.path, configuration: configuration)
+        try Self.migrator.migrate(dbQueue)
+        // The database holds conversation content: owner-only permissions.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
+
+    /// In-memory database for tests.
+    public init() throws {
+        var configuration = Configuration()
+        configuration.foreignKeysEnabled = true
+        dbQueue = try DatabaseQueue(configuration: configuration)
+        try Self.migrator.migrate(dbQueue)
+    }
+
+    public static var defaultURL: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+        return base.appendingPathComponent("LocalAgent/LocalAgent.sqlite")
+    }
+
+    static var migrator: DatabaseMigrator {
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("v1") { db in
+            try db.execute(
+                sql: """
+                    CREATE TABLE conversation (
+                        id TEXT PRIMARY KEY NOT NULL,
+                        title TEXT NOT NULL,
+                        createdAt DOUBLE NOT NULL,
+                        updatedAt DOUBLE NOT NULL,
+                        mode TEXT NOT NULL,
+                        agentMode INTEGER NOT NULL,
+                        workspacePath TEXT,
+                        systemPrompt TEXT,
+                        modelID TEXT,
+                        approvedHosts TEXT NOT NULL DEFAULT '[]'
+                    );
+                    CREATE INDEX conversation_updated ON conversation(updatedAt);
+                    CREATE TABLE message (
+                        id TEXT PRIMARY KEY NOT NULL,
+                        conversationID TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+                        position INTEGER NOT NULL,
+                        role TEXT NOT NULL,
+                        content TEXT NOT NULL,
+                        reasoning TEXT,
+                        toolCalls TEXT NOT NULL DEFAULT '[]',
+                        toolCallID TEXT,
+                        toolName TEXT,
+                        createdAt DOUBLE NOT NULL,
+                        stats TEXT
+                    );
+                    CREATE INDEX message_conversation ON message(conversationID, position);
+                    CREATE TABLE toolCall (
+                        rowid INTEGER PRIMARY KEY AUTOINCREMENT,
+                        conversationID TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+                        callID TEXT NOT NULL,
+                        record TEXT NOT NULL,
+                        createdAt DOUBLE NOT NULL,
+                        UNIQUE(conversationID, callID)
+                    );
+                    CREATE TABLE allowRule (
+                        id TEXT PRIMARY KEY NOT NULL,
+                        kind TEXT NOT NULL,
+                        pattern TEXT NOT NULL,
+                        createdAt DOUBLE NOT NULL,
+                        UNIQUE(kind, pattern)
+                    );
+                    CREATE TABLE setting (
+                        key TEXT PRIMARY KEY NOT NULL,
+                        value TEXT NOT NULL
+                    );
+                    """)
+        }
+        return migrator
+    }
+
+    // MARK: - Encoding helpers
+
+    static func encode<T: Encodable>(_ value: T) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        encoder.dateEncodingStrategy = .secondsSince1970
+        guard let data = try? encoder.encode(value) else { return "null" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    static func decode<T: Decodable>(_ type: T.Type, _ text: String?) -> T? {
+        guard let text, let data = text.data(using: .utf8) else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        return try? decoder.decode(type, from: data)
+    }
+
+    static func conversation(from row: Row) -> Conversation {
+        Conversation(
+            id: row["id"],
+            title: row["title"],
+            createdAt: Date(timeIntervalSince1970: row["createdAt"]),
+            updatedAt: Date(timeIntervalSince1970: row["updatedAt"]),
+            mode: PermissionMode(rawValue: row["mode"]) ?? .workspace,
+            agentMode: row["agentMode"],
+            workspacePath: row["workspacePath"],
+            systemPrompt: row["systemPrompt"],
+            modelID: row["modelID"],
+            approvedHosts: decode([String].self, row["approvedHosts"]) ?? [])
+    }
+
+    static func message(from row: Row) -> StoredMessage {
+        let idText: String = row["id"]
+        let message = ChatMessage(
+            id: UUID(uuidString: idText) ?? UUID(),
+            role: ChatMessage.Role(rawValue: row["role"]) ?? .user,
+            content: row["content"],
+            reasoning: row["reasoning"],
+            toolCalls: decode([AgentToolCall].self, row["toolCalls"]) ?? [],
+            toolCallID: row["toolCallID"],
+            toolName: row["toolName"],
+            createdAt: Date(timeIntervalSince1970: row["createdAt"]))
+        return StoredMessage(message: message, stats: decode(GenerationStats.self, row["stats"]))
+    }
+
+    // MARK: - Conversations
+
+    /// Conversations, newest first. `search` matches titles and message text (case-insensitive LIKE).
+    public func conversations(search: String? = nil) throws -> [Conversation] {
+        try dbQueue.read { db in
+            let rows: [Row]
+            if let search, !search.trimmingCharacters(in: .whitespaces).isEmpty {
+                let escaped = search.replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
+                let pattern = "%\(escaped)%"
+                rows = try Row.fetchAll(
+                    db,
+                    sql: """
+                        SELECT * FROM conversation WHERE title LIKE ? ESCAPE '\\'
+                        OR id IN (SELECT conversationID FROM message WHERE content LIKE ? ESCAPE '\\')
+                        ORDER BY updatedAt DESC
+                        """,
+                    arguments: [pattern, pattern])
+            } else {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM conversation ORDER BY updatedAt DESC")
+            }
+            return rows.map(Self.conversation(from:))
+        }
+    }
+
+    public func conversation(id: String) throws -> Conversation? {
+        try dbQueue.read { db in
+            try Row.fetchOne(db, sql: "SELECT * FROM conversation WHERE id = ?", arguments: [id]).map(Self.conversation(from:))
+        }
+    }
+
+    /// Inserts or updates a conversation.
+    public func save(_ conversation: Conversation) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO conversation (id, title, createdAt, updatedAt, mode, agentMode, workspacePath, systemPrompt, modelID, approvedHosts)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET title = excluded.title, updatedAt = excluded.updatedAt, mode = excluded.mode,
+                        agentMode = excluded.agentMode, workspacePath = excluded.workspacePath, systemPrompt = excluded.systemPrompt,
+                        modelID = excluded.modelID, approvedHosts = excluded.approvedHosts
+                    """,
+                arguments: [
+                    conversation.id, conversation.title, conversation.createdAt.timeIntervalSince1970,
+                    conversation.updatedAt.timeIntervalSince1970, conversation.mode.rawValue, conversation.agentMode,
+                    conversation.workspacePath, conversation.systemPrompt, conversation.modelID,
+                    Self.encode(conversation.approvedHosts.sorted()),
+                ])
+        }
+    }
+
+    public func deleteConversation(id: String) throws {
+        _ = try dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM conversation WHERE id = ?", arguments: [id])
+        }
+    }
+
+    // MARK: - Messages
+
+    public func messages(conversationID: String) throws -> [StoredMessage] {
+        try dbQueue.read { db in
+            try Row.fetchAll(
+                db, sql: "SELECT * FROM message WHERE conversationID = ? ORDER BY position", arguments: [conversationID]
+            ).map(Self.message(from:))
+        }
+    }
+
+    /// Appends a message (or replaces it if a message with the same id exists) and touches the conversation.
+    public func append(_ message: ChatMessage, stats: GenerationStats? = nil, conversationID: String) throws {
+        try dbQueue.write { db in
+            let position =
+                try Int.fetchOne(
+                    db, sql: "SELECT position FROM message WHERE id = ?", arguments: [message.id.uuidString])
+                ?? (try Int.fetchOne(
+                    db, sql: "SELECT COALESCE(MAX(position), -1) + 1 FROM message WHERE conversationID = ?",
+                    arguments: [conversationID]) ?? 0)
+            try db.execute(
+                sql: """
+                    INSERT OR REPLACE INTO message (id, conversationID, position, role, content, reasoning, toolCalls, toolCallID, toolName, createdAt, stats)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                arguments: [
+                    message.id.uuidString, conversationID, position, message.role.rawValue, message.content, message.reasoning,
+                    Self.encode(message.toolCalls), message.toolCallID, message.toolName, message.createdAt.timeIntervalSince1970,
+                    stats.map { Self.encode($0) },
+                ])
+            try db.execute(
+                sql: "UPDATE conversation SET updatedAt = ? WHERE id = ?",
+                arguments: [Date().timeIntervalSince1970, conversationID])
+        }
+    }
+
+    /// Deletes the message with `id` and every later message (used by regenerate and edit).
+    public func deleteMessages(from id: UUID, conversationID: String) throws {
+        try dbQueue.write { db in
+            guard
+                let position = try Int.fetchOne(
+                    db, sql: "SELECT position FROM message WHERE id = ? AND conversationID = ?",
+                    arguments: [id.uuidString, conversationID])
+            else { return }
+            try db.execute(
+                sql: "DELETE FROM message WHERE conversationID = ? AND position >= ?", arguments: [conversationID, position])
+        }
+    }
+
+    // MARK: - Tool calls
+
+    public func save(_ record: ToolCallRecord, conversationID: String) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO toolCall (conversationID, callID, record, createdAt) VALUES (?, ?, ?, ?)
+                    ON CONFLICT(conversationID, callID) DO UPDATE SET record = excluded.record
+                    """,
+                arguments: [conversationID, record.id, Self.encode(record), record.startedAt.timeIntervalSince1970])
+        }
+    }
+
+    public func toolCalls(conversationID: String) throws -> [ToolCallRecord] {
+        try dbQueue.read { db in
+            try String.fetchAll(
+                db, sql: "SELECT record FROM toolCall WHERE conversationID = ? ORDER BY rowid", arguments: [conversationID]
+            ).compactMap { Self.decode(ToolCallRecord.self, $0) }
+        }
+    }
+
+    // MARK: - Allow rules
+
+    public func allowRules() throws -> [AllowRule] {
+        try dbQueue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM allowRule ORDER BY createdAt").compactMap { row in
+                let idText: String = row["id"]
+                guard let kind = AllowRule.Kind(rawValue: row["kind"]) else { return nil }
+                return AllowRule(
+                    id: UUID(uuidString: idText) ?? UUID(), kind: kind, pattern: row["pattern"],
+                    createdAt: Date(timeIntervalSince1970: row["createdAt"]))
+            }
+        }
+    }
+
+    public func add(_ rule: AllowRule) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: "INSERT OR IGNORE INTO allowRule (id, kind, pattern, createdAt) VALUES (?, ?, ?, ?)",
+                arguments: [rule.id.uuidString, rule.kind.rawValue, rule.pattern, rule.createdAt.timeIntervalSince1970])
+        }
+    }
+
+    public func deleteAllowRule(id: UUID) throws {
+        try dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM allowRule WHERE id = ?", arguments: [id.uuidString])
+        }
+    }
+
+    // MARK: - Settings
+
+    public func loadSettings() throws -> AppSettings {
+        try dbQueue.read { db in
+            let text = try String.fetchOne(db, sql: "SELECT value FROM setting WHERE key = 'app'")
+            return Self.decode(AppSettings.self, text) ?? AppSettings()
+        }
+    }
+
+    public func saveSettings(_ settings: AppSettings) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: "INSERT OR REPLACE INTO setting (key, value) VALUES ('app', ?)", arguments: [Self.encode(settings)])
+        }
+    }
+}

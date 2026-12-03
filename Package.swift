@@ -24,6 +24,8 @@ let package = Package(
         // Inference. Default traits are disabled: the FoundationModels bridge needs the
         // macOS 27 SDK and is not used.
         .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.33.0", traits: []),
+        // MLX itself (memory statistics and cache control); same range mlx-swift-lm 3.33.0 requires.
+        .package(url: "https://github.com/ml-explore/mlx-swift", .upToNextMinor(from: "0.33.0")),
         // Tokenizers and Jinja chat templates for mlx-swift-lm.
         .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.4.0"),
         // Persistence.
@@ -62,6 +64,7 @@ let package = Package(
             name: "LocalAgentMLX",
             dependencies: [
                 "LocalAgentCore",
+                .product(name: "MLX", package: "mlx-swift", condition: macOnly),
                 .product(name: "MLXLLM", package: "mlx-swift-lm", condition: macOnly),
                 .product(name: "MLXLMCommon", package: "mlx-swift-lm", condition: macOnly),
                 .product(name: "Tokenizers", package: "swift-transformers", condition: macOnly),

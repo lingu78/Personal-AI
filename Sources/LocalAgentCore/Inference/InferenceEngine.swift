@@ -26,6 +26,8 @@ public enum InferenceError: Error, LocalizedError, Sendable, Equatable {
     case loadFailed(String)
     case generationFailed(String)
     case contextOverflow(promptTokens: Int, contextLength: Int)
+    case modelNotFound(String)
+    case unsupportedPlatform
 
     public var errorDescription: String? {
         switch self {
@@ -34,6 +36,8 @@ public enum InferenceError: Error, LocalizedError, Sendable, Equatable {
         case .generationFailed(let message): return "Generation failed: \(message)"
         case .contextOverflow(let prompt, let context):
             return "The conversation (\(prompt) tokens) exceeds the model's context (\(context) tokens)."
+        case .modelNotFound(let path): return "No complete MLX model was found at \(path)."
+        case .unsupportedPlatform: return "MLX inference needs a Mac with Apple Silicon."
         }
     }
 }
