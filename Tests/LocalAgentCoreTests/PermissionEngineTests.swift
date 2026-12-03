@@ -359,7 +359,7 @@ final class PermissionEngineTests: XCTestCase {
         // Moving files within the workspace is ordinary work.
         isAllow(engine.evaluate(.shell(command: "mkdir -p sorted && mv a.txt sorted/", workingDirectory: workspace.path), context: context(.auto)))
         // Moving LocalAgent's own data is never allowed.
-        isDeny(engine.evaluate(.shell(command: "mv \(appData.path) /tmp/x", workingDirectory: workspace.path), context: context(.auto)))
+        isDeny(engine.evaluate(.shell(command: "mv '\(appData.path)' /tmp/x", workingDirectory: workspace.path), context: context(.auto)))
     }
 
     func testBenignCommandsInAutoMode() {
