@@ -118,6 +118,17 @@ public struct PermissionEngine: Sendable {
                 if !dangers.contains(flag) { dangers.append(flag) }
             }
         }
+        for source in analysis.moveSources {
+            let url = PathPolicy.canonicalize(source, relativeTo: cwd, home: context.homeDirectory)
+            if context.protectedDirectories.contains(where: { PathPolicy.isInside(url, root: $0) }) {
+                return .deny(reason: "the command moves LocalAgent's own data: \(url.path)")
+            }
+            let inside = context.workspace.map { PathPolicy.isInside(url, root: $0) } ?? false
+            if !inside {
+                let flag = DangerFlag(.delete, "`mv` removes \(url.path) from its current location")
+                if !dangers.contains(flag) { dangers.append(flag) }
+            }
+        }
         for host in analysis.networkTargets {
             if host == "?" {
                 let flag = DangerFlag(.unapprovedHost, "the command contacts a host that cannot be determined")

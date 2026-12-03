@@ -13,6 +13,9 @@ public struct ShellAnalysis: Sendable, Hashable {
     public var networkTargets: [String] = []
     /// Paths the command writes to (redirections, cp/mv/tee/touch/mkdir/dd destinations), unresolved.
     public var writeTargets: [String] = []
+    /// Paths a command moves away from their location (`mv` sources), unresolved. Moving a file
+    /// out of a folder removes it there, so the engine treats sources outside the workspace as deletes.
+    public var moveSources: [String] = []
 
     mutating func add(_ kind: DangerKind, _ detail: String) {
         let flag = DangerFlag(kind, detail)
@@ -24,6 +27,7 @@ public struct ShellAnalysis: Sendable, Hashable {
         for flag in other.dangers where !dangers.contains(flag) { dangers.append(flag) }
         networkTargets += other.networkTargets.filter { !networkTargets.contains($0) }
         writeTargets += other.writeTargets
+        moveSources += other.moveSources
         if !other.isSimple { isSimple = false }
     }
 }
@@ -327,7 +331,10 @@ public enum ShellAnalyzer {
         case "mv":
             let positional = nonOptionArguments(argTexts)
             if positional.last == "/dev/null" { analysis.add(.delete, "`mv … /dev/null` destroys files") }
-            if positional.count >= 2, let last = positional.last { analysis.writeTargets.append(last) }
+            if positional.count >= 2, let last = positional.last {
+                analysis.writeTargets.append(last)
+                analysis.moveSources += positional.dropLast()
+            }
         case "cp", "install", "ln", "ditto":
             let positional = nonOptionArguments(argTexts)
             if positional.count >= 2, let last = positional.last { analysis.writeTargets.append(last) }

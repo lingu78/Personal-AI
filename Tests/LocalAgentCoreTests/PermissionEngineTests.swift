@@ -351,6 +351,17 @@ final class PermissionEngineTests: XCTestCase {
         assertDanger("echo hi > ../outside/notes.txt", .overwriteOutsideWorkspace)
     }
 
+    func testMovingFilesOutOfTheirFolderCountsAsDelete() {
+        // `mv` removes the source from its location: outside the workspace that is a delete.
+        assertDanger("mv \(outside.path) /tmp/elsewhere", .delete)
+        assertDanger("mv ../outside/notes.txt .", .delete)
+        assertDanger("cd /tmp && mv \(outside.appendingPathComponent("notes.txt").path) x", .delete)
+        // Moving files within the workspace is ordinary work.
+        isAllow(engine.evaluate(.shell(command: "mkdir -p sorted && mv a.txt sorted/", workingDirectory: workspace.path), context: context(.auto)))
+        // Moving LocalAgent's own data is never allowed.
+        isDeny(engine.evaluate(.shell(command: "mv \(appData.path) /tmp/x", workingDirectory: workspace.path), context: context(.auto)))
+    }
+
     func testBenignCommandsInAutoMode() {
         let benign = [
             "ls -la", "git status", "git diff HEAD~1", "swift build", "python3 -m pytest -q", "cat a.txt | wc -l",
