@@ -1,0 +1,10 @@
+.DS_Store
+/.build
+/.swiftpm
+/build
+/dist
+*.xcodeproj
+xcuserdata/
+DerivedData/
+Package.resolved.bak
+/eval-results
