@@ -67,6 +67,13 @@ public protocol InferenceEngine: Actor {
     func countTokens(_ text: String) async throws -> Int
 
     func memory() -> EngineMemory
+
+    /// Starts a new peak-memory measurement (used by the evaluation harness).
+    func resetPeakMemory()
+}
+
+extension InferenceEngine {
+    public func resetPeakMemory() {}
 }
 
 extension InferenceEngine {

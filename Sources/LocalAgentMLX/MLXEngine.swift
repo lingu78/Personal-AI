@@ -52,6 +52,11 @@ import LocalAgentCore
             EngineMemory(active: MLX.Memory.activeMemory, peak: MLX.Memory.peakMemory, cache: MLX.Memory.cacheMemory)
         }
 
+        public func resetPeakMemory() {
+            // The setter ignores the value and resets MLX's peak counter.
+            MLX.Memory.peakMemory = 0
+        }
+
         public func countTokens(_ text: String) async throws -> Int {
             guard let container else { throw InferenceError.noModelLoaded }
             return await container.encode(text).count
