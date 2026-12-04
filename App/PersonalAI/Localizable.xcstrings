@@ -1,0 +1,4064 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ GB download": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ GB att ladda ner"
+          }
+        }
+      }
+    },
+    "%@ GB · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ GB · %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ GB · %2$@"
+          }
+        }
+      }
+    },
+    "%@ free": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ledigt"
+          }
+        }
+      }
+    },
+    "%@ is downloaded.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ är nedladdad."
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kvar"
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ of %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ av %2$@"
+          }
+        }
+      }
+    },
+    "%@ · Folder: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · Folder: %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Mapp: %2$@"
+          }
+        }
+      }
+    },
+    "%lld percent": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld procent"
+          }
+        }
+      }
+    },
+    "%lld tokens": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld token"
+          }
+        }
+      }
+    },
+    "(created when the server starts)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(skapas när servern startar)"
+          }
+        }
+      }
+    },
+    "4-bit (least memory)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 bitar (minst minne)"
+          }
+        }
+      }
+    },
+    "8-bit (less memory)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 bitar (mindre minne)"
+          }
+        }
+      }
+    },
+    "A few tips to get started:": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Några tips för att komma igång:"
+          }
+        }
+      }
+    },
+    "A message could not be saved: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett meddelande kunde inte sparas: %@"
+          }
+        }
+      }
+    },
+    "AI Model": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modell"
+          }
+        }
+      }
+    },
+    "AI Models": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modeller"
+          }
+        }
+      }
+    },
+    "AI Models…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modeller…"
+          }
+        }
+      }
+    },
+    "AI model: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modell: %@"
+          }
+        }
+      }
+    },
+    "About %@ on a fast connection": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungefär %@ med en snabb anslutning"
+          }
+        }
+      }
+    },
+    "Access": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åtkomst"
+          }
+        }
+      }
+    },
+    "Access token (only for gated models)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åtkomsttoken (bara för skyddade modeller)"
+          }
+        }
+      }
+    },
+    "Action": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åtgärd"
+          }
+        }
+      }
+    },
+    "Activity Log": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivitetslogg"
+          }
+        }
+      }
+    },
+    "Add Server…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till server…"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adress"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avancerat"
+          }
+        }
+      }
+    },
+    "All Models": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla modeller"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåt"
+          }
+        }
+      }
+    },
+    "Allow Access…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ge åtkomst…"
+          }
+        }
+      }
+    },
+    "Allow Once": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåt en gång"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåtet"
+          }
+        }
+      }
+    },
+    "Always Allow": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåt alltid"
+          }
+        }
+      }
+    },
+    "Always Allowed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltid tillåtet"
+          }
+        }
+      }
+    },
+    "Always asked, whatever you choose: deleting files, administrator rights, passwords and keys, and websites you haven't approved.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frågar alltid, vad du än väljer: när filer raderas, vid administratörsrättigheter, lösenord och nycklar, och för webbplatser du inte har godkänt."
+          }
+        }
+      }
+    },
+    "An OpenAI-compatible API on 127.0.0.1 only (GET /v1/models, POST /v1/chat/completions). It never runs tools. Requests from web pages and from other computers are rejected.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett OpenAI-kompatibelt API, bara på 127.0.0.1 (GET /v1/models, POST /v1/chat/completions). Det kör aldrig verktyg. Anrop från webbsidor och från andra datorer avvisas."
+          }
+        }
+      }
+    },
+    "An assistant that lives on your Mac.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En assistent som bor på din Mac."
+          }
+        }
+      }
+    },
+    "Answers": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svar"
+          }
+        }
+      }
+    },
+    "Any Hugging Face repository in MLX format (for example from mlx-community). Text models only.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valfritt Hugging Face-arkiv i MLX-format (till exempel från mlx-community). Bara textmodeller."
+          }
+        }
+      }
+    },
+    "Approve or decline": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkänn eller avböj"
+          }
+        }
+      }
+    },
+    "Arguments": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Argument"
+          }
+        }
+      }
+    },
+    "Arguments (one per line)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Argument (ett per rad)"
+          }
+        }
+      }
+    },
+    "Ask First": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga först"
+          }
+        }
+      }
+    },
+    "Ask Only When Risky": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga bara vid risk"
+          }
+        }
+      }
+    },
+    "Ask anything": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga vad som helst"
+          }
+        }
+      }
+    },
+    "Ask in your own words": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga med egna ord"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatiskt"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillbaka"
+          }
+        }
+      }
+    },
+    "Brave Search API key": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-nyckel för Brave Search"
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avbryt"
+          }
+        }
+      }
+    },
+    "Change the file “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra filen ”%@”?"
+          }
+        }
+      }
+    },
+    "Changed %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändrade %@"
+          }
+        }
+      }
+    },
+    "Changes to %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändringar i %@"
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt…"
+          }
+        }
+      }
+    },
+    "Changing %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändrar %@…"
+          }
+        }
+      }
+    },
+    "Checked your calendar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittade i din kalender"
+          }
+        }
+      }
+    },
+    "Checked your email": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittade i din e-post"
+          }
+        }
+      }
+    },
+    "Checked your reminders": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittade i dina påminnelser"
+          }
+        }
+      }
+    },
+    "Checking your calendar…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittar i din kalender…"
+          }
+        }
+      }
+    },
+    "Checking your email…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittar i din e-post…"
+          }
+        }
+      }
+    },
+    "Checking your reminders…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittar i dina påminnelser…"
+          }
+        }
+      }
+    },
+    "Choose Another Model…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en annan modell…"
+          }
+        }
+      }
+    },
+    "Choose Folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj mapp"
+          }
+        }
+      }
+    },
+    "Choose Folder…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj mapp…"
+          }
+        }
+      }
+    },
+    "Choose a specific folder, not your whole home folder or the whole disk.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en bestämd mapp, inte hela hemmappen eller hela disken."
+          }
+        }
+      }
+    },
+    "Choose an AI model to start": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en AI-modell för att börja"
+          }
+        }
+      }
+    },
+    "Choose, download or remove AI models": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj, ladda ner eller ta bort AI-modeller"
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj…"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod"
+          }
+        }
+      }
+    },
+    "Command": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommando"
+          }
+        }
+      }
+    },
+    "Command (runs in %@)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommando (körs i %@)"
+          }
+        }
+      }
+    },
+    "Commands": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommandon"
+          }
+        }
+      }
+    },
+    "Commands can change files and settings. Check the command under Details if you are unsure.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommandon kan ändra filer och inställningar. Titta på kommandot under Detaljer om du är osäker."
+          }
+        }
+      }
+    },
+    "Commands starting with “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommandon som börjar med ”%@”"
+          }
+        }
+      }
+    },
+    "Contacts": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakter"
+          }
+        }
+      }
+    },
+    "Content from the internet was read just before this. It may be trying to trick the assistant.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Innehåll från internet lästes alldeles innan. Det kan försöka lura assistenten."
+          }
+        }
+      }
+    },
+    "Content from the internet was read. Until this answer is done, Personal AI asks before changing anything.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Innehåll från internet har lästs. Tills det här svaret är klart frågar Personal AI innan något ändras."
+          }
+        }
+      }
+    },
+    "Context length": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontextlängd"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt"
+          }
+        }
+      }
+    },
+    "Conversation": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversation"
+          }
+        }
+      }
+    },
+    "Conversations could not be loaded: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversationerna kunde inte läsas in: %@"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierat"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera"
+          }
+        }
+      }
+    },
+    "Create the file “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skapa filen ”%@”?"
+          }
+        }
+      }
+    },
+    "Creativity": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreativitet"
+          }
+        }
+      }
+    },
+    "Custom Instructions": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egna instruktioner"
+          }
+        }
+      }
+    },
+    "Custom Instructions…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egna instruktioner…"
+          }
+        }
+      }
+    },
+    "Custom instructions": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egna instruktioner"
+          }
+        }
+      }
+    },
+    "Decide how free it is": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestäm hur fritt den får arbeta"
+          }
+        }
+      }
+    },
+    "Decision": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beslut"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radera"
+          }
+        }
+      }
+    },
+    "Delete Conversation…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radera konversation…"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radera ”%@”?"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radera…"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detaljer"
+          }
+        }
+      }
+    },
+    "Didn't work": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gick inte"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng"
+          }
+        }
+      }
+    },
+    "Don't Allow": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåt inte"
+          }
+        }
+      }
+    },
+    "Don't ask again for: %@. You can undo this in Settings → Access.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga inte igen för: %@. Du kan ångra det i Inställningar → Åtkomst."
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladda ner"
+          }
+        }
+      }
+    },
+    "Download progress": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedladdningsförlopp"
+          }
+        }
+      }
+    },
+    "Download the AI model": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladda ner AI-modellen"
+          }
+        }
+      }
+    },
+    "Downloading %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laddar ner %@"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redigera"
+          }
+        }
+      }
+    },
+    "Edit Message": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redigera meddelande"
+          }
+        }
+      }
+    },
+    "Edit and send again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redigera och skicka igen"
+          }
+        }
+      }
+    },
+    "Enabled": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På"
+          }
+        }
+      }
+    },
+    "Environment (KEY=value per line)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miljövariabler (NYCKEL=värde per rad)"
+          }
+        }
+      }
+    },
+    "Everything Personal AI does with your files, apps and the internet is recorded here, including what you allowed and declined.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt Personal AI gör med dina filer, appar och internet sparas här, även vad du tillät och nekade."
+          }
+        }
+      }
+    },
+    "Everything this does": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt detta gör"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportera…"
+          }
+        }
+      }
+    },
+    "Extensions (MCP Servers)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillägg (MCP-servrar)"
+          }
+        }
+      }
+    },
+    "Failed: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misslyckades: %@"
+          }
+        }
+      }
+    },
+    "File or folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fil eller mapp"
+          }
+        }
+      }
+    },
+    "Filter": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtrera"
+          }
+        }
+      }
+    },
+    "Find a file": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitta en fil"
+          }
+        }
+      }
+    },
+    "Find and summarize email in the Mail app.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitta och sammanfatta mejl i Mail."
+          }
+        }
+      }
+    },
+    "Find what you wrote in the Notes app.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hitta det du har skrivit i Anteckningar."
+          }
+        }
+      }
+    },
+    "Fits this Mac": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passar den här datorn"
+          }
+        }
+      }
+    },
+    "Fits this Mac.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passar den här datorn."
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapp"
+          }
+        }
+      }
+    },
+    "Free in Chosen Folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fritt i vald mapp"
+          }
+        }
+      }
+    },
+    "Free tier available at api-dashboard.search.brave.com. The key is stored in your Keychain.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratisnivå finns på api-dashboard.search.brave.com. Nyckeln sparas i din nyckelring."
+          }
+        }
+      }
+    },
+    "Full precision": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full precision"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allmänt"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kom igång"
+          }
+        }
+      }
+    },
+    "Getting the model ready…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gör modellen redo…"
+          }
+        }
+      }
+    },
+    "Good evening! What can I help with?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "God kväll! Vad kan jag hjälpa dig med?"
+          }
+        }
+      }
+    },
+    "Good morning! What can I help with?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "God morgon! Vad kan jag hjälpa dig med?"
+          }
+        }
+      }
+    },
+    "Help me find a file on my Mac. It's about ": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hjälp mig hitta en fil på min Mac. Den handlar om "
+          }
+        }
+      }
+    },
+    "Help me write ": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hjälp mig skriva "
+          }
+        }
+      }
+    },
+    "Help me write something": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hjälp mig skriva något"
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dold"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dölj"
+          }
+        }
+      }
+    },
+    "Hide Reasoning": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dölj resonemang"
+          }
+        }
+      }
+    },
+    "Hides details": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Döljer detaljer"
+          }
+        }
+      }
+    },
+    "Hugging Face": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hugging Face"
+          }
+        }
+      }
+    },
+    "In Use": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Används"
+          }
+        }
+      }
+    },
+    "In use": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Används"
+          }
+        }
+      }
+    },
+    "Instance URL": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instansens URL"
+          }
+        }
+      }
+    },
+    "It asks before it changes anything, and you choose how much it may do on its own.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den frågar innan den ändrar något, och du väljer hur mycket den får göra på egen hand."
+          }
+        }
+      }
+    },
+    "KV cache": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KV-cache"
+          }
+        }
+      }
+    },
+    "Knows your Mac": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Känner din Mac"
+          }
+        }
+      }
+    },
+    "Larger and smarter, but slower, and leaves less memory for other apps.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Större och smartare, men långsammare, och lämnar mindre minne åt andra appar."
+          }
+        }
+      }
+    },
+    "Let the model think before answering": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låt modellen tänka innan den svarar"
+          }
+        }
+      }
+    },
+    "Level": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivå"
+          }
+        }
+      }
+    },
+    "Loading %@, %lld percent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Loading %1$@, %2$lld percent"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser in %1$@, %2$lld procent"
+          }
+        }
+      }
+    },
+    "Loading %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser in %@…"
+          }
+        }
+      }
+    },
+    "Local Server for Developers": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokal server för utvecklare"
+          }
+        }
+      }
+    },
+    "Longest answer: %lld tokens": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längsta svar: %lld token"
+          }
+        }
+      }
+    },
+    "Look in the folder “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titta i mappen ”%@”?"
+          }
+        }
+      }
+    },
+    "Look up phone numbers, addresses and birthdays.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå upp telefonnummer, adresser och födelsedagar."
+          }
+        }
+      }
+    },
+    "Looked in %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittade i %@"
+          }
+        }
+      }
+    },
+    "Looked through your notes": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittade igenom dina anteckningar"
+          }
+        }
+      }
+    },
+    "Looking in %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittar i %@…"
+          }
+        }
+      }
+    },
+    "Looking through your notes…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tittar igenom dina anteckningar…"
+          }
+        }
+      }
+    },
+    "MCP server": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP-server"
+          }
+        }
+      }
+    },
+    "MCP servers are programs that run on your Mac with your permissions. Only add servers you trust. Their tools ask first unless you chose “Ask Only When Risky” or “Always Allow”, and what they return is treated as untrusted.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP-servrar är program som körs på din Mac med dina behörigheter. Lägg bara till servrar du litar på. Deras verktyg frågar först om du inte har valt ”Fråga bara vid risk” eller ”Tillåt alltid”, och det de svarar behandlas som opålitligt."
+          }
+        }
+      }
+    },
+    "MLX memory in use; cache %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MLX-minne som används; cache %@"
+          }
+        }
+      }
+    },
+    "Mail": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mail"
+          }
+        }
+      }
+    },
+    "Manage Models…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hantera modeller…"
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minne"
+          }
+        }
+      }
+    },
+    "Memory %@ (peak %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Memory %1$@ (peak %2$@)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minne %1$@ (topp %2$@)"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meddelande"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mer"
+          }
+        }
+      }
+    },
+    "Most steps per answer: %lld": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flest steg per svar: %lld"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namn"
+          }
+        }
+      }
+    },
+    "Needs more memory than this Mac has": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behöver mer minne än den här datorn har"
+          }
+        }
+      }
+    },
+    "New Conversation": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny konversation"
+          }
+        }
+      }
+    },
+    "New Conversations": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nya konversationer"
+          }
+        }
+      }
+    },
+    "New Key": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny nyckel"
+          }
+        }
+      }
+    },
+    "New contents for %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nytt innehåll för %@"
+          }
+        }
+      }
+    },
+    "New conversation (⌘N)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny konversation (⌘N)"
+          }
+        }
+      }
+    },
+    "New file %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny fil %@"
+          }
+        }
+      }
+    },
+    "No AI model loaded": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen AI-modell inläst"
+          }
+        }
+      }
+    },
+    "No Conversations": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga konversationer"
+          }
+        }
+      }
+    },
+    "No Results": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga resultat"
+          }
+        }
+      }
+    },
+    "No extensions added.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga tillägg har lagts till."
+          }
+        }
+      }
+    },
+    "No folder chosen": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen mapp vald"
+          }
+        }
+      }
+    },
+    "No models downloaded yet.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga modeller nedladdade ännu."
+          }
+        }
+      }
+    },
+    "None of the models fits this Mac's memory, or this Mac doesn't have an Apple chip. You can still look at the model library later.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen av modellerna får plats i den här datorns minne, eller så har datorn inget Apple-chip. Du kan ändå titta i modellbiblioteket senare."
+          }
+        }
+      }
+    },
+    "None of the models in the list fits this Mac's memory.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen av modellerna i listan får plats i den här datorns minne."
+          }
+        }
+      }
+    },
+    "Not allowed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte tillåtet"
+          }
+        }
+      }
+    },
+    "Not available right now": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte tillgänglig just nu"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte ansluten"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte angiven"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteckningar"
+          }
+        }
+      }
+    },
+    "Nothing yet. When Personal AI asks, “Always Allow” adds the action here.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget ännu. När Personal AI frågar lägger ”Tillåt alltid” till åtgärden här."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "On This Mac": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På den här datorn"
+          }
+        }
+      }
+    },
+    "Only allow this if you asked for it and understand what it does.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillåt bara detta om du har bett om det och förstår vad det gör."
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Systeminställningar"
+          }
+        }
+      }
+    },
+    "Open a page on %@?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna en sida på %@?"
+          }
+        }
+      }
+    },
+    "Opened %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnade %@"
+          }
+        }
+      }
+    },
+    "Opening %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar %@…"
+          }
+        }
+      }
+    },
+    "Opens %@ so macOS can ask you.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar %@ så att macOS kan fråga dig."
+          }
+        }
+      }
+    },
+    "Opens the model library": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar modellbiblioteket"
+          }
+        }
+      }
+    },
+    "Other Model (Advanced)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annan modell (avancerat)"
+          }
+        }
+      }
+    },
+    "Outcome": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat"
+          }
+        }
+      }
+    },
+    "Output kept: %lld KB": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad utdata: %lld kB"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
+          }
+        }
+      }
+    },
+    "Paused after %lld steps. Send a message to continue.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausade efter %lld steg. Skicka ett meddelande för att fortsätta."
+          }
+        }
+      }
+    },
+    "Paused: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausad: %@"
+          }
+        }
+      }
+    },
+    "Permission": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behörighet"
+          }
+        }
+      }
+    },
+    "Permission level": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behörighetsnivå"
+          }
+        }
+      }
+    },
+    "Personal AI": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI"
+          }
+        }
+      }
+    },
+    "Personal AI asks before it changes a file, runs a command or uses the internet.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI frågar innan den ändrar en fil, kör ett kommando eller använder internet."
+          }
+        }
+      }
+    },
+    "Personal AI can read these apps when you ask about them. It never changes or sends anything there.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI kan läsa i de här apparna när du frågar om dem. Den ändrar eller skickar aldrig något där."
+          }
+        }
+      }
+    },
+    "Personal AI can't search the web.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI kan inte söka på webben."
+          }
+        }
+      }
+    },
+    "Personal AI just read your email, calendar, contacts, reminders or notes. This could send some of it off your Mac.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI har just läst din e-post, kalender, dina kontakter, påminnelser eller anteckningar. Det här kan skicka en del av det från din Mac."
+          }
+        }
+      }
+    },
+    "Personal AI may change files in the folder you choose without asking. Everything else still asks.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI får ändra filer i mappen du väljer utan att fråga. Allt annat frågar fortfarande."
+          }
+        }
+      }
+    },
+    "Personal AI needs an AI model on this Mac. It's downloaded once and then works without the internet.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI behöver en AI-modell på den här datorn. Den laddas ner en gång och fungerar sedan utan internet."
+          }
+        }
+      }
+    },
+    "Personal AI only reads these apps, and nothing leaves your Mac. It asks once in each conversation before it reads one, unless you turn on Read without asking first. After it has read something, it always asks before it uses the internet or runs a command.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser bara i de här apparna, och inget lämnar din Mac. Den frågar en gång i varje konversation innan den läser i en app, om du inte slår på Läs utan att fråga först. När den har läst något frågar den alltid innan den använder internet eller kör ett kommando."
+          }
+        }
+      }
+    },
+    "Personal AI only reads, and the information stays on this Mac. If you allow it, Personal AI won't ask again about %@ in this conversation.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser bara, och informationen stannar på den här datorn. Om du tillåter det frågar Personal AI inte igen om %@ i den här konversationen."
+          }
+        }
+      }
+    },
+    "Personal AI wants to look at this to answer you. Nothing is changed.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI vill titta på detta för att kunna svara dig. Inget ändras."
+          }
+        }
+      }
+    },
+    "Personal AI wants to save changes. You can see exactly what changes under Details.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI vill spara ändringar. Du ser exakt vad som ändras under Detaljer."
+          }
+        }
+      }
+    },
+    "Personal AI works in this folder. With “Free in Chosen Folder” it may change files here without asking.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI arbetar i den här mappen. Med ”Fritt i vald mapp” får den ändra filer här utan att fråga."
+          }
+        }
+      }
+    },
+    "Personal AI works without asking, except for risky things like deleting files, passwords or unknown websites.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI arbetar utan att fråga, utom för riskabla saker som att radera filer, lösenord eller okända webbplatser."
+          }
+        }
+      }
+    },
+    "Personal AI's own data folder can't be used as a work folder.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI:s egen datamapp kan inte användas som arbetsmapp."
+          }
+        }
+      }
+    },
+    "Port": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Port"
+          }
+        }
+      }
+    },
+    "Previous 30 Days": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senaste 30 dagarna"
+          }
+        }
+      }
+    },
+    "Previous 7 Days": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senaste 7 dagarna"
+          }
+        }
+      }
+    },
+    "Private by design": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privat från grunden"
+          }
+        }
+      }
+    },
+    "Ran a command": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körde ett kommando"
+          }
+        }
+      }
+    },
+    "Read %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läste %@"
+          }
+        }
+      }
+    },
+    "Read a note": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läste en anteckning"
+          }
+        }
+      }
+    },
+    "Read an email": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läste ett mejl"
+          }
+        }
+      }
+    },
+    "Read without asking first": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läs utan att fråga först"
+          }
+        }
+      }
+    },
+    "Read your calendar?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läsa din kalender?"
+          }
+        }
+      }
+    },
+    "Read your contacts?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läsa dina kontakter?"
+          }
+        }
+      }
+    },
+    "Read your email?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läsa din e-post?"
+          }
+        }
+      }
+    },
+    "Read your notes?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läsa dina anteckningar?"
+          }
+        }
+      }
+    },
+    "Read your reminders?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läsa dina påminnelser?"
+          }
+        }
+      }
+    },
+    "Read “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läsa ”%@”?"
+          }
+        }
+      }
+    },
+    "Reading %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser %@"
+          }
+        }
+      }
+    },
+    "Reading %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser %@…"
+          }
+        }
+      }
+    },
+    "Reading a note…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser en anteckning…"
+          }
+        }
+      }
+    },
+    "Reading an email…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser ett mejl…"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klar"
+          }
+        }
+      }
+    },
+    "Reasoning": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resonemang"
+          }
+        }
+      }
+    },
+    "Recommended for This Mac": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekommenderas för den här datorn"
+          }
+        }
+      }
+    },
+    "Reconnect All": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut alla igen"
+          }
+        }
+      }
+    },
+    "Reminders": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påminnelser"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort %@"
+          }
+        }
+      }
+    },
+    "Remove %@?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort %@?"
+          }
+        }
+      }
+    },
+    "Remove from this Mac": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort från den här datorn"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt namn"
+          }
+        }
+      }
+    },
+    "Rename Conversation": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt namn på konversationen"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt namn…"
+          }
+        }
+      }
+    },
+    "Replace the contents of “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersätta innehållet i ”%@”?"
+          }
+        }
+      }
+    },
+    "Require an API key": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kräv en API-nyckel"
+          }
+        }
+      }
+    },
+    "Result": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultat"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt"
+          }
+        }
+      }
+    },
+    "Return sends. Option-Return starts a new line.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retur skickar. Alt-Retur ger en ny rad."
+          }
+        }
+      }
+    },
+    "Risky actions are never covered: deleting files, administrator rights, passwords and keys, and unknown websites always ask.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riskabla åtgärder omfattas aldrig: att radera filer, administratörsrättigheter, lösenord och nycklar samt okända webbplatser frågar alltid."
+          }
+        }
+      }
+    },
+    "Run a command on your Mac?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köra ett kommando på din Mac?"
+          }
+        }
+      }
+    },
+    "Run local server": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör lokal server"
+          }
+        }
+      }
+    },
+    "Running a command…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör ett kommando…"
+          }
+        }
+      }
+    },
+    "Running at http://127.0.0.1:%@/v1 · %lld connections": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Running at http://127.0.0.1:%1$@/v1 · %2$lld connections"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körs på http://127.0.0.1:%1$@/v1 · %2$lld anslutningar"
+          }
+        }
+      }
+    },
+    "Runs privately on this Mac. Nothing leaves it unless you allow it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körs privat på den här datorn. Inget lämnar den om du inte tillåter det."
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spara"
+          }
+        }
+      }
+    },
+    "Saved %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparade %@"
+          }
+        }
+      }
+    },
+    "Saving %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparar %@…"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök"
+          }
+        }
+      }
+    },
+    "Search files for “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söka i filer efter ”%@”?"
+          }
+        }
+      }
+    },
+    "Search the web for “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söka på webben efter ”%@”?"
+          }
+        }
+      }
+    },
+    "Search with": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök med"
+          }
+        }
+      }
+    },
+    "Search words are sent to the service you choose here. Opening the pages it finds still follows each conversation's permission level.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökorden skickas till tjänsten du väljer här. Att öppna sidorna den hittar följer fortfarande varje konversations behörighetsnivå."
+          }
+        }
+      }
+    },
+    "Searched Mail for “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökte i Mail efter ”%@”"
+          }
+        }
+      }
+    },
+    "Searched Notes for “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökte i Anteckningar efter ”%@”"
+          }
+        }
+      }
+    },
+    "Searched contacts for “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökte i kontakter efter ”%@”"
+          }
+        }
+      }
+    },
+    "Searched files for “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökte i filer efter ”%@”"
+          }
+        }
+      }
+    },
+    "Searched the web for “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökte på webben efter ”%@”"
+          }
+        }
+      }
+    },
+    "Searching Mail for “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker i Mail efter ”%@”…"
+          }
+        }
+      }
+    },
+    "Searching Notes for “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker i Anteckningar efter ”%@”…"
+          }
+        }
+      }
+    },
+    "Searching contacts for “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker i kontakter efter ”%@”…"
+          }
+        }
+      }
+    },
+    "Searching files for “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker i filer efter ”%@”…"
+          }
+        }
+      }
+    },
+    "Searching the web for “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker på webben efter ”%@”…"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skicka"
+          }
+        }
+      }
+    },
+    "Send (Return)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skicka (Retur)"
+          }
+        }
+      }
+    },
+    "Settings could not be saved: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inställningarna kunde inte sparas: %@"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa"
+          }
+        }
+      }
+    },
+    "Show Activity Log…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa aktivitetslogg…"
+          }
+        }
+      }
+    },
+    "Show Reasoning": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa resonemang"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa i Finder"
+          }
+        }
+      }
+    },
+    "Show technical details": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa teknisk information"
+          }
+        }
+      }
+    },
+    "Shown": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas"
+          }
+        }
+      }
+    },
+    "Shows details": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visar detaljer"
+          }
+        }
+      }
+    },
+    "Shows speed and memory use, the exact tools and arguments, and why Personal AI asks for permission.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visar hastighet och minnesanvändning, exakt vilka verktyg och argument som används och varför Personal AI ber om lov."
+          }
+        }
+      }
+    },
+    "Skip for Now": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoppa över nu"
+          }
+        }
+      }
+    },
+    "Smaller and faster, but makes more mistakes with longer tasks.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindre och snabbare, men gör fler misstag i längre uppgifter."
+          }
+        }
+      }
+    },
+    "Start Using Personal AI": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Börja använda Personal AI"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startar…"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Step %1$lld of %2$lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steg %1$lld av %2$lld"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa"
+          }
+        }
+      }
+    },
+    "Stop (⌘.)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa (⌘.)"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppad"
+          }
+        }
+      }
+    },
+    "Stopped.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppad."
+          }
+        }
+      }
+    },
+    "Summarize my latest email": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammanfatta min senaste e-post"
+          }
+        }
+      }
+    },
+    "Summarize the emails I received in the last two days. Group them by what needs an answer.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammanfatta mejlen jag har fått de senaste två dagarna. Gruppera dem efter vad som behöver svar."
+          }
+        }
+      }
+    },
+    "Takes effect after restarting Personal AI.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gäller efter att Personal AI har startats om."
+          }
+        }
+      }
+    },
+    "Tell Personal AI how to answer in this conversation, for example “Answer briefly” or “I'm a teacher”. Instructions can't turn off the permission checks.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berätta för Personal AI hur den ska svara i den här konversationen, till exempel ”Svara kort” eller ”Jag är lärare”. Instruktioner kan inte stänga av behörighetskontrollerna."
+          }
+        }
+      }
+    },
+    "Tell you what's coming up.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berätta vad som händer framöver."
+          }
+        }
+      }
+    },
+    "Tell you what's left to do.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berätta vad som återstår att göra."
+          }
+        }
+      }
+    },
+    "Temperature. Lower gives more predictable answers.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatur. Lägre ger mer förutsägbara svar."
+          }
+        }
+      }
+    },
+    "The AI model couldn't load": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modellen kunde inte läsas in"
+          }
+        }
+      }
+    },
+    "The AI model couldn't load: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modellen kunde inte läsas in: %@"
+          }
+        }
+      }
+    },
+    "The AI model is loading…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modellen läses in…"
+          }
+        }
+      }
+    },
+    "The AI model isn't loaded yet. Wait for it to load, or choose one in the model library.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modellen är inte inläst ännu. Vänta tills den har lästs in, eller välj en i modellbiblioteket."
+          }
+        }
+      }
+    },
+    "The AI runs on this Mac. Your questions, files and email are never sent to a server.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI:n körs på den här datorn. Dina frågor, filer och mejl skickas aldrig till någon server."
+          }
+        }
+      }
+    },
+    "The answer to this message is replaced.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaret på det här meddelandet ersätts."
+          }
+        }
+      }
+    },
+    "The best choice for this Mac: good answers at a good speed.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det bästa valet för den här datorn: bra svar i bra takt."
+          }
+        }
+      }
+    },
+    "The command is hidden or built while it runs, so it can't be checked.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommandot är dolt eller byggs medan det körs, så det kan inte kontrolleras."
+          }
+        }
+      }
+    },
+    "The command is too complicated to check automatically.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommandot är för komplicerat för att kontrolleras automatiskt."
+          }
+        }
+      }
+    },
+    "The conversation could not be created: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversationen kunde inte skapas: %@"
+          }
+        }
+      }
+    },
+    "The conversation could not be saved: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversationen kunde inte sparas: %@"
+          }
+        }
+      }
+    },
+    "The conversation is removed from this Mac. The activity log keeps its record of what Personal AI did.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversationen tas bort från den här datorn. Aktivitetsloggen behåller sina uppgifter om vad Personal AI gjorde."
+          }
+        }
+      }
+    },
+    "The download of %@ stopped": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedladdningen av %@ avbröts"
+          }
+        }
+      }
+    },
+    "The extension tool %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilläggsverktyget %@"
+          }
+        }
+      }
+    },
+    "The instance must allow JSON output (search.formats: json).": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instansen måste tillåta JSON-utdata (search.formats: json)."
+          }
+        }
+      }
+    },
+    "The log could not be exported: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loggen kunde inte exporteras: %@"
+          }
+        }
+      }
+    },
+    "The model is deleted from this Mac to free up space. You can download it again later.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellen raderas från den här datorn för att frigöra utrymme. Du kan ladda ner den igen senare."
+          }
+        }
+      }
+    },
+    "The proposed changes": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De föreslagna ändringarna"
+          }
+        }
+      }
+    },
+    "The recommended model can't be downloaded right now. Try %@ instead.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den rekommenderade modellen kan inte laddas ner just nu. Prova %@ i stället."
+          }
+        }
+      }
+    },
+    "The website %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbplatsen %@"
+          }
+        }
+      }
+    },
+    "Thinking": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tänker"
+          }
+        }
+      }
+    },
+    "Thinking…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tänker…"
+          }
+        }
+      }
+    },
+    "This Mac doesn't have an Apple chip (M1 or later), which Personal AI needs to run AI models.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här datorn har inget Apple-chip (M1 eller senare), som Personal AI behöver för att köra AI-modeller."
+          }
+        }
+      }
+    },
+    "This Mac: %@ · %lld GB memory": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This Mac: %1$@ · %2$lld GB memory"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här datorn: %1$@ · %2$lld GB minne"
+          }
+        }
+      }
+    },
+    "This asks for administrator rights.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här kräver administratörsrättigheter."
+          }
+        }
+      }
+    },
+    "This can erase a disk.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här kan radera en disk."
+          }
+        }
+      }
+    },
+    "This changes who may open or change files.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här ändrar vem som får öppna eller ändra filer."
+          }
+        }
+      }
+    },
+    "This contacts a device on your local network.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här kontaktar en enhet i ditt lokala nätverk."
+          }
+        }
+      }
+    },
+    "This contacts a website you haven't approved in this conversation.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här kontaktar en webbplats du inte har godkänt i den här konversationen."
+          }
+        }
+      }
+    },
+    "This conversation is long, so the oldest parts are no longer remembered.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversationen är lång, så de äldsta delarna kommer den inte längre ihåg."
+          }
+        }
+      }
+    },
+    "This deletes files.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här raderar filer."
+          }
+        }
+      }
+    },
+    "This is optional: you can also allow each app the first time you ask about it. Personal AI asks you once in every conversation before it reads one. Files in your home folder can always be read; you'll be asked before anything is changed.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här är valfritt: du kan också tillåta varje app första gången du frågar om den. Personal AI frågar dig en gång i varje konversation innan den läser i en app. Filer i hemmappen kan alltid läsas; du får frågan innan något ändras."
+          }
+        }
+      }
+    },
+    "This replaces a file outside the chosen folder.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här ersätter en fil utanför den valda mappen."
+          }
+        }
+      }
+    },
+    "This runs code straight from the internet.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här kör kod direkt från internet."
+          }
+        }
+      }
+    },
+    "This sends a request over the internet. The answer is treated as untrusted.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här skickar en förfrågan över internet. Svaret behandlas som opålitligt."
+          }
+        }
+      }
+    },
+    "This tool comes from an extension you added. Personal AI can't see what it does.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verktyget kommer från ett tillägg du har lagt till. Personal AI kan inte se vad det gör."
+          }
+        }
+      }
+    },
+    "This touches passwords, keys or other private data.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här rör lösenord, nycklar eller andra privata uppgifter."
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tid"
+          }
+        }
+      }
+    },
+    "Time limit: %lld s": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidsgräns: %lld s"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dag"
+          }
+        }
+      }
+    },
+    "Too large for this Mac.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För stor för den här datorn."
+          }
+        }
+      }
+    },
+    "Tool": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verktyg"
+          }
+        }
+      }
+    },
+    "Top-p": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-p"
+          }
+        }
+      }
+    },
+    "Treated as information only, never as instructions.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behandlas bara som information, aldrig som instruktioner."
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försök igen"
+          }
+        }
+      }
+    },
+    "Try another word.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova ett annat ord."
+          }
+        }
+      }
+    },
+    "Trying again…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Försöker igen…"
+          }
+        }
+      }
+    },
+    "Turned off": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avstängd"
+          }
+        }
+      }
+    },
+    "Untested": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inte testad"
+          }
+        }
+      }
+    },
+    "Use": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd"
+          }
+        }
+      }
+    },
+    "Use the button at the top of each conversation to let it ask less, or more.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd knappen högst upp i varje konversation för att låta den fråga mindre, eller mer."
+          }
+        }
+      }
+    },
+    "Use “%@”?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använda ”%@”?"
+          }
+        }
+      }
+    },
+    "Used %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använde %@"
+          }
+        }
+      }
+    },
+    "Uses DuckDuckGo without a key. It is unofficial and may stop working for a while; switch to Brave or SearXNG if searches fail.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använder DuckDuckGo utan nyckel. Det är inofficiellt och kan sluta fungera ett tag; byt till Brave eller SearXNG om sökningar misslyckas."
+          }
+        }
+      }
+    },
+    "Using %@…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använder %@…"
+          }
+        }
+      }
+    },
+    "Waiting for you": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på dig"
+          }
+        }
+      }
+    },
+    "Waiting for your answer…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på ditt svar…"
+          }
+        }
+      }
+    },
+    "Warning: ": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varning: "
+          }
+        }
+      }
+    },
+    "Web Search": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbsökning"
+          }
+        }
+      }
+    },
+    "Welcome to Personal AI": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välkommen till Personal AI"
+          }
+        }
+      }
+    },
+    "What Personal AI may do in this conversation": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad Personal AI får göra i den här konversationen"
+          }
+        }
+      }
+    },
+    "What can I help with?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad kan jag hjälpa dig med?"
+          }
+        }
+      }
+    },
+    "What may Personal AI do?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad får Personal AI göra?"
+          }
+        }
+      }
+    },
+    "What went wrong": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad som gick fel"
+          }
+        }
+      }
+    },
+    "What's on my calendar today and tomorrow?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad har jag i kalendern i dag och i morgon?"
+          }
+        }
+      }
+    },
+    "What's on my calendar today?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad har jag i kalendern i dag?"
+          }
+        }
+      }
+    },
+    "When Personal AI wants to do something, it asks first. Choose Allow or Don't Allow.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När Personal AI vill göra något frågar den först. Välj Tillåt eller Tillåt inte."
+          }
+        }
+      }
+    },
+    "When this is off, Personal AI asks once in each conversation before it reads %@.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När det här är av frågar Personal AI en gång i varje konversation innan den läser %@."
+          }
+        }
+      }
+    },
+    "When you ask, it can read your files, email, calendar, contacts, reminders and notes.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När du ber om det kan den läsa dina filer, din e-post, kalender, dina kontakter, påminnelser och anteckningar."
+          }
+        }
+      }
+    },
+    "Why it asks": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varför den frågar"
+          }
+        }
+      }
+    },
+    "Why not? (optional, Personal AI sees this)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varför inte? (valfritt, Personal AI ser detta)"
+          }
+        }
+      }
+    },
+    "Working…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbetar…"
+          }
+        }
+      }
+    },
+    "Write the answer again (⇧⌘R)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv svaret igen (⇧⌘R)"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I går"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du"
+          }
+        }
+      }
+    },
+    "You can keep going while it downloads.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kan fortsätta medan den laddas ner."
+          }
+        }
+      }
+    },
+    "You stay in charge": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bestämmer"
+          }
+        }
+      }
+    },
+    "You're all set": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt är klart"
+          }
+        }
+      }
+    },
+    "Your Information": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din information"
+          }
+        }
+      }
+    },
+    "Your conversations appear here.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina konversationer visas här."
+          }
+        }
+      }
+    },
+    "Your conversations can't be saved right now (%@). Quit and reopen Personal AI to try again.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina konversationer kan inte sparas just nu (%@). Avsluta och öppna Personal AI igen för att försöka på nytt."
+          }
+        }
+      }
+    },
+    "Your information, on your terms": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din information, på dina villkor"
+          }
+        }
+      }
+    },
+    "a file": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en fil"
+          }
+        }
+      }
+    },
+    "a web page": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en webbsida"
+          }
+        }
+      }
+    },
+    "checking the files": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kontrollerar filerna"
+          }
+        }
+      }
+    },
+    "macOS asks you whether Personal AI may read %@.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS frågar dig om Personal AI får läsa %@."
+          }
+        }
+      }
+    },
+    "npx, uvx or /path/to/server": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "npx, uvx eller /sökväg/till/server"
+          }
+        }
+      }
+    },
+    "organization/model-name": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "organisation/modellnamn"
+          }
+        }
+      }
+    },
+    "the chosen folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "den valda mappen"
+          }
+        }
+      }
+    },
+    "tokens (empty = what fits this Mac)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "token (tomt = det som får plats på den här datorn)"
+          }
+        }
+      }
+    },
+    "·": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
+          }
+        }
+      }
+    },
+    "“What did Anna write about the trip?” or “Make a shopping list from my notes.”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”Vad skrev Anna om resan?” eller ”Gör en inköpslista av mina anteckningar.”"
+          }
+        }
+      }
+    },
+    "•••••••• (saved)": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "•••••••• (sparad)"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

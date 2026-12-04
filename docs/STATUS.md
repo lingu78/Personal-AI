@@ -25,6 +25,16 @@ Suggested order on the Mac:
    checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
 
+## Personal AI: Swedish and English (2026-12-04)
+
+- `App/PersonalAI/Localizable.xcstrings`: all 401 UI strings with Swedish translations, and
+  `InfoPlist.xcstrings` for the privacy prompts. The app follows the macOS language
+  (`CFBundleLocalizations` en, sv); the model replies in the language the user writes in.
+- `scripts/update-strings.sh` collects strings from the `LocalAgentUI` package (Xcode only
+  extracts from the app target) and lists untranslated ones.
+- Verified with `-AppleLanguages (sv)`: start screen, onboarding, approval sheet and Settings →
+  Access show Swedish; the compiled `sv.lproj` has 401 strings.
+
 ## Personal AI: reading Mail, Calendar, Contacts, Reminders, Notes and files (2026-12-04)
 
 - Seven read-only tools (`mail_search`, `mail_read`, `calendar_events`, `reminders_list`,

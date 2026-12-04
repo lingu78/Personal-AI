@@ -16,6 +16,7 @@ swift test                                    # core + store tests (also run on 
 swift test --filter PermissionEngineTests     # one test class
 scripts/build-app.sh [Debug|Release]          # "build/Personal AI.app", ad hoc + Hardened Runtime
 scripts/release.sh                            # signed, notarized DMG (see docs/SECURITY.md)
+scripts/update-strings.sh                     # collect UI strings into Localizable.xcstrings
 scripts/run-eval.sh --mock                    # build localagent-eval and validate the harness
 scripts/run-eval.sh --model <repo> --tasks 1,9
 ```
@@ -109,6 +110,11 @@ tests pass.
   showing that the command asks even in Auto mode.
 - Keep `MockEngine` able to script any new `GenerationEvent`, so the agent loop stays
   testable without a model.
+- Languages: English (source) and Swedish, following the macOS language. UI text goes through
+  `Text("literal")`, `LocalizedStringKey` parameters or `String(localized:)`; the catalogs are
+  `App/PersonalAI/Localizable.xcstrings` and `InfoPlist.xcstrings` (usage descriptions). After
+  changing UI text run `scripts/update-strings.sh` and translate what it lists. The core keeps
+  English (audit log, model-facing text); `Views/Presentation.swift` maps it to UI wording.
 - UI: every control needs an accessibility label when its text isn't self-explanatory. Use
   semantic colors so dark mode works. Keyboard shortcuts for primary actions.
 - Errors shown to users say what happened and what to do; errors returned to the model say
