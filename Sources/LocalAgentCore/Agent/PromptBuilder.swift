@@ -50,6 +50,11 @@ public enum PromptBuilder {
         if !personal.isEmpty {
             abilities.append("read (never change) the user's Mail, Calendar, Reminders, Contacts and Notes (\(personal.joined(separator: ", ")))")
         }
+        if tools.contains("schedule_task") {
+            abilities.append(
+                "set up tasks you will do by yourself at set times and report in a notification, for example a calendar summary every morning (schedule_task; the user approves each one)"
+            )
+        }
         let other = tools.filter { $0.hasPrefix("mcp_") }
         if !other.isEmpty {
             abilities.append("use tools from extensions the user added (\(other.joined(separator: ", ")))")
@@ -82,6 +87,14 @@ public enum PromptBuilder {
             Reply in the language the user writes in. Many users are not technical: explain in plain words and avoid jargon unless the user uses it. Format answers in Markdown. Be concise.
             """
     }
+
+    /// Added to the system prompt when a scheduled task runs (`PermissionContext.unattended`).
+    public static let unattendedInstructions = """
+        This is a scheduled task. The user set it up earlier and is not at the computer now: you cannot ask questions \
+        or get approvals, and anything that would need approval is refused. Use only the tools you have and do not \
+        try refused actions again. Start your answer with one short sentence that sums up the result, because it is \
+        shown as a notification; then give the details. If there is nothing to report, say so in one sentence.
+        """
 
     /// System prompt when tools are switched off (`AgentRequest.agentMode == false`, used by tests
     /// and the evaluation). The app always runs with tools.

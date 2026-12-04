@@ -27,6 +27,23 @@
         }
       }
     },
+    "%@ at %@": {
+      "comment": "Days, then times: “Mon, Wed at 08:00”\nWeekday, then time: “Monday at 07:00”",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ at %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kl. %2$@"
+          }
+        }
+      }
+    },
     "%@ free": {
       "localizations": {
         "sv": {
@@ -239,6 +256,16 @@
         }
       }
     },
+    "Active": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiv"
+          }
+        }
+      }
+    },
     "Activity Log": {
       "localizations": {
         "sv": {
@@ -249,12 +276,32 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till"
+          }
+        }
+      }
+    },
     "Add Server…": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Lägg till server…"
+          }
+        }
+      }
+    },
+    "Add Time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till tid"
           }
         }
       }
@@ -459,6 +506,16 @@
         }
       }
     },
+    "Ask in a conversation, for example “check my calendar every morning at 7 and send me a notification”, or create a task here.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be om det i en konversation, till exempel ”kolla min kalender varje morgon kl. 7 och skicka en notis”, eller skapa en uppgift här."
+          }
+        }
+      }
+    },
     "Ask in your own words": {
       "localizations": {
         "sv": {
@@ -509,12 +566,52 @@
         }
       }
     },
+    "Calendar Every Morning and Evening": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendern morgon och kväll"
+          }
+        }
+      }
+    },
+    "Can't read your files, email or other apps, run commands or change anything": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan inte läsa dina filer, din e-post eller andra appar, köra kommandon eller ändra något"
+          }
+        }
+      }
+    },
+    "Can't use the internet, run commands or change anything": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan inte använda internet, köra kommandon eller ändra något"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Avbryt"
+          }
+        }
+      }
+    },
+    "Change Scheduled Task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra schemalagd uppgift"
           }
         }
       }
@@ -675,6 +772,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Välj en AI-modell för att börja"
+          }
+        }
+      }
+    },
+    "Choose at least one day.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj minst en dag."
           }
         }
       }
@@ -859,6 +966,26 @@
         }
       }
     },
+    "Create Task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skapa uppgift"
+          }
+        }
+      }
+    },
+    "Create a scheduled task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skapa en schemalagd uppgift"
+          }
+        }
+      }
+    },
     "Create the file “%@”?": {
       "localizations": {
         "sv": {
@@ -909,6 +1036,16 @@
         }
       }
     },
+    "Days": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagar"
+          }
+        }
+      }
+    },
     "Decide how free it is": {
       "localizations": {
         "sv": {
@@ -945,6 +1082,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Radera konversation…"
+          }
+        }
+      }
+    },
+    "Delete this task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radera uppgiften"
           }
         }
       }
@@ -1099,6 +1246,16 @@
         }
       }
     },
+    "Edit…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra…"
+          }
+        }
+      }
+    },
     "Enabled": {
       "localizations": {
         "sv": {
@@ -1115,6 +1272,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Miljövariabler (NYCKEL=värde per rad)"
+          }
+        }
+      }
+    },
+    "Every day at %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje dag kl. %@"
+          }
+        }
+      }
+    },
+    "Every run writes its answer in the task's own conversation": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje körning skriver sitt svar i uppgiftens egen konversation"
           }
         }
       }
@@ -1175,6 +1352,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fil eller mapp"
+          }
+        }
+      }
+    },
+    "Files in your home folder can always be read. The task can't use the internet, run commands or change anything.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filer i din hemmapp kan alltid läsas. Uppgiften kan inte använda internet, köra kommandon eller ändra något."
           }
         }
       }
@@ -1249,6 +1436,36 @@
         }
       }
     },
+    "For example: My calendar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till exempel: Min kalender"
+          }
+        }
+      }
+    },
+    "For example: Summarize today's calendar and what I need to prepare.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till exempel: Sammanfatta dagens kalender och vad jag behöver förbereda."
+          }
+        }
+      }
+    },
+    "For example: smhi.se": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Till exempel: smhi.se"
+          }
+        }
+      }
+    },
     "Free in Chosen Folder": {
       "localizations": {
         "sv": {
@@ -1265,6 +1482,27 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gratisnivå finns på api-dashboard.search.brave.com. Nyckeln sparas i din nyckelring."
+          }
+        }
+      }
+    },
+    "Fri": {
+      "comment": "Short for Friday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fre"
+          }
+        }
+      }
+    },
+    "Friday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fredag"
           }
         }
       }
@@ -1479,6 +1717,26 @@
         }
       }
     },
+    "Last run %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senast körd %@"
+          }
+        }
+      }
+    },
+    "Let Personal AI do this by itself?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låta Personal AI göra det här av sig själv?"
+          }
+        }
+      }
+    },
     "Let the model think before answering": {
       "localizations": {
         "sv": {
@@ -1541,6 +1799,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Längsta svar: %lld token"
+          }
+        }
+      }
+    },
+    "Look at my calendar for today and tomorrow. Tell me briefly what's coming up and if I need to prepare anything.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titta i min kalender för i dag och i morgon. Berätta kort vad som händer och om jag behöver förbereda något."
           }
         }
       }
@@ -1655,6 +1923,16 @@
         }
       }
     },
+    "May use": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Får använda"
+          }
+        }
+      }
+    },
     "Memory": {
       "localizations": {
         "sv": {
@@ -1691,6 +1969,27 @@
         }
       }
     },
+    "Mon": {
+      "comment": "Short for Monday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mån"
+          }
+        }
+      }
+    },
+    "Monday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "måndag"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "sv": {
@@ -1707,6 +2006,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flest steg per svar: %lld"
+          }
+        }
+      }
+    },
+    "My calendar": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min kalender"
           }
         }
       }
@@ -1761,6 +2070,26 @@
         }
       }
     },
+    "New Scheduled Task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny schemalagd uppgift"
+          }
+        }
+      }
+    },
+    "New Task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny uppgift"
+          }
+        }
+      }
+    },
     "New contents for %@": {
       "localizations": {
         "sv": {
@@ -1787,6 +2116,32 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ny fil %@"
+          }
+        }
+      }
+    },
+    "Next: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa: %@"
+          }
+        }
+      }
+    },
+    "Next: %@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Next: %1$@, %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nästa: %1$@, %2$@"
           }
         }
       }
@@ -1847,6 +2202,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inga modeller nedladdade ännu."
+          }
+        }
+      }
+    },
+    "No scheduled tasks yet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga schemalagda uppgifter än"
           }
         }
       }
@@ -1931,6 +2296,36 @@
         }
       }
     },
+    "Notifications are off": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiser är avstängda"
+          }
+        }
+      }
+    },
+    "Notifications are on": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiser är på"
+          }
+        }
+      }
+    },
+    "Notifications aren't turned on yet": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiser är inte påslagna än"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "sv": {
@@ -1957,6 +2352,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tillåt bara detta om du har bett om det och förstår vad det gör."
+          }
+        }
+      }
+    },
+    "Open Conversation": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna konversation"
+          }
+        }
+      }
+    },
+    "Open Login Items": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Inloggningsobjekt"
+          }
+        }
+      }
+    },
+    "Open Notification Settings": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna notisinställningar"
+          }
+        }
+      }
+    },
+    "Open Personal AI": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Personal AI"
+          }
+        }
+      }
+    },
+    "Open Personal AI when I log in": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Personal AI när jag loggar in"
           }
         }
       }
@@ -2061,6 +2506,26 @@
         }
       }
     },
+    "Pause this task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa uppgiften"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausad"
+          }
+        }
+      }
+    },
     "Paused after %lld steps. Send a message to continue.": {
       "localizations": {
         "sv": {
@@ -2141,6 +2606,36 @@
         }
       }
     },
+    "Personal AI couldn't change whether it opens at login: %@. You can change it in System Settings → General → Login Items.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI kunde inte ändra om den öppnas vid inloggning: %@. Du kan ändra det i Systeminställningar → Allmänt → Inloggningsobjekt."
+          }
+        }
+      }
+    },
+    "Personal AI couldn't create a conversation for the task.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI kunde inte skapa en konversation för uppgiften."
+          }
+        }
+      }
+    },
+    "Personal AI does these by itself at the times you choose and sends you a notification with the answer. A task can either read your information or use websites, never both, and it can't change anything.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI gör de här sakerna av sig själv vid de tider du väljer och skickar en notis med svaret. En uppgift kan antingen läsa din information eller använda webbplatser, aldrig båda, och den kan inte ändra något."
+          }
+        }
+      }
+    },
     "Personal AI just read your email, calendar, contacts, reminders or notes. This could send some of it off your Mac.": {
       "localizations": {
         "sv": {
@@ -2191,6 +2686,16 @@
         }
       }
     },
+    "Personal AI stays in the menu bar when you close its window, so tasks run on time. A sleeping Mac isn't woken: a task that was missed runs when the Mac wakes, if it's less than three hours late. Between tasks the AI model is released from memory, so each run takes about half a minute longer.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI ligger kvar i menyraden när du stänger fönstret, så att uppgifterna körs i tid. En Mac som sover väcks inte: en missad uppgift körs när datorn vaknar, om den är mindre än tre timmar sen. Mellan uppgifterna släpps AI-modellen ur minnet, så varje körning tar ungefär en halv minut längre."
+          }
+        }
+      }
+    },
     "Personal AI wants to look at this to answer you. Nothing is changed.": {
       "localizations": {
         "sv": {
@@ -2207,6 +2712,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Personal AI vill spara ändringar. Du ser exakt vad som ändras under Detaljer."
+          }
+        }
+      }
+    },
+    "Personal AI will run this at the times below, also when its window is closed, and send you a notification. You can pause or delete it under Scheduled Tasks.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI kör det här vid tiderna nedan, även när fönstret är stängt, och skickar en notis. Du kan pausa eller radera uppgiften under Schemalagda uppgifter."
           }
         }
       }
@@ -2277,6 +2792,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privat från grunden"
+          }
+        }
+      }
+    },
+    "Quit Personal AI": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avsluta Personal AI"
           }
         }
       }
@@ -2431,6 +2956,26 @@
         }
       }
     },
+    "Reads %@ and files in your home folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser %@ och filer i din hemmapp"
+          }
+        }
+      }
+    },
+    "Reads files in your home folder": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser filer i din hemmapp"
+          }
+        }
+      }
+    },
     "Ready": {
       "localizations": {
         "sv": {
@@ -2517,6 +3062,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ta bort från den här datorn"
+          }
+        }
+      }
+    },
+    "Remove this time": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort tiden"
           }
         }
       }
@@ -2611,6 +3166,16 @@
         }
       }
     },
+    "Run Now": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör nu"
+          }
+        }
+      }
+    },
     "Run a command on your Mac?": {
       "localizations": {
         "sv": {
@@ -2627,6 +3192,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kör lokal server"
+          }
+        }
+      }
+    },
+    "Run the task once now, without changing its schedule": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör uppgiften en gång nu, utan att ändra schemat"
+          }
+        }
+      }
+    },
+    "Run “%@” on schedule": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör ”%@” enligt schemat"
           }
         }
       }
@@ -2657,12 +3242,53 @@
         }
       }
     },
+    "Running now…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körs nu…"
+          }
+        }
+      }
+    },
+    "Running “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör ”%@”…"
+          }
+        }
+      }
+    },
     "Runs privately on this Mac. Nothing leaves it unless you allow it.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Körs privat på den här datorn. Inget lämnar den om du inte tillåter det."
+          }
+        }
+      }
+    },
+    "Sat": {
+      "comment": "Short for Saturday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lör"
+          }
+        }
+      }
+    },
+    "Saturday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lördag"
           }
         }
       }
@@ -2693,6 +3319,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sparar %@…"
+          }
+        }
+      }
+    },
+    "Scheduled Tasks": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schemalagda uppgifter"
+          }
+        }
+      }
+    },
+    "Scheduled Tasks…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schemalagda uppgifter…"
+          }
+        }
+      }
+    },
+    "Scheduled task": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schemalagd uppgift"
+          }
+        }
+      }
+    },
+    "Scheduled tasks could not be loaded: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De schemalagda uppgifterna kunde inte läsas in: %@"
+          }
+        }
+      }
+    },
+    "Scheduled “%@”": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schemalade ”%@”"
+          }
+        }
+      }
+    },
+    "Scheduling “%@”…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schemalägger ”%@”…"
           }
         }
       }
@@ -2797,6 +3483,26 @@
         }
       }
     },
+    "Searches the web": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker på webben"
+          }
+        }
+      }
+    },
+    "Searches the web and opens %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker på webben och öppnar %@"
+          }
+        }
+      }
+    },
     "Searching Mail for “%@”…": {
       "localizations": {
         "sv": {
@@ -2863,6 +3569,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skicka (Retur)"
+          }
+        }
+      }
+    },
+    "Send me a notification with the answer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skicka en notis med svaret"
+          }
+        }
+      }
+    },
+    "Sends you a notification with the answer": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skickar en notis till dig med svaret"
           }
         }
       }
@@ -3073,6 +3799,27 @@
         }
       }
     },
+    "Sun": {
+      "comment": "Short for Sunday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sön"
+          }
+        }
+      }
+    },
+    "Sunday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "söndag"
+          }
+        }
+      }
+    },
     "Takes effect after restarting Personal AI.": {
       "localizations": {
         "sv": {
@@ -3129,6 +3876,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI-modellen kunde inte läsas in"
+          }
+        }
+      }
+    },
+    "The AI model couldn't load. Open Personal AI and check the model library.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-modellen kunde inte läsas in. Öppna Personal AI och titta under AI-modeller."
           }
         }
       }
@@ -3243,6 +4000,16 @@
         }
       }
     },
+    "The conversation was closed.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konversationen stängdes."
+          }
+        }
+      }
+    },
     "The download of %@ stopped": {
       "localizations": {
         "sv": {
@@ -3313,12 +4080,72 @@
         }
       }
     },
+    "The scheduled task could not be deleted: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den schemalagda uppgiften kunde inte raderas: %@"
+          }
+        }
+      }
+    },
+    "The scheduled task could not be saved: %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den schemalagda uppgiften kunde inte sparas: %@"
+          }
+        }
+      }
+    },
+    "The task finished without an answer.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppgiften blev klar utan något svar."
+          }
+        }
+      }
+    },
+    "The task stops running. Its conversation stays in the sidebar until you delete it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppgiften slutar köras. Dess konversation ligger kvar i sidofältet tills du raderar den."
+          }
+        }
+      }
+    },
+    "The task's conversation was busy, so this run was skipped.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppgiftens konversation var upptagen, så den här körningen hoppades över."
+          }
+        }
+      }
+    },
     "The website %@": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Webbplatsen %@"
+          }
+        }
+      }
+    },
+    "Things Personal AI does by itself at set times": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saker som Personal AI gör av sig själv vid bestämda tider"
           }
         }
       }
@@ -3479,6 +4306,16 @@
         }
       }
     },
+    "This task was proposed right after Personal AI read email, web pages or other content from outside. Only allow it if you asked for it yourself.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppgiften föreslogs direkt efter att Personal AI läst e-post, webbsidor eller annat innehåll utifrån. Tillåt den bara om du själv bad om den."
+          }
+        }
+      }
+    },
     "This tool comes from an extension you added. Personal AI can't see what it does.": {
       "localizations": {
         "sv": {
@@ -3495,6 +4332,27 @@
           "stringUnit": {
             "state": "translated",
             "value": "Det här rör lösenord, nycklar eller andra privata uppgifter."
+          }
+        }
+      }
+    },
+    "Thu": {
+      "comment": "Short for Thursday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tors"
+          }
+        }
+      }
+    },
+    "Thursday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "torsdag"
           }
         }
       }
@@ -3525,6 +4383,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "I dag"
+          }
+        }
+      }
+    },
+    "Today at %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dag kl. %@"
+          }
+        }
+      }
+    },
+    "Tomorrow at %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I morgon kl. %@"
           }
         }
       }
@@ -3595,6 +4473,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Försöker igen…"
+          }
+        }
+      }
+    },
+    "Tue": {
+      "comment": "Short for Tuesday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tis"
+          }
+        }
+      }
+    },
+    "Tuesday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tisdag"
+          }
+        }
+      }
+    },
+    "Turn On Notifications": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå på notiser"
+          }
+        }
+      }
+    },
+    "Turn this task back on": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå på uppgiften igen"
           }
         }
       }
@@ -3719,6 +4638,77 @@
         }
       }
     },
+    "Web search is always allowed. The task can't read your files, email or other apps.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbsökning är alltid tillåten. Uppgiften kan inte läsa dina filer, din e-post eller andra appar."
+          }
+        }
+      }
+    },
+    "Website": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbplats"
+          }
+        }
+      }
+    },
+    "Websites": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbplatser"
+          }
+        }
+      }
+    },
+    "Wed": {
+      "comment": "Short for Wednesday",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ons"
+          }
+        }
+      }
+    },
+    "Wednesday": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "onsdag"
+          }
+        }
+      }
+    },
+    "Weekdays at %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vardagar kl. %@"
+          }
+        }
+      }
+    },
+    "Weekends at %@": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helger kl. %@"
+          }
+        }
+      }
+    },
     "Welcome to Personal AI": {
       "localizations": {
         "sv": {
@@ -3759,6 +4749,16 @@
         }
       }
     },
+    "What should Personal AI do?": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad ska Personal AI göra?"
+          }
+        }
+      }
+    },
     "What went wrong": {
       "localizations": {
         "sv": {
@@ -3789,6 +4789,16 @@
         }
       }
     },
+    "When": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När"
+          }
+        }
+      }
+    },
     "When Personal AI wants to do something, it asks first. Choose Allow or Don't Allow.": {
       "localizations": {
         "sv": {
@@ -3815,6 +4825,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "När du ber om det kan den läsa dina filer, din e-post, kalender, dina kontakter, påminnelser och anteckningar."
+          }
+        }
+      }
+    },
+    "While the window is closed": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När fönstret är stängt"
           }
         }
       }
@@ -3939,6 +4959,16 @@
         }
       }
     },
+    "Your information": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din information"
+          }
+        }
+      }
+    },
     "Your information, on your terms": {
       "localizations": {
         "sv": {
@@ -3989,6 +5019,16 @@
         }
       }
     },
+    "macOS wants you to allow this first.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS vill att du tillåter det här först."
+          }
+        }
+      }
+    },
     "npx, uvx or /path/to/server": {
       "localizations": {
         "sv": {
@@ -4035,6 +5075,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "·"
+          }
+        }
+      }
+    },
+    "“%@” didn't finish": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”%@” blev inte klar"
+          }
+        }
+      }
+    },
+    "“%@” isn't a public website. Type a name like smhi.se.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”%@” är inte en offentlig webbplats. Skriv ett namn som smhi.se."
           }
         }
       }

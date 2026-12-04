@@ -178,6 +178,15 @@ public struct ToolExecutor: Sendable {
             return finish(.error("This action is not permitted: \(reason)"), status: .denied)
         case .allow(let reason):
             record.decision = "Allowed: \(reason)"
+        case .ask(let reason, let dangers, _) where permissionContext.unattended:
+            // A scheduled task runs without the user: nobody can answer, so it is denied by policy.
+            record.decision = "Denied: needs approval (\(reason)), but scheduled tasks run unattended"
+            await auditEntry(plan, decision: record.decision, outcome: .deniedByPolicy, dangers: dangers)
+            return finish(
+                .error(
+                    "This needs the user's approval, but this scheduled task runs while the user is away, so it is not allowed. "
+                        + "Do not try it again; finish with what you have and mention what you could not do."),
+                status: .denied)
         case .ask(let reason, let dangers, let suggestedRule):
             record.status = .awaitingApproval
             record.approvalRequested = true

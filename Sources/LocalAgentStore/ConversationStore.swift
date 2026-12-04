@@ -136,6 +136,27 @@ public final class ConversationStore: Sendable {
         migrator.registerMigration("v2") { db in
             try db.execute(sql: "ALTER TABLE conversation ADD COLUMN approvedPersonalData TEXT NOT NULL DEFAULT '[]'")
         }
+        migrator.registerMigration("v3") { db in
+            // Scheduled tasks. Deleting a task's conversation keeps the task; its next run starts a new one.
+            try db.execute(
+                sql: """
+                    CREATE TABLE scheduledTask (
+                        id TEXT PRIMARY KEY NOT NULL,
+                        title TEXT NOT NULL,
+                        prompt TEXT NOT NULL,
+                        schedule TEXT NOT NULL,
+                        access TEXT NOT NULL,
+                        notify INTEGER NOT NULL,
+                        enabled INTEGER NOT NULL,
+                        conversationID TEXT REFERENCES conversation(id) ON DELETE SET NULL,
+                        createdAt DOUBLE NOT NULL,
+                        scheduleChangedAt DOUBLE NOT NULL,
+                        lastRunAt DOUBLE,
+                        lastResult TEXT,
+                        lastRunFailed INTEGER NOT NULL DEFAULT 0
+                    )
+                    """)
+        }
         return migrator
     }
 
@@ -339,6 +360,55 @@ public final class ConversationStore: Sendable {
     public func deleteAllowRule(id: UUID) throws {
         try dbQueue.write { db in
             try db.execute(sql: "DELETE FROM allowRule WHERE id = ?", arguments: [id.uuidString])
+        }
+    }
+
+    // MARK: - Scheduled tasks
+
+    /// Scheduled tasks, oldest first. Rows a newer version wrote in a format this one can't read are skipped.
+    public func scheduledTasks() throws -> [ScheduledTask] {
+        try dbQueue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM scheduledTask ORDER BY createdAt").compactMap { row in
+                guard let schedule = Self.decode(TaskSchedule.self, row["schedule"]),
+                    let access = Self.decode(TaskAccess.self, row["access"])
+                else { return nil }
+                let lastRun: Double? = row["lastRunAt"]
+                return ScheduledTask(
+                    id: row["id"], title: row["title"], prompt: row["prompt"], schedule: schedule, access: access,
+                    notify: row["notify"], enabled: row["enabled"], conversationID: row["conversationID"],
+                    createdAt: Date(timeIntervalSince1970: row["createdAt"]),
+                    scheduleChangedAt: Date(timeIntervalSince1970: row["scheduleChangedAt"]),
+                    lastRunAt: lastRun.map(Date.init(timeIntervalSince1970:)), lastResult: row["lastResult"],
+                    lastRunFailed: row["lastRunFailed"])
+            }
+        }
+    }
+
+    /// Inserts or updates a scheduled task.
+    public func save(_ task: ScheduledTask) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO scheduledTask (id, title, prompt, schedule, access, notify, enabled, conversationID, createdAt,
+                        scheduleChangedAt, lastRunAt, lastResult, lastRunFailed)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET title = excluded.title, prompt = excluded.prompt, schedule = excluded.schedule,
+                        access = excluded.access, notify = excluded.notify, enabled = excluded.enabled,
+                        conversationID = excluded.conversationID, scheduleChangedAt = excluded.scheduleChangedAt,
+                        lastRunAt = excluded.lastRunAt, lastResult = excluded.lastResult, lastRunFailed = excluded.lastRunFailed
+                    """,
+                arguments: [
+                    task.id, task.title, task.prompt, Self.encode(task.schedule), Self.encode(task.access), task.notify,
+                    task.enabled, task.conversationID, task.createdAt.timeIntervalSince1970,
+                    task.scheduleChangedAt.timeIntervalSince1970, task.lastRunAt?.timeIntervalSince1970, task.lastResult,
+                    task.lastRunFailed,
+                ])
+        }
+    }
+
+    public func deleteScheduledTask(id: String) throws {
+        try dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM scheduledTask WHERE id = ?", arguments: [id])
         }
     }
 

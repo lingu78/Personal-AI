@@ -12,15 +12,28 @@ struct PersonalAIApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// With active scheduled tasks Personal AI keeps running in the menu bar after the last
+    /// window closes, so the tasks run on time.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        !PersonalAIRuntime.keepsRunningWithoutWindows
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        PersonalAIRuntime.willFinishLaunching()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        PersonalAIRuntime.didFinishLaunching()
+        #if DEBUG
+        writeSnapshotsIfAsked()
+        #endif
     }
 
     #if DEBUG
     /// Debug builds only: `PERSONAL_AI_SNAPSHOT=/some/dir` writes a PNG of each window after a
     /// few seconds (the app draws its own windows, so no screen recording permission is needed).
     /// Used to check the design from the command line.
-    func applicationDidFinishLaunching(_ notification: Notification) {
+    private func writeSnapshotsIfAsked() {
         guard let directory = ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT"] else { return }
         let delay = Double(ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT_DELAY"] ?? "") ?? 4
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {

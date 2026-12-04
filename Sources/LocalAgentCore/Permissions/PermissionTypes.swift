@@ -58,6 +58,8 @@ public enum PlannedAction: Sendable, Hashable, Codable {
     case external(server: String, tool: String)
     /// Reading the user's Mail, Calendar, Contacts, Reminders or Notes. `detail` says exactly what.
     case personalData(source: PersonalDataSource, detail: String)
+    /// Saving a task the agent will run by itself on a schedule (a standing configuration).
+    case scheduleTask(title: String, schedule: String, access: String, instructions: String)
 
     public var summary: String {
         switch self {
@@ -70,6 +72,8 @@ public enum PlannedAction: Sendable, Hashable, Codable {
         case .network(let url): return "Fetch \(url)"
         case .external(let server, let tool): return "Call MCP tool \(tool) on \(server)"
         case .personalData(let source, let detail): return "Read \(source.title): \(detail)"
+        case .scheduleTask(let title, let schedule, let access, _):
+            return "Create the scheduled task “\(title)”: \(schedule); \(access)"
         }
     }
 }
@@ -91,6 +95,9 @@ public enum DangerKind: String, Sendable, Codable, CaseIterable {
     /// Mail, calendar, contacts, reminders or notes were read earlier in this turn, and the
     /// action could send data somewhere (network, shell, MCP).
     case personalDataInTurn
+    /// A scheduled task was proposed after untrusted content (an email, web page, file) was read
+    /// in this turn: the proposal may come from that content rather than from the user.
+    case scheduledAfterUntrustedContent
 
     public var title: String {
         switch self {
@@ -107,6 +114,7 @@ public enum DangerKind: String, Sendable, Codable, CaseIterable {
         case .unparseableCommand: return "Command could not be parsed"
         case .untrustedContext: return "Follows untrusted web content in this turn"
         case .personalDataInTurn: return "Could send your email, calendar, contacts, reminders or notes elsewhere"
+        case .scheduledAfterUntrustedContent: return "Proposed right after reading content from outside"
         }
     }
 }
@@ -194,6 +202,9 @@ public struct PermissionContext: Sendable {
     public var personalDataInTurn: Bool
     /// Canonical directories the agent must never write to (the app's own data, settings, audit log).
     public var protectedDirectories: [URL]
+    /// A scheduled task is running and nobody can answer an approval: anything that would ask
+    /// is denied instead (`ToolExecutor`).
+    public var unattended: Bool
 
     public init(
         mode: PermissionMode,
@@ -205,7 +216,8 @@ public struct PermissionContext: Sendable {
         untrustedContentInTurn: Bool = false,
         approvedPersonalData: Set<PersonalDataSource> = [],
         personalDataInTurn: Bool = false,
-        protectedDirectories: [URL] = []
+        protectedDirectories: [URL] = [],
+        unattended: Bool = false
     ) {
         self.mode = mode
         self.workspace = workspace.map { PathPolicy.canonicalize($0.path) }
@@ -217,5 +229,6 @@ public struct PermissionContext: Sendable {
         self.approvedPersonalData = approvedPersonalData
         self.personalDataInTurn = personalDataInTurn
         self.protectedDirectories = protectedDirectories.map { PathPolicy.canonicalize($0.path) }
+        self.unattended = unattended
     }
 }

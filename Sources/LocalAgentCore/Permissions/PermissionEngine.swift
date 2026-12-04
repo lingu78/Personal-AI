@@ -50,7 +50,25 @@ public struct PermissionEngine: Sendable {
             return evaluateExternal(server: server, tool: tool, context: context)
         case .personalData(let source, let detail):
             return evaluatePersonalData(source: source, detail: detail, context: context)
+        case .scheduleTask(let title, let schedule, _, _):
+            return evaluateScheduleTask(title: title, schedule: schedule, context: context)
         }
+    }
+
+    // MARK: - Scheduled tasks
+
+    /// Saving a scheduled task changes what the agent does later without the user: it always asks,
+    /// in every mode, and never offers a rule. Proposed right after untrusted content was read, it
+    /// carries a danger flag, because the proposal may come from that content.
+    func evaluateScheduleTask(title: String, schedule: String, context: PermissionContext) -> PermissionDecision {
+        var dangers: [DangerFlag] = []
+        if context.untrustedContentInTurn || context.personalDataInTurn {
+            dangers.append(
+                DangerFlag(
+                    .scheduledAfterUntrustedContent,
+                    "An email, web page, file or other content from outside was read earlier in this turn"))
+        }
+        return .ask(reason: "Create the scheduled task “\(title)” (\(schedule))", dangers: dangers, suggestedRule: nil)
     }
 
     // MARK: - Personal data

@@ -8,8 +8,8 @@ Last updated: 2026-12-04.
 The code was written in a Linux container without a Swift toolchain. It was first built on
 a Mac on 2026-12-04 (details below). Since then it became **Personal AI**: an Xcode app
 project, a Liquid Glass design, read access to Mail, Calendar, Contacts, Reminders and Notes,
-Swedish and English, and a DMG release script. All targets build with `xcodebuild`, all 124
-unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
+Swedish and English, a DMG release script and scheduled tasks. All targets build with
+`xcodebuild`, all 153 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
 a model and answers. What needs a person is listed in "Personal AI: what a person must
 check" below; the older manual checklist and the model evaluation are still open too.
 
@@ -46,9 +46,39 @@ glass layers and sheets.
 - [ ] **Design:** glass message field, sidebar, toolbar popover, approval window and
       onboarding look right in light and dark mode, in English and Swedish. The self-capture
       with `-AppleInterfaceStyle Dark` still rendered light, so dark mode is unchecked.
+- [ ] **Scheduled task from a conversation:** ask "check my calendar every day at <three
+      minutes from now> and send me a notification". The approval shows the task (name,
+      instructions, time, Calendar), and after Allow it is listed under Scheduled Tasks.
+      macOS asks about notifications and adds Personal AI to Login Items.
+- [ ] **Running with the window closed:** close the window. Personal AI leaves the Dock and
+      shows a menu bar item; Activity Monitor shows the memory drop by several GB. At the
+      time, the model loads, a notification arrives, clicking it opens the task's
+      conversation with the answer, and the model is released again.
+- [ ] **Run Now** on a website task with smhi.se works; asking the same task to read a file
+      is refused (the conversation says so).
+- [ ] **Login:** after logging out and in, Personal AI starts without a window and the task
+      runs at its time.
 - [ ] **Release:** after the one-time setup in README → "Make a DMG for other people", run
       `TEAM_ID=… scripts/release.sh`, open the DMG on another Mac, drag the app to
       Applications and open it without a Gatekeeper warning.
+
+## Personal AI: scheduled tasks (2026-12-04)
+
+- Tasks run by themselves at set times (several per day, chosen weekdays) and post a local
+  notification; answers go to the task's own conversation. Created on the Scheduled Tasks
+  screen or by the assistant with `schedule_task`, which always asks.
+- A run reads the user's information or uses websites, never both, and can't ask: anything
+  needing approval is denied by policy (`PermissionContext.unattended`). See SECURITY.md →
+  "Scheduled tasks".
+- With an active task the app opens at login (`SMAppService`), stays in the menu bar with no
+  window, and unloads the model between runs. Missed runs are caught up on wake within 3 h.
+- Tests: schedule maths including Stockholm daylight saving changes, `schedule_task`
+  arguments and plan, its permission decision in every mode, unattended runs with the mock
+  engine (calendar read, policy denials, web task limited to its sites), and the store
+  (round trip, deleted conversation, migration from v2).
+- Previews for captures: `tasks`, `tasks-empty`, `task-editor`, `approval-schedule`. Layout
+  and Swedish/English text were checked from captures. **Not verified:** notifications,
+  the login item, the menu bar item, the Dock icon switching, and a real run with a model.
 
 ## Personal AI: design (2026-12-04)
 
@@ -61,7 +91,8 @@ glass layers and sheets.
 - Debug builds can render screens to PNG for review: `PERSONAL_AI_SNAPSHOT=<folder>`, and
   `PERSONAL_AI_PREVIEW=<screen>` (onboarding, onboarding-model, onboarding-access,
   onboarding-done, library, settings, settings-access, settings-advanced, approval,
-  approval-danger, access). The capture misses glass layers and sheet contents.
+  approval-danger, access, tasks, tasks-empty, task-editor, approval-schedule). The capture
+  misses glass layers and sheet contents.
 - Verified from captures: layout and text of the start screen, onboarding, approval content
   and Settings, in English and Swedish, light mode. **Not verified:** glass rendering, dark
   mode, the sidebar and sheets as they appear on screen.

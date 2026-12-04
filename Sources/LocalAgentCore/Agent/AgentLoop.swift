@@ -107,6 +107,7 @@ public struct AgentLoop: Sendable {
         let environment = PromptBuilder.Environment(
             workspace: request.toolContext.workspace?.path, mode: request.permissionContext.mode, toolNames: toolNames)
         var prompt = PromptBuilder.agentSystemPrompt(environment)
+        if request.permissionContext.unattended { prompt += "\n\n" + PromptBuilder.unattendedInstructions }
         if !custom.isEmpty { prompt += "\n\nAdditional instructions from the user:\n" + custom }
         return prompt
     }

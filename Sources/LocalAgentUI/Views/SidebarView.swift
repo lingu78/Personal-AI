@@ -10,10 +10,16 @@ struct SidebarView: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
+            Section {
+                Label("Scheduled Tasks", systemImage: "clock.badge.checkmark")
+                    .badge(model.scheduledTasks.filter(\.enabled).count)
+                    .tag(AppModel.scheduledTasksSelection)
+                    .help("Things Personal AI does by itself at set times")
+            }
             ForEach(groups, id: \.title) { group in
                 Section(group.title) {
                     ForEach(group.conversations) { conversation in
-                        ConversationRow(conversation: conversation)
+                        ConversationRow(conversation: conversation, isTask: model.task(forConversation: conversation.id) != nil)
                             .tag(conversation.id)
                             .contextMenu {
                                 Button("Rename…") {
@@ -101,10 +107,21 @@ struct SidebarView: View {
 
 struct ConversationRow: View {
     let conversation: Conversation
+    /// The conversation a scheduled task writes its answers to.
+    var isTask = false
 
     var body: some View {
-        Text(conversation.title)
-            .lineLimit(1)
-            .help(conversation.title)
+        HStack(spacing: 6) {
+            Text(conversation.title)
+                .lineLimit(1)
+            if isTask {
+                Spacer(minLength: 0)
+                Image(systemName: "clock")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+                    .accessibilityLabel("Scheduled task")
+            }
+        }
+        .help(conversation.title)
     }
 }

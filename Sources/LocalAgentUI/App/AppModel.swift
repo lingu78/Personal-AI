@@ -53,8 +53,27 @@ final class AppModel {
     /// The model library (download, load, delete models).
     var showModelLibrary = false
     var alertMessage: String?
-    @ObservationIgnored private var sessions: [String: ChatSession] = [:]
+    @ObservationIgnored var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var memoryTask: Task<Void, Never>?
+
+    // Scheduled tasks (AppModel+ScheduledTasks.swift)
+    var scheduledTasks: [ScheduledTask] = []
+    /// The task running right now, if any.
+    var runningScheduledTaskID: String?
+    /// Whether macOS opens Personal AI at login (`SMAppService.mainApp`).
+    var opensAtLogin = false
+    var loginItemNeedsApproval = false
+    var notificationStatus: NotificationStatus = .unknown
+    let taskInbox: ScheduledTaskInbox
+    @ObservationIgnored var scheduledQueue: [String] = []
+    @ObservationIgnored var schedulerTask: Task<Void, Never>?
+    @ObservationIgnored var schedulerObservers: [NSObjectProtocol] = []
+    /// Main windows open right now; with none, the model is released between tasks.
+    @ObservationIgnored var openWindowCount = 0
+    /// Opens a main window (set by the scene, used by notifications and the menu bar).
+    @ObservationIgnored var openMainWindow: (() -> Void)?
+    /// Set at a login launch when SwiftUI hasn't opened its first window yet.
+    @ObservationIgnored var hidesFirstWindow = false
 
     static let appSupportDirectory: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
@@ -79,7 +98,9 @@ final class AppModel {
         let loadedSettings = (try? store.loadSettings()) ?? AppSettings()
         self.settings = loadedSettings
         self.engine = MLXEngine(cacheLimitMB: loadedSettings.mlxCacheLimitMB)
-        self.registry = ToolRegistry.builtIn(personalData: MacPersonalDataProvider())
+        let inbox = ScheduledTaskInbox()
+        self.taskInbox = inbox
+        self.registry = ToolRegistry.builtIn(personalData: MacPersonalDataProvider(), scheduler: inbox)
         self.audit = FileAuditLog(fileURL: Self.appSupportDirectory.appendingPathComponent("audit.jsonl"))
         self.catalog = try? ModelCatalog.bundled()
         self.hardware = HardwareInfo.current(diskPath: Self.appSupportDirectory)
@@ -89,6 +110,7 @@ final class AppModel {
                 token: KeychainStore.read(.huggingFaceToken)))
         self.mcp = MCPManager(registry: registry)
         alertMessage = startupProblem
+        inbox.model = self
 
         reloadConversations()
         allowRules = (try? store.allowRules()) ?? []
@@ -97,16 +119,13 @@ final class AppModel {
             Task { await self.loadModel(id: repo) }
         }
 
-        if let id = settings.selectedModelID, downloads.downloader.isDownloaded(id) {
-            Task { await loadModel(id: id) }
-        } else if let first = downloads.downloader.downloadedRepos().first {
-            Task { await loadModel(id: first) }
-        } else {
-            showOnboarding = true
-        }
+        // The model loads when a window opens (`windowOpened`), so a login launch that only
+        // runs scheduled tasks doesn't keep several GB in memory.
+        if preferredModelID == nil { showOnboarding = true }
         Task { await applyMCPServers() }
         if settings.serverEnabled { startServer() }
         startMemoryMonitor()
+        startScheduler()
         #if DEBUG
         applyDebugLaunchOptions()
         #endif
@@ -291,6 +310,8 @@ final class AppModel {
         try? store.deleteConversation(id: id)
         if selection == id { selection = nil }
         reloadConversations()
+        // A task whose conversation was deleted starts a new one on its next run.
+        reloadScheduledTasks()
     }
 
     func chooseWorkspace(for session: ChatSession) {
@@ -360,7 +381,7 @@ final class AppModel {
         approvals.denyAll(conversationID: session.conversation.id)
     }
 
-    private func append(_ message: ChatMessage, stats: GenerationStats?, to session: ChatSession) {
+    func append(_ message: ChatMessage, stats: GenerationStats?, to session: ChatSession) {
         session.messages.append(StoredMessage(message: message, stats: stats))
         do {
             try store.append(message, stats: stats, conversationID: session.conversation.id)
@@ -369,7 +390,7 @@ final class AppModel {
         }
     }
 
-    private func makeSearchProvider() -> (any SearchProvider)? {
+    func makeSearchProvider() -> (any SearchProvider)? {
         settings.makeSearchProvider(braveKey: settings.searchProvider == .brave ? KeychainStore.read(.braveAPIKey) : nil)
     }
 
@@ -378,8 +399,6 @@ final class AppModel {
             session.errorMessage = String(localized: "The AI model isn't loaded yet. Wait for it to load, or choose one in the model library.")
             return
         }
-        session.resetLiveState()
-        session.isRunning = true
         let conversation = session.conversation
         let workspace = conversation.workspacePath.map { URL(fileURLWithPath: $0, isDirectory: true) }
         let searchProvider = makeSearchProvider()
@@ -399,12 +418,25 @@ final class AppModel {
             engine: engine, registry: registry,
             executor: ToolExecutor(registry: registry, audit: audit),
             approver: UIApprovalProvider(center: approvals))
+        consume(loop.run(request), in: session)
+    }
 
+    /// Feeds an agent run's events into a session: streaming text, tool cards, persistence and
+    /// permission changes. `onFinish` runs on the main actor once the session is idle again, with
+    /// the error message if the run failed.
+    func consume(
+        _ events: AsyncThrowingStream<AgentEvent, Error>, in session: ChatSession,
+        onFinish: (@MainActor (_ error: String?) -> Void)? = nil
+    ) {
+        session.resetLiveState()
+        session.isRunning = true
         session.task = Task { [weak self, weak session] in
             var pendingStats: GenerationStats?
+            var failure: String?
             do {
-                for try await event in loop.run(request) {
-                    guard let self, let session else { return }
+                for try await event in events {
+                    // Closed (deleted) mid-run: stop reading, but still report the end below.
+                    guard let self, let session else { break }
                     switch event {
                     case .generationStarted(let iteration):
                         session.statusLine = iteration == 1 ? String(localized: "Thinking…") : String(localized: "Working…")
@@ -449,9 +481,13 @@ final class AppModel {
                     }
                 }
             } catch {
+                failure = error.localizedDescription
                 session?.errorMessage = error.localizedDescription
             }
-            guard let session else { return }
+            guard let session else {
+                onFinish?(failure ?? String(localized: "The conversation was closed."))
+                return
+            }
             // Keep partial text if generation was interrupted before the message was finished.
             if !session.streamingText.isEmpty {
                 self?.append(.assistant(session.streamingText), stats: pendingStats, to: session)
@@ -461,6 +497,7 @@ final class AppModel {
             session.liveToolCalls = []
             session.isRunning = false
             session.task = nil
+            onFinish?(failure)
         }
     }
 

@@ -49,13 +49,17 @@ public actor ToolRegistry {
     public var names: [String] { order }
 
     /// The standard built-in tool set, plus the Mail, Calendar, Contacts, Reminders and Notes
-    /// tools when a provider is given (the app passes the macOS one; tests pass a mock).
-    public static func builtIn(personalData: (any PersonalDataProvider)? = nil) -> ToolRegistry {
+    /// tools when a provider is given (the app passes the macOS one; tests pass a mock), and
+    /// `schedule_task` when a scheduler is given.
+    public static func builtIn(
+        personalData: (any PersonalDataProvider)? = nil, scheduler: (any TaskScheduling)? = nil
+    ) -> ToolRegistry {
         var tools: [any AgentTool] = [
             ListDirTool(), ReadFileTool(), WriteFileTool(), EditFileTool(), SearchFilesTool(),
             RunShellTool(), FetchURLTool(), WebSearchTool(),
         ]
         if let personalData { tools += PersonalDataTools.all(provider: personalData) }
+        if let scheduler { tools.append(ScheduleTaskTool(scheduler: scheduler)) }
         return ToolRegistry(tools: tools)
     }
 }
