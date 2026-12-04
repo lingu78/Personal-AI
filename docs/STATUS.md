@@ -6,10 +6,12 @@ Last updated: 2026-12-04.
 
 **Everything compiles and the automated checks pass; manual testing has just started.**
 The code was written in a Linux container without a Swift toolchain. It was first built on
-a Mac on 2026-12-04 (details below): all six targets build with `xcodebuild`, all 105 unit
-tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app runs from Xcode,
-downloads and loads a model, and answers (first checklist item below). The rest of the
-manual checklist and the model evaluation are still open.
+a Mac on 2026-12-04 (details below). Since then it became **Personal AI**: an Xcode app
+project, a Liquid Glass design, read access to Mail, Calendar, Contacts, Reminders and Notes,
+Swedish and English, and a DMG release script. All targets build with `xcodebuild`, all 124
+unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
+a model and answers. What needs a person is listed in "Personal AI: what a person must
+check" below; the older manual checklist and the model evaluation are still open too.
 
 Suggested order on the Mac:
 1. ✅ Run `xcodebuild -downloadComponent MetalToolchain`, then open `Package.swift` in Xcode
@@ -24,6 +26,45 @@ Suggested order on the Mac:
 5. **Next:** run the app, download the recommended model, and work through the manual
    checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
+
+## Personal AI: what a person must check
+
+None of these can be done from a script: macOS asks the person at the Mac, the signing
+certificate belongs to Linus's Apple account, and the self-captured screenshots leave out
+glass layers and sheets.
+
+- [ ] **Your information.** In a new conversation, ask "What's on my calendar tomorrow?",
+      "Search my mail for invoices", "Find Anna's phone number", "What reminders do I have?"
+      and "Search my notes for recipes". Each app asks once (Personal AI's approval window),
+      macOS asks the first time (Allow), and the answer is right. A second question to the same
+      app in the same conversation doesn't ask again; a new conversation does.
+- [ ] **Read without asking first** (Settings → Access) stops the question for that app only.
+- [ ] **After reading mail**, asking it to fetch a web page or run a command asks first, in
+      Ask Only When Risky too, with the red warning and no Always Allow.
+- [ ] **Denied access:** turn Calendar off in System Settings → Privacy & Security; the app
+      says so and points to System Settings, and Settings → Access shows "Not allowed".
+- [ ] **Design:** glass message field, sidebar, toolbar popover, approval window and
+      onboarding look right in light and dark mode, in English and Swedish. The self-capture
+      with `-AppleInterfaceStyle Dark` still rendered light, so dark mode is unchecked.
+- [ ] **Release:** after the one-time setup in README → "Make a DMG for other people", run
+      `TEAM_ID=… scripts/release.sh`, open the DMG on another Mac, drag the app to
+      Applications and open it without a Gatekeeper warning.
+
+## Personal AI: design (2026-12-04)
+
+- Floating glass message field, start screen with suggestions, sidebar grouped by date,
+  plain-language permission levels in a toolbar popover, one friendly line per tool call
+  with details on request, a plain approval window (Allow / Don't Allow), onboarding, a
+  model library, and Settings split into General, Access and Advanced.
+- Chat and agent are one kind of conversation; the system prompt lists exactly what the
+  assistant can do.
+- Debug builds can render screens to PNG for review: `PERSONAL_AI_SNAPSHOT=<folder>`, and
+  `PERSONAL_AI_PREVIEW=<screen>` (onboarding, onboarding-model, onboarding-access,
+  onboarding-done, library, settings, settings-access, settings-advanced, approval,
+  approval-danger, access). The capture misses glass layers and sheet contents.
+- Verified from captures: layout and text of the start screen, onboarding, approval content
+  and Settings, in English and Swedish, light mode. **Not verified:** glass rendering, dark
+  mode, the sidebar and sheets as they appear on screen.
 
 ## Personal AI: installable DMG (2026-12-04)
 
