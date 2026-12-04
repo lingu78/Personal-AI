@@ -8,7 +8,7 @@
 import PackageDescription
 
 /// Targets that only compile on macOS (MLX, AppKit/SwiftUI, Network.framework).
-let macOnly: TargetDependencyCondition = .when(platforms: [.macOS])
+let macOnly: TargetDependencyCondition? = .when(platforms: [.macOS])
 
 let package = Package(
     name: "LocalAgent",

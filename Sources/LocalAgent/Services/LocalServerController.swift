@@ -85,7 +85,9 @@ final class LocalServerController {
         guard case .hostPort(let host, _) = endpoint else { return false }
         switch host {
         case .ipv4(let address): return address.isLoopback
-        case .ipv6(let address): return address.isLoopback || address.description.hasPrefix("::ffff:127.")
+        case .ipv6(let address):
+            // ::1, or an IPv4-mapped loopback address (::ffff:127.x.x.x).
+            return address.isLoopback || (address.isIPv4Mapped && address.asIPv4?.isLoopback == true)
         case .name(let name, _): return name == "localhost"
         @unknown default: return false
         }

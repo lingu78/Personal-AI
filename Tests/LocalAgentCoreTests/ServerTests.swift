@@ -8,9 +8,7 @@ final class CollectingSink: HTTPResponseSink, @unchecked Sendable {
     private var data = Data()
 
     func send(_ chunk: Data) async throws {
-        lock.lock()
-        data.append(chunk)
-        lock.unlock()
+        lock.withLock { data.append(chunk) }
     }
 
     var text: String {

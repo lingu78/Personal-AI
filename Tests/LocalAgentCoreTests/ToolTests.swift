@@ -122,9 +122,22 @@ final class FileToolTests: XCTestCase {
         let newPlan = try await tool.plan(arguments: ["path": "n.txt", "content": "x"], context: context)
         guard case .fileWrite(_, _, let isNew) = newPlan.preview else { return XCTFail("expected file preview") }
         XCTAssertTrue(isNew)
+        XCTAssertTrue(newPlan.summary.hasPrefix("Create"))
+
+        // Overwriting a text file shows a diff of the change.
         try "old".write(to: root.appendingPathComponent("n.txt"), atomically: true, encoding: .utf8)
         let overwritePlan = try await tool.plan(arguments: ["path": "n.txt", "content": "x"], context: context)
-        guard case .fileWrite(_, _, let isNewAgain) = overwritePlan.preview else { return XCTFail("expected file preview") }
+        guard case .diff(_, let unified) = overwritePlan.preview else { return XCTFail("expected a diff preview") }
+        XCTAssertTrue(unified.contains("-old"))
+        XCTAssertTrue(unified.contains("+x"))
+        XCTAssertTrue(overwritePlan.summary.hasPrefix("Overwrite"))
+        guard case .write(_, let existingSize) = overwritePlan.actions.first else { return XCTFail("expected a write action") }
+        XCTAssertEqual(existingSize, 3)
+
+        // A file that can't be shown as text gets the content preview, marked as an overwrite.
+        try Data([0xFF, 0xFE, 0x00, 0x81]).write(to: root.appendingPathComponent("b.bin"))
+        let binaryPlan = try await tool.plan(arguments: ["path": "b.bin", "content": "x"], context: context)
+        guard case .fileWrite(_, _, let isNewAgain) = binaryPlan.preview else { return XCTFail("expected file preview") }
         XCTAssertFalse(isNewAgain)
     }
 

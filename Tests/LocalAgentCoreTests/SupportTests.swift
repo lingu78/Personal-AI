@@ -116,7 +116,7 @@ final class SupportTests: XCTestCase {
         var history: [ChatMessage] = [.system("system rules")]
         for index in 0..<40 {
             history.append(.user("question \(index) " + String(repeating: "x", count: 400)))
-            let call = AgentToolCall(name: "read_file", arguments: ["path": "f\(index)"])
+            let call = AgentToolCall(name: "read_file", arguments: ["path": .string("f\(index)")])
             history.append(.assistant("", toolCalls: [call]))
             history.append(.tool(String(repeating: "y", count: 3000), callID: call.id, name: "read_file"))
             history.append(.assistant("answer \(index)"))

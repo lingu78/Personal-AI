@@ -24,12 +24,12 @@ import LocalAgentCore
 
         public func load(
             modelDirectory: URL, id: String, displayName: String,
-            progress: @escaping @Sendable (LoadProgress) -> Void
+            progress: @escaping @Sendable (LocalAgentCore.LoadProgress) -> Void
         ) async throws {
             await unload()
             guard ModelDirectoryInfo.looksComplete(modelDirectory) else { throw InferenceError.modelNotFound(modelDirectory.path) }
             let handlers = LoadProgressHandlers(weights: { value in
-                progress(LoadProgress(fractionCompleted: value.fractionCompleted))
+                progress(LocalAgentCore.LoadProgress(fractionCompleted: value.fractionCompleted))
             })
             let container = try await LLMModelFactory.shared.loadContainer(
                 from: modelDirectory, using: TransformersTokenizerLoader(), progress: handlers)
@@ -37,7 +37,7 @@ import LocalAgentCore
             loadedModel = LoadedModel(
                 id: id, displayName: displayName, directory: modelDirectory,
                 contextLength: ModelDirectoryInfo.contextLength(in: modelDirectory))
-            progress(LoadProgress(fractionCompleted: 1))
+            progress(LocalAgentCore.LoadProgress(fractionCompleted: 1))
         }
 
         public func unload() async {

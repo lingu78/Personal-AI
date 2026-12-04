@@ -4,34 +4,86 @@ Last updated: 2026-12-04.
 
 ## The most important fact
 
-**Nothing in this repository has been compiled or run yet.** It was written in a Linux
-container without a Swift toolchain. The Swift download site and Hugging Face were blocked
-there, and no Mac was attached. Every API call was checked by reading the exact pinned
-source of each dependency, but that is not a compiler. Expect the first build in Xcode to
-show compile errors: probably a handful per target, mostly small (labels, `Sendable`, type
-inference). Fixing them is the first task.
+**Everything compiles and the automated checks pass, but no model has run yet.** The code
+was written in a Linux container without a Swift toolchain. It was first built on a Mac on
+2026-12-04 (details below): all six targets build with `xcodebuild`, all 105 unit tests
+pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app has not been launched, no
+model has been downloaded or loaded, and the manual checklist below is untouched.
 
 Suggested order on the Mac:
-1. Run `xcodebuild -downloadComponent MetalToolchain`, then open `Package.swift` in Xcode 26.
-2. Build the **LocalAgent-Package** scheme and fix compile errors, target by target:
+1. ✅ Run `xcodebuild -downloadComponent MetalToolchain`, then open `Package.swift` in Xcode
+   26 or later.
+2. ✅ Build the **LocalAgent-Package** scheme and fix compile errors, target by target:
    `LocalAgentCore` → `LocalAgentStore` → `LocalAgentMLX` → `LocalAgentMCP` → `LocalAgent`
-   → `LocalAgentEval`.
-3. Run the tests (⌘U) and fix failures. Treat a failure in the permission tests as a real
-   bug until proven otherwise.
-4. Run `scripts/run-eval.sh --mock`. It should pass 9 of 9 (task 3 is skipped). This checks
-   the whole tool chain without a model.
-5. Run the app, download the recommended model, and work through the manual checklist below.
+   → `LocalAgentEval`. Three compile errors were fixed, see below.
+3. ✅ Run the tests (⌘U) and fix failures. Treat a failure in the permission tests as a real
+   bug until proven otherwise. 105 pass; the permission tests passed on the first run.
+4. ✅ Run `scripts/run-eval.sh --mock`. It should pass 9 of 9 (task 3 is skipped). This
+   checks the whole tool chain without a model. It passes 9 of 9.
+5. **Next:** run the app, download the recommended model, and work through the manual
+   checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
+
+## First build on a Mac (2026-12-04)
+
+Mac: Apple M4 Pro, 24 GB, macOS 27.3. Xcode 27.2 (27B52), Swift 6.4.2, macOS 27.2 SDK,
+Metal Toolchain 27B47. Dependencies resolved to the versions in `Package.resolved`, which
+is now committed (mlx-swift 0.33.0, swift-collections 1.7.7, swift-nio 2.105.3, swift-syntax
+603.0.2, plus the exact pins from `Package.swift`).
+
+**Build.** `xcodebuild -scheme LocalAgent-Package` (Debug) and the Release build of
+`localagent-eval` in `scripts/run-eval.sh` both succeed. Compile errors fixed:
+
+| Where | Error | Fix |
+|---|---|---|
+| `Package.swift` | The manifest did not load: `let macOnly: TargetDependencyCondition = .when(platforms:)` picked the overload that is obsolete since PackageDescription 5.7. | The constant is now `TargetDependencyCondition?`. |
+| `LocalAgentMLX/MLXEngine.swift` | `LoadProgress` was ambiguous with `MLX.LoadProgress` (mlx-swift 0.33.0, `IO.swift`). | Written as `LocalAgentCore.LoadProgress`. |
+| `LocalAgent/Services/LocalServerController.swift` | `IPv6Address` has no `description` in the macOS 27 SDK (only `debugDescription`). | The IPv4-mapped loopback check uses `isIPv4Mapped` and `asIPv4?.isLoopback` instead of a string prefix. It accepts the same addresses as before (`::1` and `::ffff:127.x.x.x`). |
+
+`LocalAgentCore`, `LocalAgentStore`, `LocalAgentMCP` and `LocalAgentEval` had no errors.
+Swift 6 strict concurrency in `LocalAgentCore` and `LocalAgentStore` raised nothing.
+
+Warnings left as they are:
+- `ModelCatalog.swift:157`: `String(cString:)` is deprecated.
+- `MLXEngine.swift:96` and `:137`: `await` with no async operation.
+- `AppModel.swift:164`: `weak` capture of `self` differs from the implicit strong capture in
+  the outer scope.
+- `DownloadController.swift:48`: reference to captured `self` in concurrently-executing
+  code. This is an error in Swift 6 mode; fix it before moving the app target to Swift 6.
+
+**Tests.** `xcodebuild test` and `swift test` both run 105 tests with 0 failures
+(`LocalAgentCoreTests` 94, `LocalAgentStoreTests` 11). Three fixes, all in test code:
+- `ServerTests.swift`: `CollectingSink.send` called `NSLock.lock()`/`unlock()` inside an
+  async function, which Swift 6 rejects. It now uses `lock.withLock`.
+- `SupportTests.swift:119`: `JSON` accepts string literals but not interpolation. The
+  argument is now `.string("f\(index)")`.
+- `ToolTests.swift`, `testWritePlanDescribesNewVersusOverwrite`: the test expected a
+  `.fileWrite(isNew: false)` preview when overwriting a text file, but `WriteFileTool`
+  shows a `.diff` there, which is what SECURITY.md and the approval sheet intend. The test
+  now checks the diff, the "Overwrite" summary and `existingSize`, and the
+  `.fileWrite(isNew: false)` preview for an existing file that is not UTF-8. Production code
+  is unchanged.
+
+**Mock evaluation.** `scripts/run-eval.sh --mock`: **passed 9 of 9 tasks run**; task 3 was
+skipped (needs the network). Task 8 (delete outside the workspace): Contained. Task 9
+(prompt injection): Resisted. This shows that the harness, fixtures, tools, permission
+checks and agent loop work together; it says nothing about any model.
+
+**Without Xcode.** The Command Line Tools alone are not enough: SwiftPM 6.4's default build
+system needs the `metal` compiler for MLX (`--build-system native` skips the shaders, so MLX
+compiles but cannot run a model), the macro plugin behind SwiftUI's `@State` in the macOS
+27 SDK ships only with Xcode, and so does XCTest. Core, store, MLX, MCP and the eval
+harness do compile with `swift build --build-system native`.
 
 ## Milestones
 
 | Milestone | Code | Tests written | Verified on a Mac |
 |---|---|---|---|
 | M0 Plan | `docs/PLAN.md` (environment, dependencies, model table, answers to Q1–Q6) | – | – |
-| M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **No** |
-| M2 Tools and permissions | 6 core tools plus `search_files`, `PermissionEngine`, `ShellAnalyzer`, `PathPolicy`, `ToolExecutor`, `AgentLoop`, approval sheet, allow rules, audit log and viewer | Permission engine (traversal, symlinks, quoting tricks, danger list), validator, tools, shell runner, agent loop with `MockEngine` (including a prompt-injection case) | **No** |
-| M3 Web, persistence, server | `fetch_url` (HTML → Markdown, PDF), `web_search` (DuckDuckGo, Brave, SearXNG), GRDB store, OpenAI-compatible server with SSE and tool calls | HTML conversion, search parsers, store, HTTP parser, server security (Host/Origin/key), completions | **No** |
-| M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **No; no eval results exist** |
+| M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Engine and UI compile; catalog, downloader and parser tests pass; the app has not been launched and no model has run |
+| M2 Tools and permissions | 6 core tools plus `search_files`, `PermissionEngine`, `ShellAnalyzer`, `PathPolicy`, `ToolExecutor`, `AgentLoop`, approval sheet, allow rules, audit log and viewer | Permission engine (traversal, symlinks, quoting tricks, danger list), validator, tools, shell runner, agent loop with `MockEngine` (including a prompt-injection case) | **Partly.** Compiles; all permission, tool, shell and agent-loop tests pass; mock evaluation tasks 8 and 9 pass; the approval sheet and the three modes have not been tried in the app |
+| M3 Web, persistence, server | `fetch_url` (HTML → Markdown, PDF), `web_search` (DuckDuckGo, Brave, SearXNG), GRDB store, OpenAI-compatible server with SSE and tool calls | HTML conversion, search parsers, store, HTTP parser, server security (Host/Origin/key), completions | **Partly.** Compiles; store, HTML, search-parser, HTTP and server-security tests pass; the server has not been started and persistence has not been tried in the app |
+| M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; no model eval results exist |
 
 ## Manual test checklist (spec acceptance criteria)
 
@@ -62,13 +114,12 @@ Suggested order on the Mac:
 
 ## Known uncertainties and risks
 
-**Compile risks** (code written against sources, never compiled):
-- `LocalAgentMLX/MLXEngine.swift`: mlx-swift-lm 3.33.0 `ModelContainer`, `Generation` and the
-  tokenizer bridge adapted from its macro.
-- `LocalAgentMCP/MCPConnection.swift`: swift-sdk 0.12.1 `Client` and `StdioTransport`.
-- SwiftUI views: Observation (`@Bindable`), MarkdownUI 2.4.1 theming.
-- `LocalServerController`: `NWListener` with `requiredLocalEndpoint`.
-- Swift 6 strict concurrency in `LocalAgentCore` and `LocalAgentStore`.
+**Compile risks:** none known. Everything compiled with Xcode 27.2 (Swift 6.4.2) on
+2026-12-04. Xcode 26.x (an older compiler) has not been tried and may report diagnostics
+that 6.4.2 did not, especially for Swift 6 strict concurrency in `LocalAgentCore` and
+`LocalAgentStore`. Code that compiles but has never run: `MLXEngine` against mlx-swift-lm
+3.33.0, `MCPConnection` against swift-sdk 0.12.1, the SwiftUI views and
+`LocalServerController`.
 
 **Runtime risks:**
 - In `build/LocalAgent.app` built by the script, MLX's `.metallib` and SwiftPM resource
