@@ -130,3 +130,6 @@ tests pass.
   security, support code.
 - `Tests/LocalAgentStoreTests`: persistence.
 - The eval harness (`--mock`) is the integration check for the whole tool chain.
+- CI: `.github/workflows/tests.yml` runs `swift test`, `scripts/build-app.sh Release` and
+  `scripts/run-eval.sh --mock` (which exits non-zero if a reference solution fails) on every
+  pull request and push to `main`. Work on a branch and open a pull request against `main`.

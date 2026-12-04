@@ -1,5 +1,7 @@
 # Personal AI
 
+[![Tests](https://github.com/lingu78/Personal-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/lingu78/Personal-AI/actions/workflows/tests.yml)
+
 A Mac assistant whose language model runs entirely on your Mac, through
 [MLX Swift](https://github.com/ml-explore/mlx-swift-lm). Ask it in your own words, in
 English or Swedish. When you ask, it can read your files, Mail, Calendar, Contacts,
@@ -86,6 +88,10 @@ swift test
 ```
 
 The core and store tests have no Apple-only dependencies, so they also run on Linux.
+
+GitHub Actions (`.github/workflows/tests.yml`) runs `swift test`, builds the app and runs
+`scripts/run-eval.sh --mock` on a macOS 26 runner for every pull request and every push to
+`main`.
 
 After changing text in the UI, collect it for translation:
 
