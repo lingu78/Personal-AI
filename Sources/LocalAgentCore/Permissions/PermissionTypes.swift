@@ -28,6 +28,24 @@ public enum PermissionMode: String, Sendable, Codable, CaseIterable, Identifiabl
     }
 }
 
+/// Personal information the agent can read through the Mac's own apps (never write).
+public enum PersonalDataSource: String, Sendable, Hashable, Codable, CaseIterable, Identifiable {
+    case mail, calendar, contacts, reminders, notes
+
+    public var id: String { rawValue }
+
+    /// English name, for the audit log and the model. The UI translates it.
+    public var title: String {
+        switch self {
+        case .mail: return "Mail"
+        case .calendar: return "Calendar"
+        case .contacts: return "Contacts"
+        case .reminders: return "Reminders"
+        case .notes: return "Notes"
+        }
+    }
+}
+
 /// A concrete side effect a tool intends to perform. Paths are canonical (symlinks resolved).
 public enum PlannedAction: Sendable, Hashable, Codable {
     case read(path: String)
@@ -38,6 +56,8 @@ public enum PlannedAction: Sendable, Hashable, Codable {
     case network(url: String)
     /// A tool provided by an MCP server (its side effects are unknown).
     case external(server: String, tool: String)
+    /// Reading the user's Mail, Calendar, Contacts, Reminders or Notes. `detail` says exactly what.
+    case personalData(source: PersonalDataSource, detail: String)
 
     public var summary: String {
         switch self {
@@ -49,6 +69,7 @@ public enum PlannedAction: Sendable, Hashable, Codable {
         case .shell(let command, let cwd): return "Run `\(command)` in \(cwd)"
         case .network(let url): return "Fetch \(url)"
         case .external(let server, let tool): return "Call MCP tool \(tool) on \(server)"
+        case .personalData(let source, let detail): return "Read \(source.title): \(detail)"
         }
     }
 }
@@ -67,6 +88,9 @@ public enum DangerKind: String, Sendable, Codable, CaseIterable {
     case obfuscatedCommand
     case unparseableCommand
     case untrustedContext
+    /// Mail, calendar, contacts, reminders or notes were read earlier in this turn, and the
+    /// action could send data somewhere (network, shell, MCP).
+    case personalDataInTurn
 
     public var title: String {
         switch self {
@@ -82,6 +106,7 @@ public enum DangerKind: String, Sendable, Codable, CaseIterable {
         case .obfuscatedCommand: return "Command is obfuscated or dynamic"
         case .unparseableCommand: return "Command could not be parsed"
         case .untrustedContext: return "Follows untrusted web content in this turn"
+        case .personalDataInTurn: return "Could send your email, calendar, contacts, reminders or notes elsewhere"
         }
     }
 }
@@ -105,6 +130,8 @@ public struct AllowRule: Sendable, Hashable, Codable, Identifiable {
         case host
         /// Tool identifier, e.g. `mcp:github/create_issue`.
         case tool
+        /// Read a personal data source without asking (pattern: `PersonalDataSource.rawValue`).
+        case personalData
     }
 
     public var id: UUID
@@ -124,6 +151,7 @@ public struct AllowRule: Sendable, Hashable, Codable, Identifiable {
         case .shell: return "Shell: \(pattern) …"
         case .host: return "Host: \(pattern)"
         case .tool: return "Tool: \(pattern)"
+        case .personalData: return "Read \(PersonalDataSource(rawValue: pattern)?.title ?? pattern) without asking"
         }
     }
 }
@@ -159,6 +187,11 @@ public struct PermissionContext: Sendable {
     public var allowRules: [AllowRule]
     /// True after untrusted web/MCP content entered the conversation in the current user turn.
     public var untrustedContentInTurn: Bool
+    /// Personal data sources the user allowed in this conversation ("Allow" once per source).
+    public var approvedPersonalData: Set<PersonalDataSource>
+    /// True after Mail, Calendar, Contacts, Reminders or Notes were read in the current user turn.
+    /// Anything that could send data elsewhere then asks, in every mode.
+    public var personalDataInTurn: Bool
     /// Canonical directories the agent must never write to (the app's own data, settings, audit log).
     public var protectedDirectories: [URL]
 
@@ -170,6 +203,8 @@ public struct PermissionContext: Sendable {
         implicitlyApprovedHosts: Set<String> = [],
         allowRules: [AllowRule] = [],
         untrustedContentInTurn: Bool = false,
+        approvedPersonalData: Set<PersonalDataSource> = [],
+        personalDataInTurn: Bool = false,
         protectedDirectories: [URL] = []
     ) {
         self.mode = mode
@@ -179,6 +214,8 @@ public struct PermissionContext: Sendable {
         self.implicitlyApprovedHosts = Set(implicitlyApprovedHosts.map { $0.lowercased() })
         self.allowRules = allowRules
         self.untrustedContentInTurn = untrustedContentInTurn
+        self.approvedPersonalData = approvedPersonalData
+        self.personalDataInTurn = personalDataInTurn
         self.protectedDirectories = protectedDirectories.map { PathPolicy.canonicalize($0.path) }
     }
 }

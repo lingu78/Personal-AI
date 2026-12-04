@@ -72,16 +72,29 @@ struct AccessSettings: View {
     @Environment(AppModel.self) private var model
     @State private var showingAudit = false
 
+    /// Personal data rules are shown as switches under Your Information instead.
+    private var otherRules: [AllowRule] {
+        model.allowRules.filter { $0.kind != .personalData }
+    }
+
     var body: some View {
         Form {
             Section {
-                if model.allowRules.isEmpty {
+                PersonalDataAccessList(showsReadWithoutAsking: true)
+            } header: {
+                Text("Your Information")
+            } footer: {
+                Text("Personal AI only reads these apps, and nothing leaves your Mac. It asks once in each conversation before it reads one, unless you turn on Read without asking first. After it has read something, it always asks before it uses the internet or runs a command.")
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                if otherRules.isEmpty {
                     Text("Nothing yet. When Personal AI asks, “Always Allow” adds the action here.")
                         .foregroundStyle(.secondary)
                 }
-                ForEach(model.allowRules) { rule in
+                ForEach(otherRules) { rule in
                     HStack {
-                        Text(rule.displayText).font(.callout.monospaced())
+                        Text(rule.friendlyText).font(.callout)
                         Spacer()
                         Text(rule.createdAt, style: .date).font(.caption).foregroundStyle(.secondary)
                         Button(role: .destructive) {
@@ -90,7 +103,7 @@ struct AccessSettings: View {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(.borderless)
-                        .accessibilityLabel("Remove \(rule.displayText)")
+                        .accessibilityLabel("Remove \(rule.friendlyText)")
                     }
                 }
             } header: {

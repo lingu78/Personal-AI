@@ -48,8 +48,29 @@ public struct PermissionEngine: Sendable {
             return evaluateNetwork(urlString: url, context: context)
         case .external(let server, let tool):
             return evaluateExternal(server: server, tool: tool, context: context)
+        case .personalData(let source, let detail):
+            return evaluatePersonalData(source: source, detail: detail, context: context)
         }
     }
+
+    // MARK: - Personal data
+
+    /// Mail, Calendar, Contacts, Reminders and Notes: asked once per conversation and source, in
+    /// every mode (Auto included), unless the user turned on "Read without asking" for the source.
+    func evaluatePersonalData(source: PersonalDataSource, detail: String, context: PermissionContext) -> PermissionDecision {
+        if context.approvedPersonalData.contains(source) {
+            return .allow(reason: "\(source.title) was allowed earlier in this conversation")
+        }
+        if context.allowRules.contains(where: { $0.kind == .personalData && $0.pattern == source.rawValue }) {
+            return .allow(reason: "matches allow rule: read \(source.title) without asking")
+        }
+        return .ask(
+            reason: "Read your \(source.title): \(detail)", dangers: [],
+            suggestedRule: AllowRule(kind: .personalData, pattern: source.rawValue))
+    }
+
+    static let personalDataFlag = DangerFlag(
+        .personalDataInTurn, "Mail, Calendar, Contacts, Reminders or Notes were read earlier in this turn")
 
     // MARK: - Files
 
@@ -61,16 +82,21 @@ public struct PermissionEngine: Sendable {
         if let workspace = context.workspace, PathPolicy.isInside(url, root: workspace) {
             return .allow(reason: "read inside workspace")
         }
+        // Reading the user's own files is free in every mode; sensitive places asked above.
+        // The result taints the turn (ReadFileTool), so writes and commands that follow ask.
+        if PathPolicy.isInside(url, root: context.homeDirectory) {
+            return .allow(reason: "read in the home folder")
+        }
         if context.mode == .auto {
             return .allow(reason: "read outside workspace (auto mode)")
         }
-        return .ask(reason: "Read outside the workspace: \(url.path)", dangers: [], suggestedRule: nil)
+        return .ask(reason: "Read outside the home folder: \(url.path)", dangers: [], suggestedRule: nil)
     }
 
     func evaluateWrite(path: String, existingSize: Int?, context: PermissionContext) -> PermissionDecision {
         let url = PathPolicy.canonicalize(path, home: context.homeDirectory)
         if context.protectedDirectories.contains(where: { PathPolicy.isInside(url, root: $0) }) {
-            return .deny(reason: "\(url.path) belongs to LocalAgent's own data (settings, rules, audit log)")
+            return .deny(reason: "\(url.path) belongs to Personal AI's own data (settings, rules, audit log)")
         }
         var dangers: [DangerFlag] = []
         if let reason = PathPolicy.sensitiveReason(for: url, home: context.homeDirectory) {
@@ -141,6 +167,10 @@ public struct PermissionEngine: Sendable {
             if !isHostApproved(host, context: context) {
                 dangers.append(DangerFlag(.unapprovedHost, host))
             }
+        }
+        if context.personalDataInTurn {
+            // Any command could send what was read elsewhere (curl, python, osascript, …).
+            dangers.append(Self.personalDataFlag)
         }
         let suggested = suggestedShellRule(analysis: analysis)
         if !dangers.isEmpty {
@@ -220,6 +250,9 @@ public struct PermissionEngine: Sendable {
         if !approved {
             dangers.append(DangerFlag(.unapprovedHost, host))
         }
+        if context.personalDataInTurn {
+            dangers.append(Self.personalDataFlag)
+        }
         let suggested = AllowRule(kind: .host, pattern: host)
         if !dangers.isEmpty {
             // Unapproved hosts may still get a host rule: the user sees exactly which host it is.
@@ -283,6 +316,9 @@ public struct PermissionEngine: Sendable {
     func evaluateExternal(server: String, tool: String, context: PermissionContext) -> PermissionDecision {
         let identifier = "mcp:\(server)/\(tool)"
         let rule = AllowRule(kind: .tool, pattern: identifier)
+        if context.personalDataInTurn {
+            return .ask(reason: "Call \(tool) on MCP server \(server)", dangers: [Self.personalDataFlag], suggestedRule: nil)
+        }
         switch context.mode {
         case .ask:
             return .ask(reason: "Call \(tool) on MCP server \(server)", dangers: [], suggestedRule: rule)

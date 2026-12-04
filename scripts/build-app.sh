@@ -18,6 +18,7 @@ xcodebuild -project App/PersonalAI.xcodeproj -scheme "Personal AI" \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$DERIVED" \
   -skipMacroValidation -skipPackagePluginValidation \
+  ENABLE_DEBUG_DYLIB=NO \
   build
 
 mkdir -p "$OUT"
@@ -26,6 +27,8 @@ rm -rf "$OUT/$APP_NAME"
 ditto "$DERIVED/Build/Products/$CONFIG/$APP_NAME" "$OUT/$APP_NAME"
 
 # Xcode turns the Hardened Runtime off for ad hoc signatures; sign again with it on.
+# (ENABLE_DEBUG_DYLIB=NO above keeps Debug builds in one executable: library validation would
+# refuse Xcode's separate ad hoc "Personal AI.debug.dylib".)
 codesign --force --options runtime \
   --entitlements "$ROOT/App/Config/PersonalAI.entitlements" \
   --sign - "$OUT/$APP_NAME"

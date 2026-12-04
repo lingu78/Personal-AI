@@ -234,15 +234,12 @@ private struct AccessStep: View {
         VStack(spacing: 24) {
             StepHeader(
                 symbol: "person.badge.shield.checkmark", title: "Your information, on your terms",
-                subtitle: "Personal AI can read the apps below when you ask it something about them. It never changes or sends anything there.")
-            VStack(alignment: .leading, spacing: 14) {
-                FeatureRow(symbol: "envelope.fill", title: "Mail", text: "Find and summarize email in the Mail app.")
-                FeatureRow(symbol: "calendar", title: "Calendar and Reminders", text: "Tell you what's coming up and what's left to do.")
-                FeatureRow(symbol: "person.crop.circle.fill", title: "Contacts", text: "Look up phone numbers, addresses and birthdays.")
-                FeatureRow(symbol: "note.text", title: "Notes and files", text: "Find what you wrote and the documents you saved.")
+                subtitle: "Personal AI can read these apps when you ask about them. It never changes or sends anything there.")
+            VStack(alignment: .leading, spacing: 10) {
+                PersonalDataAccessList(showsReadWithoutAsking: false)
             }
-            .frame(maxWidth: 440)
-            Text("The first time, macOS asks whether Personal AI may open each app, and Personal AI asks you again in every conversation. You can change this in Settings → Access.")
+            .frame(maxWidth: 500)
+            Text("This is optional: you can also allow each app the first time you ask about it. Personal AI asks you once in every conversation before it reads one. Files in your home folder can always be read; you'll be asked before anything is changed.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

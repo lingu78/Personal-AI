@@ -25,6 +25,31 @@ Suggested order on the Mac:
    checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
 
+## Personal AI: reading Mail, Calendar, Contacts, Reminders, Notes and files (2026-12-04)
+
+- Seven read-only tools (`mail_search`, `mail_read`, `calendar_events`, `reminders_list`,
+  `contacts_search`, `notes_search`, `notes_read`) behind a `PersonalDataProvider`. The macOS
+  provider is the new `LocalAgentPersonalData` target: EventKit, Contacts, and fixed JXA
+  scripts through `/usr/bin/osascript` for Mail and Notes. See SECURITY.md, "Personal data".
+- Permissions: each source asks once per conversation in every mode (stored per conversation,
+  store migration `v2`), or never with "Read without asking first" in Settings → Access. After
+  personal data was read, network, shell and MCP calls ask in every mode, without "Always
+  allow".
+- Files: reads in the home folder are free in every mode (sensitive places still ask; recursive
+  search skips them). Files from outside the chosen folder taint the turn. `read_file` reads
+  `.docx`, `.doc`, `.rtf` and `.odt` through `textutil`.
+- Settings → Access and the onboarding show each source's macOS status with Allow Access… and
+  Open System Settings. Entitlements and usage texts added and documented.
+- `scripts/build-app.sh Debug` now builds with `ENABLE_DEBUG_DYLIB=NO`: library validation
+  refused Xcode's separate ad hoc debug dylib, so the Debug app didn't start.
+- Verified: `swift test` 124 of 124 (new: permission rules, tool validation and output with a
+  mock provider, an email prompt-injection test in the agent loop, the store migration, RTF
+  reading, sensitive-folder skipping). The JXA scripts compile (`osacompile`). The Debug app
+  builds and is signed with the three entitlements.
+- **Not verified yet:** the scripts and EventKit/Contacts calls against real data, and the
+  macOS permission prompts. That needs the user to try it in the app (the prompts name
+  Personal AI and must be answered by a person).
+
 ## Personal AI: Xcode app project (2026-12-04)
 
 The app is now called **Personal AI** (user-visible name only; module names, the data

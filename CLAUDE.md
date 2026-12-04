@@ -37,6 +37,7 @@ scripts/run-eval.sh --model <repo> --tasks 1,9
 | `LocalAgentStore` | Swift 6 | GRDB persistence. Migrations are append-only (`v1`, `v2`, …); never edit a shipped migration. |
 | `LocalAgentMLX` | Swift 5 | The only file that touches `mlx-swift-lm`. Upgrades of MLX happen here. |
 | `LocalAgentMCP` | Swift 5 | MCP stdio client; MCP tools become `AgentTool`s. |
+| `LocalAgentPersonalData` | Swift 5 | macOS-only `PersonalDataProvider`: EventKit, Contacts, and fixed read-only JXA scripts (`osascript`) for Mail and Notes. Model input goes in as a JSON argument, never into script text. |
 | `LocalAgentUI` | Swift 5 | SwiftUI app: `AppModel` (`@Observable`, main actor), views, `PersonalAIScenes`. Linked by the Xcode app target. |
 | `LocalAgentEval` | Swift 5 | `localagent-eval`: 10 tasks, fixtures, checks, report. |
 
@@ -71,7 +72,8 @@ tests pass.
    only, token by token.
 4. **Untrusted content.** File, shell, web and MCP output reaches the model wrapped by
    `PromptBuilder.toolMessageContent` as `<untrusted_content>`, and wrapper tags inside the
-   content are neutralized. Web and MCP results set `taintsTurn`. After that, shell
+   content are neutralized. Web, MCP and personal data results (and files from outside the
+   chosen folder) set `taintsTurn`. After that, shell
    commands and file writes in Workspace mode need approval for the rest of the turn.
    Tool output can never change permissions, rules or settings.
 5. **LocalAgent's own data is off limits.** Writes to `~/Library/Application Support/LocalAgent`
@@ -99,6 +101,10 @@ tests pass.
   `PlannedAction`s, mark results from outside sources `isUntrusted` (and `taintsTurn`
   for web/MCP), and register the tool in `ToolRegistry.builtIn()`. Add tests for argument
   validation and for the permission decision.
+- Personal data (Mail, Calendar, Contacts, Reminders, Notes) is read-only. Each source asks
+  once per conversation in every mode; after it was read, network, shell and MCP calls ask in
+  every mode (`DangerKind.personalDataInTurn`). Don't add tools that write to these apps
+  without a new design review.
 - New danger patterns: add them to `ShellAnalyzer` with a test in `PermissionEngineTests`
   showing that the command asks even in Auto mode.
 - Keep `MockEngine` able to script any new `GenerationEvent`, so the agent loop stays

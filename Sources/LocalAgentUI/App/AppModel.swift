@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import LocalAgentCore
 import LocalAgentMCP
+import LocalAgentPersonalData
 import LocalAgentMLX
 import LocalAgentStore
 import Observation
@@ -78,7 +79,7 @@ final class AppModel {
         let loadedSettings = (try? store.loadSettings()) ?? AppSettings()
         self.settings = loadedSettings
         self.engine = MLXEngine(cacheLimitMB: loadedSettings.mlxCacheLimitMB)
-        self.registry = ToolRegistry.builtIn()
+        self.registry = ToolRegistry.builtIn(personalData: MacPersonalDataProvider())
         self.audit = FileAuditLog(fileURL: Self.appSupportDirectory.appendingPathComponent("audit.jsonl"))
         self.catalog = try? ModelCatalog.bundled()
         self.hardware = HardwareInfo.current(diskPath: Self.appSupportDirectory)
@@ -387,6 +388,7 @@ final class AppModel {
         let permissionContext = PermissionContext(
             mode: conversation.mode, workspace: workspace, approvedHosts: Set(conversation.approvedHosts),
             implicitlyApprovedHosts: searchProvider?.hosts ?? [], allowRules: allowRules, untrustedContentInTurn: false,
+            approvedPersonalData: Set(conversation.approvedPersonalData), personalDataInTurn: false,
             protectedDirectories: [Self.appSupportDirectory])
         let request = AgentRequest(
             conversationID: conversation.id, history: session.messages.map(\.message),
@@ -471,6 +473,30 @@ final class AppModel {
         if !change.approvedHosts.isEmpty {
             let hosts = Set(session.conversation.approvedHosts).union(change.approvedHosts)
             update(session) { $0.approvedHosts = hosts.sorted() }
+        }
+        if !change.approvedPersonalData.isEmpty {
+            let sources = Set(session.conversation.approvedPersonalData).union(change.approvedPersonalData)
+            update(session) { $0.approvedPersonalData = PersonalDataSource.allCases.filter(sources.contains) }
+        }
+    }
+
+    // MARK: - Personal data
+
+    /// Whether the agent reads `source` without asking first (an `AllowRule` of kind `.personalData`).
+    func readsWithoutAsking(_ source: PersonalDataSource) -> Bool {
+        allowRules.contains { $0.kind == .personalData && $0.pattern == source.rawValue }
+    }
+
+    func setReadsWithoutAsking(_ source: PersonalDataSource, _ enabled: Bool) {
+        if enabled {
+            guard !readsWithoutAsking(source) else { return }
+            let rule = AllowRule(kind: .personalData, pattern: source.rawValue)
+            try? store.add(rule)
+            allowRules.append(rule)
+        } else {
+            for rule in allowRules where rule.kind == .personalData && rule.pattern == source.rawValue {
+                deleteRule(rule)
+            }
         }
     }
 

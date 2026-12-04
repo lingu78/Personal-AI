@@ -100,7 +100,7 @@ struct ApprovalSheet: View {
                     Button("Always Allow") {
                         model.approvals.answer(request.id, with: .allowAlways(rule))
                     }
-                    .help(String(localized: "Don't ask again for: \(rule.displayText). You can undo this in Settings → Access."))
+                    .help(String(localized: "Don't ask again for: \(rule.friendlyText). You can undo this in Settings → Access."))
                 }
                 Spacer()
                 Button("Don't Allow", role: .cancel) {

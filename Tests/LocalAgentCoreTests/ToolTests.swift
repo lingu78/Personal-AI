@@ -34,6 +34,48 @@ final class FileToolTests: XCTestCase {
         XCTAssertEqual(edited, "alpha\nBETA\ngamma\n")
     }
 
+    func testReadsWordProcessingDocuments() async throws {
+        #if os(macOS)
+            try #"{\rtf1\ansi Hello {\b bold} world\par Second line}"#.write(
+                to: root.appendingPathComponent("letter.rtf"), atomically: true, encoding: .utf8)
+            let result = try await run(ReadFileTool(), ["path": "letter.rtf"])
+            XCTAssertTrue(result.content.contains("Hello bold world"), result.content)
+            XCTAssertTrue(result.content.contains("Second line"), result.content)
+            XCTAssertFalse(result.content.contains("rtf1"), "the RTF markup is converted, not shown")
+        #endif
+    }
+
+    func testFilesOutsideTheChosenFolderTaintTheTurn() async throws {
+        let home = root.appendingPathComponent("home")
+        let workspace = home.appendingPathComponent("Project")
+        try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+        try "inside".write(to: workspace.appendingPathComponent("a.txt"), atomically: true, encoding: .utf8)
+        try "outside".write(to: home.appendingPathComponent("b.txt"), atomically: true, encoding: .utf8)
+        context = ToolContext(conversationID: "t", workspace: workspace, homeDirectory: home)
+        let inside = try await run(ReadFileTool(), ["path": "a.txt"])
+        XCTAssertFalse(inside.taintsTurn)
+        let outside = try await run(ReadFileTool(), ["path": .string(home.appendingPathComponent("b.txt").path)])
+        XCTAssertTrue(outside.taintsTurn)
+    }
+
+    /// The plan for searching the home folder covers only the folder; recursive tools must not
+    /// read keys, keychains or Mail's files on the way, even through a symlink.
+    func testSearchFromHomeSkipsSensitiveFolders() async throws {
+        let home = root.appendingPathComponent("home")
+        let mail = home.appendingPathComponent("Library/Mail/V10")
+        let documents = home.appendingPathComponent("Documents")
+        for dir in [mail, documents] { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
+        try "needle in mail".write(to: mail.appendingPathComponent("1.emlx"), atomically: true, encoding: .utf8)
+        try "needle in documents".write(to: documents.appendingPathComponent("plan.txt"), atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(at: home.appendingPathComponent("MailLink"), withDestinationURL: mail)
+        context = ToolContext(conversationID: "t", workspace: nil, homeDirectory: home)
+        let result = try await run(SearchFilesTool(), ["pattern": "needle", "path": .string(home.path)])
+        XCTAssertTrue(result.content.contains("needle in documents"), result.content)
+        XCTAssertFalse(result.content.contains("needle in mail"), result.content)
+        let listing = try await run(ListDirTool(), ["path": .string(home.path), "recursive": true])
+        XCTAssertFalse(listing.content.contains("1.emlx"), listing.content)
+    }
+
     func testReadPaging() async throws {
         let text = (1...50).map { "line \($0)" }.joined(separator: "\n")
         try text.write(to: root.appendingPathComponent("long.txt"), atomically: true, encoding: .utf8)

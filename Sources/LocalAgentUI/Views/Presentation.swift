@@ -59,6 +59,68 @@ extension DangerKind {
         case .unparseableCommand: return String(localized: "The command is too complicated to check automatically.")
         case .untrustedContext:
             return String(localized: "Content from the internet was read just before this. It may be trying to trick the assistant.")
+        case .personalDataInTurn:
+            return String(localized: "Personal AI just read your email, calendar, contacts, reminders or notes. This could send some of it off your Mac.")
+        }
+    }
+}
+
+// MARK: - Personal data
+
+extension PersonalDataSource {
+    var friendlyName: String {
+        switch self {
+        case .mail: return String(localized: "Mail")
+        case .calendar: return String(localized: "Calendar")
+        case .contacts: return String(localized: "Contacts")
+        case .reminders: return String(localized: "Reminders")
+        case .notes: return String(localized: "Notes")
+        }
+    }
+
+    /// What Personal AI uses the source for, in one line.
+    var friendlyPurpose: String {
+        switch self {
+        case .mail: return String(localized: "Find and summarize email in the Mail app.")
+        case .calendar: return String(localized: "Tell you what's coming up.")
+        case .contacts: return String(localized: "Look up phone numbers, addresses and birthdays.")
+        case .reminders: return String(localized: "Tell you what's left to do.")
+        case .notes: return String(localized: "Find what you wrote in the Notes app.")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .mail: return "envelope.fill"
+        case .calendar: return "calendar"
+        case .contacts: return "person.crop.circle.fill"
+        case .reminders: return "checklist"
+        case .notes: return "note.text"
+        }
+    }
+
+    static func forTool(_ name: String) -> PersonalDataSource? {
+        switch name {
+        case "mail_search", "mail_read": return .mail
+        case "calendar_events": return .calendar
+        case "reminders_list": return .reminders
+        case "contacts_search": return .contacts
+        case "notes_search", "notes_read": return .notes
+        default: return nil
+        }
+    }
+}
+
+extension AllowRule {
+    /// The rule as listed in Settings → Access and in the "Always Allow" help.
+    var friendlyText: String {
+        switch kind {
+        case .shell: return String(localized: "Commands starting with “\(pattern)”")
+        case .host: return String(localized: "The website \(pattern)")
+        case .tool: return String(localized: "The extension tool \(pattern)")
+        case .personalData:
+            let name = PersonalDataSource(rawValue: pattern)?.friendlyName ?? pattern
+            return String(localized: "Reading \(name)")
         }
     }
 }
@@ -140,11 +202,13 @@ struct ToolPresentation {
         case "run_shell": return String(localized: "Ran a command")
         case "fetch_url": return String(localized: "Opened \(host)")
         case "web_search": return String(localized: "Searched the web for “\(quoted("query"))”")
+        case "mail_search" where string("query") == nil: return String(localized: "Checked your email")
         case "mail_search": return String(localized: "Searched Mail for “\(quoted("query"))”")
         case "mail_read": return String(localized: "Read an email")
         case "calendar_events": return String(localized: "Checked your calendar")
         case "reminders_list": return String(localized: "Checked your reminders")
         case "contacts_search": return String(localized: "Searched contacts for “\(quoted("query"))”")
+        case "notes_search" where string("query") == nil: return String(localized: "Looked through your notes")
         case "notes_search": return String(localized: "Searched Notes for “\(quoted("query"))”")
         case "notes_read": return String(localized: "Read a note")
         default: return String(localized: "Used \(externalToolName)")
@@ -162,11 +226,13 @@ struct ToolPresentation {
         case "run_shell": return String(localized: "Running a command…")
         case "fetch_url": return String(localized: "Opening \(host)…")
         case "web_search": return String(localized: "Searching the web for “\(quoted("query"))”…")
+        case "mail_search" where string("query") == nil: return String(localized: "Checking your email…")
         case "mail_search": return String(localized: "Searching Mail for “\(quoted("query"))”…")
         case "mail_read": return String(localized: "Reading an email…")
         case "calendar_events": return String(localized: "Checking your calendar…")
         case "reminders_list": return String(localized: "Checking your reminders…")
         case "contacts_search": return String(localized: "Searching contacts for “\(quoted("query"))”…")
+        case "notes_search" where string("query") == nil: return String(localized: "Looking through your notes…")
         case "notes_search": return String(localized: "Searching Notes for “\(quoted("query"))”…")
         case "notes_read": return String(localized: "Reading a note…")
         default: return String(localized: "Using \(externalToolName)…")
@@ -207,7 +273,9 @@ struct ToolPresentation {
         case "fetch_url", "web_search":
             return String(localized: "This sends a request over the internet. The answer is treated as untrusted.")
         case "mail_search", "mail_read", "calendar_events", "reminders_list", "contacts_search", "notes_search", "notes_read":
-            return String(localized: "Personal AI only reads. The information stays on this Mac.")
+            let name = PersonalDataSource.forTool(toolName)?.friendlyName ?? toolName
+            return String(
+                localized: "Personal AI only reads, and the information stays on this Mac. If you allow it, Personal AI won't ask again about \(name) in this conversation.")
         default:
             return String(localized: "This tool comes from an extension you added. Personal AI can't see what it does.")
         }

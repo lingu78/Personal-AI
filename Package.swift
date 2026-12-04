@@ -84,6 +84,13 @@ let package = Package(
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        // Read-only Mail, Calendar, Contacts, Reminders and Notes for the agent (macOS only:
+        // EventKit, Contacts and Apple Events through /usr/bin/osascript).
+        .target(
+            name: "LocalAgentPersonalData",
+            dependencies: ["LocalAgentCore"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
         // The SwiftUI app (scenes, views, app model). The app bundle, Info.plist, entitlements,
         // icon and translations live in App/PersonalAI.xcodeproj.
         .target(
@@ -93,6 +100,7 @@ let package = Package(
                 "LocalAgentStore",
                 "LocalAgentMLX",
                 "LocalAgentMCP",
+                "LocalAgentPersonalData",
                 .product(name: "MarkdownUI", package: "swift-markdown-ui"),
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
@@ -114,7 +122,7 @@ let package = Package(
         ),
         .testTarget(
             name: "LocalAgentStoreTests",
-            dependencies: ["LocalAgentStore", "LocalAgentCore"],
+            dependencies: ["LocalAgentStore", "LocalAgentCore", .product(name: "GRDB", package: "GRDB.swift")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]

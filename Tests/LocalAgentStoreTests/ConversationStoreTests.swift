@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import XCTest
 
 @testable import LocalAgentCore
@@ -29,6 +30,38 @@ final class ConversationStoreTests: XCTestCase {
         XCTAssertFalse(updated.agentMode)
         XCTAssertNil(updated.systemPrompt)
         XCTAssertEqual(try store.conversations().count, 1)
+    }
+
+    func testApprovedPersonalDataRoundTrip() throws {
+        let store = try makeStore()
+        var conversation = Conversation(title: "Mail", approvedPersonalData: [.mail, .calendar])
+        try store.save(conversation)
+        XCTAssertEqual(Set(try XCTUnwrap(store.conversation(id: conversation.id)).approvedPersonalData), [.mail, .calendar])
+        conversation.approvedPersonalData = []
+        try store.save(conversation)
+        XCTAssertEqual(try XCTUnwrap(store.conversation(id: conversation.id)).approvedPersonalData, [])
+    }
+
+    /// A database written by a version with only the v1 schema opens, migrates and keeps its rows.
+    func testMigrationFromV1KeepsConversations() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("v1-\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        do {
+            let queue = try DatabaseQueue(path: url.path)
+            try ConversationStore.migrator.migrate(queue, upTo: "v1")
+            try queue.write { db in
+                try db.execute(
+                    sql: """
+                        INSERT INTO conversation (id, title, createdAt, updatedAt, mode, agentMode, approvedHosts)
+                        VALUES ('old', 'Old chat', 1, 2, 'ask', 1, '["example.com"]')
+                        """)
+            }
+        }
+        let store = try ConversationStore(url: url)
+        let loaded = try XCTUnwrap(store.conversation(id: "old"))
+        XCTAssertEqual(loaded.title, "Old chat")
+        XCTAssertEqual(loaded.approvedHosts, ["example.com"])
+        XCTAssertEqual(loaded.approvedPersonalData, [])
     }
 
     func testConversationsAreOrderedByUpdate() throws {

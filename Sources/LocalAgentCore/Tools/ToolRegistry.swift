@@ -48,11 +48,14 @@ public actor ToolRegistry {
 
     public var names: [String] { order }
 
-    /// The standard built-in tool set.
-    public static func builtIn() -> ToolRegistry {
-        ToolRegistry(tools: [
+    /// The standard built-in tool set, plus the Mail, Calendar, Contacts, Reminders and Notes
+    /// tools when a provider is given (the app passes the macOS one; tests pass a mock).
+    public static func builtIn(personalData: (any PersonalDataProvider)? = nil) -> ToolRegistry {
+        var tools: [any AgentTool] = [
             ListDirTool(), ReadFileTool(), WriteFileTool(), EditFileTool(), SearchFilesTool(),
             RunShellTool(), FetchURLTool(), WebSearchTool(),
-        ])
+        ]
+        if let personalData { tools += PersonalDataTools.all(provider: personalData) }
+        return ToolRegistry(tools: tools)
     }
 }

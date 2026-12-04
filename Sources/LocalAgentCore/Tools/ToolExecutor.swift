@@ -90,6 +90,16 @@ public struct PermissionStateChange: Sendable, Hashable {
     public var approvedHosts: Set<String> = []
     public var newRules: [AllowRule] = []
     public var taintsTurn = false
+    /// Sources the user allowed for the rest of the conversation.
+    public var approvedPersonalData: Set<PersonalDataSource> = []
+    /// Personal data was read: actions that could send it elsewhere ask for the rest of the turn.
+    public var readPersonalData = false
+
+    public init() {}
+
+    public var isEmpty: Bool {
+        approvedHosts.isEmpty && newRules.isEmpty && !taintsTurn && approvedPersonalData.isEmpty && !readPersonalData
+    }
 }
 
 /// The only code path that executes tools. Every call is validated, planned, checked by the
@@ -208,12 +218,18 @@ public struct ToolExecutor: Sendable {
                     change.approvedHosts.insert(host)
                 }
             }
+            for action in plan.actions {
+                if case .personalData(let source, _) = action { change.approvedPersonalData.insert(source) }
+            }
             await auditEntry(plan, decision: record.decision, outcome: approvalOutcome, dangers: dangers)
         }
 
         // 4. Execute.
         record.status = .running
         update(record)
+        if plan.actions.contains(where: { if case .personalData = $0 { return true } else { return false } }) {
+            change.readPersonalData = true
+        }
         let outputBuffer = OutputAccumulator()
         let runningRecord = record
         do {

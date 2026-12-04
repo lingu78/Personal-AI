@@ -191,10 +191,12 @@ public struct AgentLoop: Sendable {
                 ) { update in
                     out.yield(.toolCallUpdated(update))
                 }
-                if !change.approvedHosts.isEmpty || !change.newRules.isEmpty || change.taintsTurn {
+                if !change.isEmpty {
                     permissionContext.approvedHosts.formUnion(change.approvedHosts)
                     permissionContext.allowRules += change.newRules
+                    permissionContext.approvedPersonalData.formUnion(change.approvedPersonalData)
                     if change.taintsTurn { permissionContext.untrustedContentInTurn = true }
+                    if change.readPersonalData { permissionContext.personalDataInTurn = true }
                     out.yield(.permissionChange(change))
                 }
                 let result = record.result ?? .error("The tool returned no result.")

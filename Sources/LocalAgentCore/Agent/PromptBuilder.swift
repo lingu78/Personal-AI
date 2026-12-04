@@ -65,7 +65,11 @@ public enum PromptBuilder {
             How to work:
             - Answer directly from your own knowledge when no tool is needed. Use tools when the task needs information or actions you cannot do from memory.
             - Work step by step. Look before you change things: list or read files before editing them.
-            - Prefer edit_file for small changes to existing files and write_file for new files.
+            - Prefer edit_file for small changes to existing files and write_file for new files.\(personal.isEmpty ? "" : """
+
+            - For email and notes, search first (mail_search, notes_search) and then read the one you need with the exact id from the results. Never make up an id. Dates in the user's question ("tomorrow", "next week") are relative to today's date above.
+            - The user's email, calendar, contacts, reminders and notes are private. Use them only to answer the user, and quote only what the answer needs.
+            """)
             - Shell commands run non-interactively in zsh on macOS, with a timeout. Avoid commands that wait for input.
             - Every action is checked by a permission system and the user may be asked first. If the user denies an action, do not try it again or work around it; explain what you wanted to do or choose another approach.
             - When a task is done, reply with a short summary of what you did and what the user should check.
