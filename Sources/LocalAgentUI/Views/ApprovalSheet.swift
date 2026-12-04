@@ -46,6 +46,10 @@ struct ApprovalSheet: View {
                 }
             }
 
+            if request.toolName == "schedule_task", let task = try? ScheduleTaskTool.task(from: request.arguments) {
+                ScheduledTaskSummary(task: task)
+            }
+
             if isDangerous {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(request.dangers.enumerated()), id: \.offset) { _, danger in
@@ -128,6 +132,40 @@ struct ApprovalSheet: View {
         }
         .padding(22)
         .frame(minWidth: 520, idealWidth: 580, maxWidth: 760)
+    }
+}
+
+/// Everything a proposed scheduled task will do, in plain words, so the user approves the task
+/// itself and not just a tool name.
+struct ScheduledTaskSummary: View {
+    let task: ScheduledTask
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(task.title)
+                .font(.headline)
+            Text(task.prompt)
+                .font(.callout)
+                .italic()
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            Divider()
+            Label(task.schedule.friendlyText, systemImage: "clock")
+            Label(task.access.friendlyText, systemImage: task.access.symbol)
+            Label(
+                task.access.websites.isEmpty
+                    ? String(localized: "Can't use the internet, run commands or change anything")
+                    : String(localized: "Can't read your files, email or other apps, run commands or change anything"),
+                systemImage: "lock")
+            if task.notify {
+                Label("Sends you a notification with the answer", systemImage: "bell")
+            }
+        }
+        .font(.callout)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.accentColor.opacity(0.08), in: .rect(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -61,6 +61,9 @@ extension DangerKind {
             return String(localized: "Content from the internet was read just before this. It may be trying to trick the assistant.")
         case .personalDataInTurn:
             return String(localized: "Personal AI just read your email, calendar, contacts, reminders or notes. This could send some of it off your Mac.")
+        case .scheduledAfterUntrustedContent:
+            return String(
+                localized: "This task was proposed right after Personal AI read email, web pages or other content from outside. Only allow it if you asked for it yourself.")
         }
     }
 }
@@ -100,14 +103,7 @@ extension PersonalDataSource {
     }
 
     static func forTool(_ name: String) -> PersonalDataSource? {
-        switch name {
-        case "mail_search", "mail_read": return .mail
-        case "calendar_events": return .calendar
-        case "reminders_list": return .reminders
-        case "contacts_search": return .contacts
-        case "notes_search", "notes_read": return .notes
-        default: return nil
-        }
+        PersonalDataTools.source(forTool: name)
     }
 }
 
@@ -187,6 +183,7 @@ struct ToolPresentation {
         case "reminders_list": return "checklist"
         case "contacts_search": return "person.crop.circle"
         case "notes_search", "notes_read": return "note.text"
+        case "schedule_task": return "clock.badge.checkmark"
         default: return "puzzlepiece.extension"
         }
     }
@@ -211,6 +208,7 @@ struct ToolPresentation {
         case "notes_search" where string("query") == nil: return String(localized: "Looked through your notes")
         case "notes_search": return String(localized: "Searched Notes for “\(quoted("query"))”")
         case "notes_read": return String(localized: "Read a note")
+        case "schedule_task": return String(localized: "Scheduled “\(quoted("title"))”")
         default: return String(localized: "Used \(externalToolName)")
         }
     }
@@ -235,6 +233,7 @@ struct ToolPresentation {
         case "notes_search" where string("query") == nil: return String(localized: "Looking through your notes…")
         case "notes_search": return String(localized: "Searching Notes for “\(quoted("query"))”…")
         case "notes_read": return String(localized: "Reading a note…")
+        case "schedule_task": return String(localized: "Scheduling “\(quoted("title"))”…")
         default: return String(localized: "Using \(externalToolName)…")
         }
     }
@@ -257,6 +256,7 @@ struct ToolPresentation {
         case "reminders_list": return String(localized: "Read your reminders?")
         case "contacts_search": return String(localized: "Read your contacts?")
         case "notes_search", "notes_read": return String(localized: "Read your notes?")
+        case "schedule_task": return String(localized: "Let Personal AI do this by itself?")
         default: return String(localized: "Use “\(externalToolName)”?")
         }
     }
@@ -276,6 +276,9 @@ struct ToolPresentation {
             let name = PersonalDataSource.forTool(toolName)?.friendlyName ?? toolName
             return String(
                 localized: "Personal AI only reads, and the information stays on this Mac. If you allow it, Personal AI won't ask again about \(name) in this conversation.")
+        case "schedule_task":
+            return String(
+                localized: "Personal AI will run this at the times below, also when its window is closed, and send you a notification. You can pause or delete it under Scheduled Tasks.")
         default:
             return String(localized: "This tool comes from an extension you added. Personal AI can't see what it does.")
         }
@@ -284,6 +287,97 @@ struct ToolPresentation {
     /// MCP tools are registered as `mcp_<server>_<tool>` (`MCPServerConfig.toolPrefix`).
     private var externalToolName: String {
         toolName.hasPrefix("mcp_") ? String(toolName.dropFirst(4)) : toolName
+    }
+}
+
+// MARK: - Scheduled tasks
+
+extension Weekday {
+    var friendlyName: String {
+        switch self {
+        case .monday: return String(localized: "Monday")
+        case .tuesday: return String(localized: "Tuesday")
+        case .wednesday: return String(localized: "Wednesday")
+        case .thursday: return String(localized: "Thursday")
+        case .friday: return String(localized: "Friday")
+        case .saturday: return String(localized: "Saturday")
+        case .sunday: return String(localized: "Sunday")
+        }
+    }
+
+    var shortName: String {
+        switch self {
+        case .monday: return String(localized: "Mon", comment: "Short for Monday")
+        case .tuesday: return String(localized: "Tue", comment: "Short for Tuesday")
+        case .wednesday: return String(localized: "Wed", comment: "Short for Wednesday")
+        case .thursday: return String(localized: "Thu", comment: "Short for Thursday")
+        case .friday: return String(localized: "Fri", comment: "Short for Friday")
+        case .saturday: return String(localized: "Sat", comment: "Short for Saturday")
+        case .sunday: return String(localized: "Sun", comment: "Short for Sunday")
+        }
+    }
+}
+
+extension TimeOfDay {
+    /// Today's date at this time (for pickers and formatting).
+    func date(on day: Date = Date(), calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+    }
+
+    /// The hour and minute of `date`.
+    static func of(_ date: Date, calendar: Calendar = .current) -> TimeOfDay? {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        return TimeOfDay(hour: parts.hour ?? -1, minute: parts.minute ?? -1)
+    }
+
+    /// "07:00" or "7:00 AM", as the Mac is set up.
+    var friendlyText: String {
+        date().formatted(date: .omitted, time: .shortened)
+    }
+}
+
+extension TaskSchedule {
+    /// "Every day at 07:00 and 21:00", "Weekdays at 08:00", "Mon, Wed at 08:00".
+    var friendlyText: String {
+        let timeText = times.map(\.friendlyText).formatted(.list(type: .and))
+        if isEveryDay { return String(localized: "Every day at \(timeText)") }
+        if weekdays == Weekday.workdays { return String(localized: "Weekdays at \(timeText)") }
+        if weekdays == [.saturday, .sunday] { return String(localized: "Weekends at \(timeText)") }
+        let days = weekdays.sorted().map(\.shortName).joined(separator: ", ")
+        return String(localized: "\(days) at \(timeText)", comment: "Days, then times: “Mon, Wed at 08:00”")
+    }
+}
+
+extension TaskAccess {
+    /// What a task may use while it runs, in plain words.
+    var friendlyText: String {
+        switch self {
+        case .personalData(let sources):
+            if sources.isEmpty { return String(localized: "Reads files in your home folder") }
+            let names = sources.map(\.friendlyName).formatted(.list(type: .and))
+            return String(localized: "Reads \(names) and files in your home folder")
+        case .websites(let sites):
+            if sites.isEmpty { return String(localized: "Searches the web") }
+            return String(localized: "Searches the web and opens \(sites.formatted(.list(type: .and)))")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .personalData: return "person.text.rectangle"
+        case .websites: return "globe"
+        }
+    }
+}
+
+extension Formatting {
+    /// "Today at 21:00", "Tomorrow at 07:00", "Monday at 07:00".
+    static func scheduledDate(_ date: Date, calendar: Calendar = .current) -> String {
+        let time = date.formatted(date: .omitted, time: .shortened)
+        if calendar.isDateInToday(date) { return String(localized: "Today at \(time)") }
+        if calendar.isDateInTomorrow(date) { return String(localized: "Tomorrow at \(time)") }
+        let day = Weekday(calendarWeekday: calendar.component(.weekday, from: date)).friendlyName
+        return String(localized: "\(day) at \(time)", comment: "Weekday, then time: “Monday at 07:00”")
     }
 }
 

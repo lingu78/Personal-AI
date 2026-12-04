@@ -47,6 +47,15 @@ works for questions and simple tasks; 32 GB or more gives better results for lon
 - **Files.** Files in your home folder can be read without asking, except passwords, keys
   and other apps' private data. It reads text, PDF, Word (.docx, .doc), RTF and OpenDocument
   files. Changing files asks, unless you chose *Free in Chosen Folder* for that folder.
+- **Scheduled tasks.** Ask "check my calendar every morning at 7 and send me a
+  notification", or open **Scheduled Tasks** at the top of the sidebar. A task runs at the
+  times you choose, writes its answer in its own conversation and sends a notification.
+  It either reads your information (the apps you pick, plus files) or uses websites you
+  list, never both, and it can't change anything or run commands. Anything else is refused
+  without asking, because you aren't there to answer. With an active task, Personal AI opens
+  at login and stays in the menu bar when you close the window; the AI model is released from
+  memory between runs. A sleeping Mac isn't woken; a missed run happens on wake if it's
+  less than three hours late.
 - **The approval window** says in plain words what Personal AI wants to do. *Details* shows
   the exact command, change or address. *Always Allow* is offered only for harmless actions.
 - **Activity Log** (Settings → Access) records everything Personal AI did and what you
@@ -199,6 +208,8 @@ the security model is in [docs/SECURITY.md](docs/SECURITY.md).
   - MCP servers you configured.
 - Mail, Calendar, Contacts, Reminders and Notes are read on your Mac and never sent anywhere
   by the app. After they have been read, anything that could send data asks first.
+- Scheduled task notifications are local; macOS may show them on the lock screen, depending
+  on your notification settings.
 - Data lives in `~/Library/Application Support/LocalAgent/`: `LocalAgent.sqlite` (mode
   0600), `audit.jsonl` and `Models/`.
 - API keys (Brave, server key, Hugging Face token) are stored in the Keychain.

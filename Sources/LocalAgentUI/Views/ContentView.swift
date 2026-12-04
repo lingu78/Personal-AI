@@ -4,6 +4,10 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
+    /// Whether this window counts as open for `AppModel.windowOpened()`.
+    @State private var counted = false
 
     var body: some View {
         @Bindable var model = model
@@ -11,7 +15,9 @@ struct ContentView: View {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 340)
         } detail: {
-            if let id = model.selection, let session = model.session(for: id) {
+            if model.selection == AppModel.scheduledTasksSelection {
+                ScheduledTasksView()
+            } else if let id = model.selection, let session = model.session(for: id) {
                 ConversationView(session: session)
                     .id(id)
             } else {
@@ -38,6 +44,20 @@ struct ContentView: View {
             Button("OK") { model.alertMessage = nil }
         } message: {
             Text(model.alertMessage ?? "")
+        }
+        .onAppear {
+            model.openMainWindow = { openWindow(id: PersonalAIScenes.mainWindowID) }
+            // Opened at login with scheduled tasks: stay in the menu bar without a window.
+            if model.takeHideFirstWindow() {
+                dismiss()
+                return
+            }
+            counted = true
+            model.windowOpened()
+        }
+        .onDisappear {
+            if counted { model.windowClosed() }
+            counted = false
         }
     }
 }

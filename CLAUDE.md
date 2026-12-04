@@ -106,6 +106,10 @@ tests pass.
   once per conversation in every mode; after it was read, network, shell and MCP calls ask in
   every mode (`DangerKind.personalDataInTurn`). Don't add tools that write to these apps
   without a new design review.
+- Scheduled tasks run without the user (`PermissionContext.unattended`: anything that would
+  ask is denied by policy in `ToolExecutor`). `schedule_task` always asks, in every mode, with
+  no "Always allow". A run gets only read tools or only web tools (`ScheduledRun`), never
+  writes, `run_shell`, MCP or `schedule_task`; don't widen that without a design review.
 - New danger patterns: add them to `ShellAnalyzer` with a test in `PermissionEngineTests`
   showing that the command asks even in Auto mode.
 - Keep `MockEngine` able to script any new `GenerationEvent`, so the agent loop stays

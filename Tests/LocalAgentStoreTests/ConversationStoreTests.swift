@@ -211,4 +211,70 @@ final class ConversationStoreTests: XCTestCase {
         let permissions = try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? NSNumber
         XCTAssertEqual(permissions?.intValue, 0o600)
     }
+
+    // MARK: Scheduled tasks
+
+    func sampleTask(conversationID: String? = nil) throws -> ScheduledTask {
+        ScheduledTask(
+            title: "Morning calendar", prompt: "Summarize today's calendar.",
+            schedule: TaskSchedule(
+                times: [try XCTUnwrap(TimeOfDay(hour: 7, minute: 0)), try XCTUnwrap(TimeOfDay(hour: 21, minute: 30))],
+                weekdays: [.monday, .friday]),
+            access: .personalData([.calendar, .mail]), notify: false, conversationID: conversationID,
+            createdAt: Date(timeIntervalSince1970: 1_000), scheduleChangedAt: Date(timeIntervalSince1970: 2_000))
+    }
+
+    func testScheduledTaskRoundTripUpdateAndDelete() throws {
+        let store = try makeStore()
+        var task = try sampleTask()
+        try store.save(task)
+        XCTAssertEqual(try store.scheduledTasks(), [task])
+
+        task.access = .websites(["smhi.se"])
+        task.enabled = false
+        task.lastRunAt = Date(timeIntervalSince1970: 3_000)
+        task.lastResult = "Sunny."
+        task.lastRunFailed = true
+        try store.save(task)
+        XCTAssertEqual(try store.scheduledTasks(), [task])
+
+        try store.deleteScheduledTask(id: task.id)
+        XCTAssertEqual(try store.scheduledTasks(), [])
+    }
+
+    func testDeletingTheConversationKeepsTheTask() throws {
+        let store = try makeStore()
+        let conversation = Conversation(title: "Morning calendar")
+        try store.save(conversation)
+        let task = try sampleTask(conversationID: conversation.id)
+        try store.save(task)
+        try store.deleteConversation(id: conversation.id)
+        let loaded = try XCTUnwrap(store.scheduledTasks().first)
+        XCTAssertEqual(loaded.id, task.id)
+        XCTAssertNil(loaded.conversationID)
+    }
+
+    /// A database from the version before scheduled tasks (v2) opens, migrates and keeps its rows.
+    func testMigrationFromV2KeepsConversations() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("v2-\(UUID().uuidString).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        do {
+            let queue = try DatabaseQueue(path: url.path)
+            try ConversationStore.migrator.migrate(queue, upTo: "v2")
+            try queue.write { db in
+                try db.execute(
+                    sql: """
+                        INSERT INTO conversation (id, title, createdAt, updatedAt, mode, agentMode, approvedHosts, approvedPersonalData)
+                        VALUES ('old', 'Old chat', 1, 2, 'ask', 1, '[]', '["calendar"]')
+                        """)
+            }
+        }
+        let store = try ConversationStore(url: url)
+        let loaded = try XCTUnwrap(store.conversation(id: "old"))
+        XCTAssertEqual(loaded.title, "Old chat")
+        XCTAssertEqual(loaded.approvedPersonalData, [.calendar])
+        XCTAssertEqual(try store.scheduledTasks(), [])
+        try store.save(try sampleTask(conversationID: "old"))
+        XCTAssertEqual(try store.scheduledTasks().first?.conversationID, "old")
+    }
 }

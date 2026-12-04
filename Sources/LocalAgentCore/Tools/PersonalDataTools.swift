@@ -244,6 +244,18 @@ public enum PersonalDataTools {
         ]
     }
 
+    /// The source a personal data tool reads, by tool name.
+    public static func source(forTool name: String) -> PersonalDataSource? {
+        switch name {
+        case "mail_search", "mail_read": return .mail
+        case "calendar_events": return .calendar
+        case "reminders_list": return .reminders
+        case "contacts_search": return .contacts
+        case "notes_search", "notes_read": return .notes
+        default: return nil
+        }
+    }
+
     /// "Fri 2026-12-04 14:00" in the user's time zone; English, like the rest of the tool output.
     static func dateTime(_ date: Date, timeZone: TimeZone = .current) -> String {
         format(date, "EEE yyyy-MM-dd HH:mm", timeZone: timeZone)
