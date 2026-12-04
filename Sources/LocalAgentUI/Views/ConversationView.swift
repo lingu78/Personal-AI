@@ -112,7 +112,7 @@ struct SystemPromptEditor: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("System prompt for this conversation")
                 .font(.headline)
-            Text("In agent mode this is added to LocalAgent's own rules; it cannot turn off the permission checks.")
+            Text("In agent mode this is added to Personal AI's own rules; it cannot turn off the permission checks.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             TextEditor(text: $text)

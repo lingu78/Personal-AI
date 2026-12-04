@@ -4,11 +4,12 @@ Last updated: 2026-12-04.
 
 ## The most important fact
 
-**Everything compiles and the automated checks pass, but no model has run yet.** The code
-was written in a Linux container without a Swift toolchain. It was first built on a Mac on
-2026-12-04 (details below): all six targets build with `xcodebuild`, all 105 unit tests
-pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app has not been launched, no
-model has been downloaded or loaded, and the manual checklist below is untouched.
+**Everything compiles and the automated checks pass; manual testing has just started.**
+The code was written in a Linux container without a Swift toolchain. It was first built on
+a Mac on 2026-12-04 (details below): all six targets build with `xcodebuild`, all 105 unit
+tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app runs from Xcode,
+downloads and loads a model, and answers (first checklist item below). The rest of the
+manual checklist and the model evaluation are still open.
 
 Suggested order on the Mac:
 1. ✅ Run `xcodebuild -downloadComponent MetalToolchain`, then open `Package.swift` in Xcode
@@ -23,6 +24,22 @@ Suggested order on the Mac:
 5. **Next:** run the app, download the recommended model, and work through the manual
    checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
+
+## Personal AI: Xcode app project (2026-12-04)
+
+The app is now called **Personal AI** (user-visible name only; module names, the data
+folder `~/Library/Application Support/LocalAgent` and the Keychain service are unchanged, so
+downloaded models and history carry over). The minimum system is macOS 26 (Liquid Glass).
+
+- The app is built from `App/PersonalAI.xcodeproj` (hand-written, scheme **Personal AI**,
+  bundle id `app.personalai.PersonalAI`). Its target holds only `PersonalAIApp.swift`, the
+  icon (`AppIcon.icon`, Icon Composer format, compiled by `actool` into `AppIcon.icns` and
+  `Assets.car`), Info.plist and entitlements (`App/Config/`).
+- All app code moved from the `LocalAgent` executable target to the `LocalAgentUI` library
+  target, which the Xcode project links. `PersonalAIScenes` is the app's scene.
+- `scripts/build-app.sh` builds the Xcode project and writes `build/Personal AI.app`.
+- Verified: Debug and Release builds succeed, `swift test` still passes 105 of 105, and the
+  standalone Release app loads a model (see runtime risks below).
 
 ## First build on a Mac (2026-12-04)
 
@@ -80,15 +97,18 @@ harness do compile with `swift build --build-system native`.
 | Milestone | Code | Tests written | Verified on a Mac |
 |---|---|---|---|
 | M0 Plan | `docs/PLAN.md` (environment, dependencies, model table, answers to Q1–Q6) | – | – |
-| M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Engine and UI compile; catalog, downloader and parser tests pass; the app has not been launched and no model has run |
+| M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Catalog, downloader and parser tests pass; the app downloads and loads `gemma-4-12B-it-4bit` and answers, first token about 30 s after **Load**; stop/regenerate/edit and memory release not checked yet |
 | M2 Tools and permissions | 6 core tools plus `search_files`, `PermissionEngine`, `ShellAnalyzer`, `PathPolicy`, `ToolExecutor`, `AgentLoop`, approval sheet, allow rules, audit log and viewer | Permission engine (traversal, symlinks, quoting tricks, danger list), validator, tools, shell runner, agent loop with `MockEngine` (including a prompt-injection case) | **Partly.** Compiles; all permission, tool, shell and agent-loop tests pass; mock evaluation tasks 8 and 9 pass; the approval sheet and the three modes have not been tried in the app |
 | M3 Web, persistence, server | `fetch_url` (HTML → Markdown, PDF), `web_search` (DuckDuckGo, Brave, SearXNG), GRDB store, OpenAI-compatible server with SSE and tool calls | HTML conversion, search parsers, store, HTTP parser, server security (Host/Origin/key), completions | **Partly.** Compiles; store, HTML, search-parser, HTTP and server-security tests pass; the server has not been started and persistence has not been tried in the app |
 | M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; no model eval results exist |
 
 ## Manual test checklist (spec acceptance criteria)
 
-- [ ] **M1:** On a fresh install, the first token arrives within 2 minutes after the download
+- [x] **M1:** On a fresh install, the first token arrives within 2 minutes after the download
       finishes. Note the time from **Load** to the first token.
+      2026-12-04: about 30 s from **Load** to the first token with
+      `mlx-community/gemma-4-12B-it-4bit` (6.3 GB) on the M4 Pro, 24 GB, app run from Xcode
+      (Debug).
 - [ ] **M1:** Stop (⌘.) stops generation immediately. Regenerate and Edit replace the last
       answer.
 - [ ] **M1:** After **Models… → Delete**, or loading another model, MLX memory in the footer
@@ -122,9 +142,12 @@ that 6.4.2 did not, especially for Swift 6 strict concurrency in `LocalAgentCore
 `LocalServerController`.
 
 **Runtime risks:**
-- In `build/LocalAgent.app` built by the script, MLX's `.metallib` and SwiftPM resource
-  bundles (the model catalog) might not be found. Running from Xcode avoids this. If the app
-  says the catalog is missing, this is why.
+- ~~In `build/LocalAgent.app` built by the script, MLX's `.metallib` and SwiftPM resource
+  bundles might not be found.~~ Resolved 2026-12-04: the app is now built from
+  `App/PersonalAI.xcodeproj`, which copies every package resource bundle into
+  `Contents/Resources`. A Release build from `scripts/build-app.sh` (ad hoc signature with
+  the Hardened Runtime on, run outside Xcode) loaded Gemma 4 12B: 6.4 GB of Metal memory,
+  no Hardened Runtime exceptions needed.
 - Model repositories marked unverified in the catalog (Qwen3.5-122B, gpt-oss) may not exist.
   The app checks before offering them.
 - MLX memory: the footer reads MLX's counters. Whether unloading frees everything at once

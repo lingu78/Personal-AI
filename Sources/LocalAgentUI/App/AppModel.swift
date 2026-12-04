@@ -274,7 +274,7 @@ final class AppModel {
         if panel.runModal() == .OK, let url = panel.url {
             let canonical = PathPolicy.canonicalize(url.path)
             if PathPolicy.isInside(canonical, root: PathPolicy.canonicalize(Self.appSupportDirectory.path)) {
-                alertMessage = "LocalAgent's own data folder cannot be used as a workspace."
+                alertMessage = "Personal AI's own data folder can't be used as a work folder."
                 return
             }
             if canonical.path == FileManager.default.homeDirectoryForCurrentUser.path || canonical.path == "/" {

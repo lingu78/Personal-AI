@@ -1,13 +1,14 @@
-import AppKit
 import SwiftUI
 
-@main
-struct LocalAgentApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+/// The app's windows and menus. The `@main` app in App/PersonalAI.xcodeproj only hosts this,
+/// so the whole UI stays in the package (testable with `xcodebuild` on the package scheme).
+public struct PersonalAIScenes: Scene {
     @State private var model = AppModel()
 
-    var body: some Scene {
-        WindowGroup("LocalAgent") {
+    public init() {}
+
+    public var body: some Scene {
+        WindowGroup("Personal AI") {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 820, minHeight: 560)
@@ -33,17 +34,5 @@ struct LocalAgentApp: App {
             SettingsView()
                 .environment(model)
         }
-    }
-}
-
-/// Makes the SwiftPM executable behave like a regular app (Dock icon, menu bar, focus).
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
-    }
-
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
     }
 }

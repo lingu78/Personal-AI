@@ -1,7 +1,9 @@
 # CLAUDE.md
 
-Guidance for working on LocalAgent: a native macOS (SwiftUI, Swift 6 toolchain, macOS 15+)
-chat assistant and agent that runs the model locally with MLX Swift.
+Guidance for working on **Personal AI** (internally LocalAgent): a native macOS (SwiftUI, Swift 6
+toolchain, macOS 26+, Liquid Glass) assistant that runs the model locally with MLX Swift. Only
+the user-visible name is Personal AI; module names, `~/Library/Application Support/LocalAgent`
+and the Keychain service stay `LocalAgent` so existing models and history keep working.
 
 Read `docs/PLAN.md` for decisions and their reasons, `docs/STATUS.md` for what works and
 what is unverified, and `docs/SECURITY.md` for the threat model.
@@ -9,9 +11,11 @@ what is unverified, and `docs/SECURITY.md` for the threat model.
 ## Commands
 
 ```bash
+open App/PersonalAI.xcodeproj                 # the app; Run in Xcode (scheme "Personal AI")
 swift test                                    # core + store tests (also run on Linux)
 swift test --filter PermissionEngineTests     # one test class
-scripts/build-app.sh [Debug|Release]          # build/LocalAgent.app via xcodebuild, Hardened Runtime
+scripts/build-app.sh [Debug|Release]          # "build/Personal AI.app", ad hoc + Hardened Runtime
+scripts/release.sh                            # signed, notarized DMG (see docs/SECURITY.md)
 scripts/run-eval.sh --mock                    # build localagent-eval and validate the harness
 scripts/run-eval.sh --model <repo> --tasks 1,9
 ```
@@ -20,6 +24,10 @@ scripts/run-eval.sh --model <repo> --tasks 1,9
   cannot compile MLX's Metal shaders.
 - Xcode 26+ is required (swift-tools-version 6.2), plus
   `xcodebuild -downloadComponent MetalToolchain`.
+- `App/PersonalAI.xcodeproj` is hand-written (objectVersion 77, a synchronized `App/PersonalAI`
+  folder, a local package reference to `..`). Its app target only holds `PersonalAIApp.swift`,
+  the icon (`AppIcon.icon`, Icon Composer format) and the String Catalogs; all app code lives
+  in the `LocalAgentUI` package target. Info.plist and entitlements are in `App/Config/`.
 
 ## Layout
 
@@ -29,7 +37,7 @@ scripts/run-eval.sh --model <repo> --tasks 1,9
 | `LocalAgentStore` | Swift 6 | GRDB persistence. Migrations are append-only (`v1`, `v2`, …); never edit a shipped migration. |
 | `LocalAgentMLX` | Swift 5 | The only file that touches `mlx-swift-lm`. Upgrades of MLX happen here. |
 | `LocalAgentMCP` | Swift 5 | MCP stdio client; MCP tools become `AgentTool`s. |
-| `LocalAgent` | Swift 5 | SwiftUI app: `AppModel` (`@Observable`, main actor) and views. |
+| `LocalAgentUI` | Swift 5 | SwiftUI app: `AppModel` (`@Observable`, main actor), views, `PersonalAIScenes`. Linked by the Xcode app target. |
 | `LocalAgentEval` | Swift 5 | `localagent-eval`: 10 tasks, fixtures, checks, report. |
 
 The glue targets use Swift 5 mode on purpose (see PLAN §7.5). Don't switch them to Swift 6

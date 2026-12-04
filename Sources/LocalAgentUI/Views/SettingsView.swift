@@ -73,7 +73,7 @@ struct GeneralSettings: View {
             }
             Section("Hugging Face") {
                 SecretField(title: "Access token (only for gated models)", key: .huggingFaceToken)
-                Text("Takes effect after restarting LocalAgent.").font(.caption).foregroundStyle(.secondary)
+                Text("Takes effect after restarting Personal AI.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

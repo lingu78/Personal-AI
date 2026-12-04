@@ -4,6 +4,7 @@
 /build
 /dist
 *.xcodeproj
+!App/PersonalAI.xcodeproj
 xcuserdata/
 DerivedData/
 Package.resolved.bak

@@ -29,7 +29,7 @@ struct ContentView: View {
                 .interactiveDismissDisabled()
         }
         .alert(
-            "LocalAgent", isPresented: Binding(get: { model.alertMessage != nil }, set: { if !$0 { model.alertMessage = nil } })
+            "Personal AI", isPresented: Binding(get: { model.alertMessage != nil }, set: { if !$0 { model.alertMessage = nil } })
         ) {
             Button("OK") { model.alertMessage = nil }
         } message: {

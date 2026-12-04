@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>sv</string>
+	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Personal AI</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Runs entirely on this Mac.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Personal AI reads files on your Desktop when you ask it to, and changes them only with your permission.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Personal AI reads files in Documents when you ask it to, and changes them only with your permission.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Personal AI reads files in Downloads when you ask it to, and changes them only with your permission.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Personal AI reads files on external drives when you ask it to, and changes them only with your permission.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>Personal AI reads files on network drives when you ask it to, and changes them only with your permission.</string>
+</dict>
+</plist>
