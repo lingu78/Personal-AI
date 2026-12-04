@@ -32,13 +32,15 @@ final class PermissionEngineTests: XCTestCase {
         try? FileManager.default.removeItem(at: root)
     }
 
-    func context(_ mode: PermissionMode, rules: [AllowRule] = [], hosts: Set<String> = [], untrusted: Bool = false)
-        -> PermissionContext
-    {
+    func context(
+        _ mode: PermissionMode, rules: [AllowRule] = [], hosts: Set<String> = [], untrusted: Bool = false,
+        approvedPersonal: Set<PersonalDataSource> = [], personalInTurn: Bool = false
+    ) -> PermissionContext {
         PermissionContext(
             mode: mode, workspace: workspace, homeDirectory: home, approvedHosts: hosts,
             implicitlyApprovedHosts: ["html.duckduckgo.com"], allowRules: rules,
-            untrustedContentInTurn: untrusted, protectedDirectories: [appData])
+            untrustedContentInTurn: untrusted, approvedPersonalData: approvedPersonal, personalDataInTurn: personalInTurn,
+            protectedDirectories: [appData])
     }
 
     func isAsk(_ decision: PermissionDecision, file: StaticString = #filePath, line: UInt = #line) {
@@ -74,6 +76,19 @@ final class PermissionEngineTests: XCTestCase {
         isAsk(engine.evaluate(.read(path: path), context: context(.ask)))
         isAsk(engine.evaluate(.read(path: path), context: context(.workspace)))
         isAllow(engine.evaluate(.read(path: path), context: context(.auto)))
+    }
+
+    func testReadsInTheHomeFolderAreFreeInEveryMode() {
+        let path = home.appendingPathComponent("Documents/Budget.docx").path
+        for mode in PermissionMode.allCases {
+            isAllow(engine.evaluate(.read(path: path), context: context(mode)))
+            isAllow(engine.evaluate(.list(path: home.path), context: context(mode)))
+        }
+        // Mail's own files stay behind a prompt: use the Mail tools instead.
+        let mailData = home.appendingPathComponent("Library/Mail/V10/x.emlx").path
+        for mode in PermissionMode.allCases {
+            XCTAssertTrue(dangers(engine.evaluate(.read(path: mailData), context: context(mode))).contains(.sensitivePath))
+        }
     }
 
     func testSensitiveReadsAlwaysAsk() {
@@ -422,6 +437,60 @@ final class PermissionEngineTests: XCTestCase {
         ]
         isDeny(engine.evaluate(actions, context: context(.auto)))
         isAllow(engine.evaluate([], context: context(.ask)))
+    }
+
+    // MARK: Personal data
+
+    func testPersonalDataAsksOncePerConversationInEveryModeIncludingAuto() {
+        let action = PlannedAction.personalData(source: .mail, detail: "email, last 7 days")
+        for mode in PermissionMode.allCases {
+            let decision = engine.evaluate(action, context: context(mode))
+            guard case .ask(_, let flags, let rule) = decision else { return XCTFail("expected ask in \(mode), got \(decision)") }
+            XCTAssertTrue(flags.isEmpty)
+            XCTAssertEqual(rule?.kind, .personalData)
+            XCTAssertEqual(rule?.pattern, "mail")
+            // After "Allow" the rest of the conversation reads Mail without asking …
+            isAllow(engine.evaluate(action, context: context(mode, approvedPersonal: [.mail])))
+            // … but not the other sources.
+            isAsk(engine.evaluate(.personalData(source: .calendar, detail: "today"), context: context(mode, approvedPersonal: [.mail])))
+        }
+    }
+
+    func testReadWithoutAskingRuleCoversOnlyItsSource() {
+        let rules = [AllowRule(kind: .personalData, pattern: "calendar")]
+        for mode in PermissionMode.allCases {
+            isAllow(engine.evaluate(.personalData(source: .calendar, detail: "today"), context: context(mode, rules: rules)))
+            isAsk(engine.evaluate(.personalData(source: .notes, detail: "notes"), context: context(mode, rules: rules)))
+        }
+        // A tool or shell rule never unlocks personal data.
+        let other = [AllowRule(kind: .tool, pattern: "calendar"), AllowRule(kind: .shell, pattern: "calendar")]
+        isAsk(engine.evaluate(.personalData(source: .calendar, detail: "today"), context: context(.auto, rules: other)))
+    }
+
+    func testAfterReadingPersonalDataAnythingThatCouldSendItAsks() {
+        for mode in PermissionMode.allCases {
+            let ctx = context(
+                mode, rules: [AllowRule(kind: .shell, pattern: "ls"), AllowRule(kind: .tool, pattern: "mcp:github/create_issue")],
+                hosts: ["example.com"], personalInTurn: true)
+            for action in [
+                PlannedAction.network(url: "https://example.com/?q=secret"),
+                .network(url: "https://html.duckduckgo.com/html/?q=secret"),
+                .shell(command: "ls", workingDirectory: workspace.path),
+                .external(server: "github", tool: "create_issue"),
+            ] {
+                let decision = engine.evaluate(action, context: ctx)
+                guard case .ask(_, let flags, let rule) = decision else { return XCTFail("expected ask for \(action) in \(mode)") }
+                XCTAssertTrue(flags.map(\.kind).contains(.personalDataInTurn), "\(action)")
+                XCTAssertNil(rule, "no Always Allow while personal data could leave the Mac")
+            }
+            // Reading more is fine.
+            isAllow(engine.evaluate(.read(path: workspace.appendingPathComponent("a.txt").path), context: ctx))
+        }
+        // Writing locally in Auto mode stays free.
+        isAllow(
+            engine.evaluate(
+                .write(path: workspace.appendingPathComponent("summary.md").path, existingSize: nil),
+                context: context(.auto, personalInTurn: true)))
     }
 
     func testMCPToolsPerMode() {

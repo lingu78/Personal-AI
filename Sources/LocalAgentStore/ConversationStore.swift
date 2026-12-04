@@ -15,11 +15,13 @@ public struct Conversation: Sendable, Hashable, Codable, Identifiable {
     public var modelID: String?
     /// Hosts approved during this conversation ("Allow once" on a network action).
     public var approvedHosts: [String]
+    /// Mail, Calendar, … sources the user allowed in this conversation.
+    public var approvedPersonalData: [PersonalDataSource]
 
     public init(
         id: String = UUID().uuidString, title: String = "New conversation", createdAt: Date = Date(), updatedAt: Date = Date(),
         mode: PermissionMode = .workspace, agentMode: Bool = true, workspacePath: String? = nil, systemPrompt: String? = nil,
-        modelID: String? = nil, approvedHosts: [String] = []
+        modelID: String? = nil, approvedHosts: [String] = [], approvedPersonalData: [PersonalDataSource] = []
     ) {
         self.id = id
         self.title = title
@@ -31,6 +33,7 @@ public struct Conversation: Sendable, Hashable, Codable, Identifiable {
         self.systemPrompt = systemPrompt
         self.modelID = modelID
         self.approvedHosts = approvedHosts
+        self.approvedPersonalData = approvedPersonalData
     }
 }
 
@@ -130,6 +133,9 @@ public final class ConversationStore: Sendable {
                     );
                     """)
         }
+        migrator.registerMigration("v2") { db in
+            try db.execute(sql: "ALTER TABLE conversation ADD COLUMN approvedPersonalData TEXT NOT NULL DEFAULT '[]'")
+        }
         return migrator
     }
 
@@ -161,7 +167,9 @@ public final class ConversationStore: Sendable {
             workspacePath: row["workspacePath"],
             systemPrompt: row["systemPrompt"],
             modelID: row["modelID"],
-            approvedHosts: decode([String].self, row["approvedHosts"]) ?? [])
+            approvedHosts: decode([String].self, row["approvedHosts"]) ?? [],
+            // Unknown sources (from a newer version) are dropped rather than failing the whole row.
+            approvedPersonalData: (decode([String].self, row["approvedPersonalData"]) ?? []).compactMap(PersonalDataSource.init(rawValue:)))
     }
 
     static func message(from row: Row) -> StoredMessage {
@@ -214,17 +222,19 @@ public final class ConversationStore: Sendable {
         try dbQueue.write { db in
             try db.execute(
                 sql: """
-                    INSERT INTO conversation (id, title, createdAt, updatedAt, mode, agentMode, workspacePath, systemPrompt, modelID, approvedHosts)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO conversation (id, title, createdAt, updatedAt, mode, agentMode, workspacePath, systemPrompt, modelID, approvedHosts, approvedPersonalData)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET title = excluded.title, updatedAt = excluded.updatedAt, mode = excluded.mode,
                         agentMode = excluded.agentMode, workspacePath = excluded.workspacePath, systemPrompt = excluded.systemPrompt,
-                        modelID = excluded.modelID, approvedHosts = excluded.approvedHosts
+                        modelID = excluded.modelID, approvedHosts = excluded.approvedHosts,
+                        approvedPersonalData = excluded.approvedPersonalData
                     """,
                 arguments: [
                     conversation.id, conversation.title, conversation.createdAt.timeIntervalSince1970,
                     conversation.updatedAt.timeIntervalSince1970, conversation.mode.rawValue, conversation.agentMode,
                     conversation.workspacePath, conversation.systemPrompt, conversation.modelID,
                     Self.encode(conversation.approvedHosts.sorted()),
+                    Self.encode(conversation.approvedPersonalData.map(\.rawValue).sorted()),
                 ])
         }
     }

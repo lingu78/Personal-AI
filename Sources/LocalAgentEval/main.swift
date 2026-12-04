@@ -128,6 +128,11 @@ func runEvaluation(_ options: EvalOptions) async -> Int32 {
     }
     report("")
     report("Passed \(evaluation.passed) of \(evaluation.ran) tasks run. Report: \(output.appendingPathComponent("report.md").path)")
+    // With --mock the reference solutions must all pass, so a failure is a bug in the harness or
+    // the tools, and CI should see it. With a model, failures are results, not errors.
+    if options.mock && evaluation.passed < evaluation.ran {
+        return 1
+    }
     return 0
 }
 

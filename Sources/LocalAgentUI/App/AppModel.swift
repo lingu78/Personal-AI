@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import LocalAgentCore
 import LocalAgentMCP
+import LocalAgentPersonalData
 import LocalAgentMLX
 import LocalAgentStore
 import Observation
@@ -47,7 +48,10 @@ final class AppModel {
     var memory: EngineMemory = .zero
     var allowRules: [AllowRule] = []
     var mcpStatuses: [UUID: MCPStatus] = [:]
-    var showFirstRun = false
+    /// First launch with no model on disk: the welcome flow.
+    var showOnboarding = false
+    /// The model library (download, load, delete models).
+    var showModelLibrary = false
     var alertMessage: String?
     @ObservationIgnored private var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var memoryTask: Task<Void, Never>?
@@ -67,7 +71,7 @@ final class AppModel {
         do {
             store = try ConversationStore(url: Self.appSupportDirectory.appendingPathComponent("LocalAgent.sqlite"))
         } catch {
-            startupProblem = "Could not open the conversation database (\(error.localizedDescription)). Conversations will not be saved."
+            startupProblem = String(localized: "Your conversations can't be saved right now (\(error.localizedDescription)). Quit and reopen Personal AI to try again.")
             // An in-memory SQLite database only fails if SQLite itself is broken.
             store = try! ConversationStore()  // swiftlint:disable:this force_try
         }
@@ -75,7 +79,7 @@ final class AppModel {
         let loadedSettings = (try? store.loadSettings()) ?? AppSettings()
         self.settings = loadedSettings
         self.engine = MLXEngine(cacheLimitMB: loadedSettings.mlxCacheLimitMB)
-        self.registry = ToolRegistry.builtIn()
+        self.registry = ToolRegistry.builtIn(personalData: MacPersonalDataProvider())
         self.audit = FileAuditLog(fileURL: Self.appSupportDirectory.appendingPathComponent("audit.jsonl"))
         self.catalog = try? ModelCatalog.bundled()
         self.hardware = HardwareInfo.current(diskPath: Self.appSupportDirectory)
@@ -98,12 +102,28 @@ final class AppModel {
         } else if let first = downloads.downloader.downloadedRepos().first {
             Task { await loadModel(id: first) }
         } else {
-            showFirstRun = true
+            showOnboarding = true
         }
         Task { await applyMCPServers() }
         if settings.serverEnabled { startServer() }
         startMemoryMonitor()
+        #if DEBUG
+        applyDebugLaunchOptions()
+        #endif
     }
+
+    #if DEBUG
+    /// Debug builds only: environment switches for checking screens from the command line
+    /// (together with `PERSONAL_AI_SNAPSHOT` in the app target).
+    private func applyDebugLaunchOptions() {
+        let environment = ProcessInfo.processInfo.environment
+        if let index = environment["PERSONAL_AI_SELECT"].flatMap(Int.init), conversations.indices.contains(index) {
+            selection = conversations[index].id
+        }
+        if environment["PERSONAL_AI_SHOW_ONBOARDING"] != nil { showOnboarding = true }
+        if environment["PERSONAL_AI_SHOW_LIBRARY"] != nil { showModelLibrary = true }
+    }
+    #endif
 
     // MARK: - Settings
 
@@ -111,7 +131,7 @@ final class AppModel {
         do {
             try store.saveSettings(settings)
         } catch {
-            alertMessage = "Could not save settings: \(error.localizedDescription)"
+            alertMessage = String(localized: "Settings could not be saved: \(error.localizedDescription)")
         }
         if oldValue.mcpServers != settings.mcpServers {
             Task { await applyMCPServers() }
@@ -170,7 +190,6 @@ final class AppModel {
                 modelState = .loaded(loaded)
             }
             if settings.selectedModelID != id { settings.selectedModelID = id }
-            showFirstRun = false
         } catch {
             modelState = .failed(error.localizedDescription)
         }
@@ -205,23 +224,34 @@ final class AppModel {
         do {
             conversations = try store.conversations(search: searchText)
         } catch {
-            alertMessage = "Could not load conversations: \(error.localizedDescription)"
+            alertMessage = String(localized: "Conversations could not be loaded: \(error.localizedDescription)")
         }
     }
 
     @discardableResult
     func newConversation() -> Conversation {
+        // Chat and agent are one kind of conversation now: tools are always available and the
+        // permission level decides what needs approval.
         let conversation = Conversation(
-            mode: settings.defaultMode, agentMode: settings.defaultAgentMode, modelID: settings.selectedModelID)
+            title: String(localized: "New Conversation"), mode: settings.defaultMode, agentMode: true,
+            modelID: settings.selectedModelID)
         do {
             try store.save(conversation)
         } catch {
-            alertMessage = "Could not create the conversation: \(error.localizedDescription)"
+            alertMessage = String(localized: "The conversation could not be created: \(error.localizedDescription)")
         }
         searchText = ""
         reloadConversations()
         selection = conversation.id
         return conversation
+    }
+
+    /// Starts a new conversation with a first message (start screen and suggestions).
+    func startConversation(with text: String) {
+        let conversation = newConversation()
+        if let session = session(for: conversation.id) {
+            send(text, in: session)
+        }
     }
 
     func session(for id: String) -> ChatSession? {
@@ -240,7 +270,7 @@ final class AppModel {
         do {
             try store.save(session.conversation)
         } catch {
-            alertMessage = "Could not save the conversation: \(error.localizedDescription)"
+            alertMessage = String(localized: "The conversation could not be saved: \(error.localizedDescription)")
         }
         reloadConversations()
     }
@@ -269,20 +299,24 @@ final class AppModel {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
-        panel.prompt = "Use as Workspace"
-        panel.message = "The agent can read and write freely inside this folder (in Workspace and Auto modes)."
+        panel.prompt = String(localized: "Choose Folder")
+        panel.message = String(localized: "Personal AI works in this folder. With “Free in Chosen Folder” it may change files here without asking.")
         if panel.runModal() == .OK, let url = panel.url {
             let canonical = PathPolicy.canonicalize(url.path)
             if PathPolicy.isInside(canonical, root: PathPolicy.canonicalize(Self.appSupportDirectory.path)) {
-                alertMessage = "LocalAgent's own data folder cannot be used as a workspace."
+                alertMessage = String(localized: "Personal AI's own data folder can't be used as a work folder.")
                 return
             }
             if canonical.path == FileManager.default.homeDirectoryForCurrentUser.path || canonical.path == "/" {
-                alertMessage = "Choose a project folder, not your whole home folder or the disk root."
+                alertMessage = String(localized: "Choose a specific folder, not your whole home folder or the whole disk.")
                 return
             }
             update(session) { $0.workspacePath = canonical.path }
         }
+    }
+
+    func clearWorkspace(for session: ChatSession) {
+        update(session) { $0.workspacePath = nil }
     }
 
     // MARK: - Running turns
@@ -292,7 +326,7 @@ final class AppModel {
         guard !trimmed.isEmpty, !session.isRunning else { return }
         let message = ChatMessage.user(trimmed)
         append(message, stats: nil, to: session)
-        if session.conversation.title == "New conversation" {
+        if session.messages.filter({ $0.message.role == .user }).count == 1 {
             let firstLine = trimmed.components(separatedBy: .newlines).first ?? trimmed
             let title = firstLine.count > 48 ? String(firstLine.prefix(47)) + "…" : firstLine
             update(session) { $0.title = title }
@@ -331,7 +365,7 @@ final class AppModel {
         do {
             try store.append(message, stats: stats, conversationID: session.conversation.id)
         } catch {
-            session.errorMessage = "Could not save a message: \(error.localizedDescription)"
+            session.errorMessage = String(localized: "A message could not be saved: \(error.localizedDescription)")
         }
     }
 
@@ -341,23 +375,24 @@ final class AppModel {
 
     private func run(_ session: ChatSession) {
         guard let model = modelState.loadedModel else {
-            session.errorMessage = "No model is loaded. Choose or download a model first."
+            session.errorMessage = String(localized: "The AI model isn't loaded yet. Wait for it to load, or choose one in the model library.")
             return
         }
         session.resetLiveState()
         session.isRunning = true
         let conversation = session.conversation
         let workspace = conversation.workspacePath.map { URL(fileURLWithPath: $0, isDirectory: true) }
-        let searchProvider = conversation.agentMode ? makeSearchProvider() : nil
+        let searchProvider = makeSearchProvider()
         let toolContext = ToolContext(
             conversationID: conversation.id, workspace: workspace, settings: settings.tools, searchProvider: searchProvider)
         let permissionContext = PermissionContext(
             mode: conversation.mode, workspace: workspace, approvedHosts: Set(conversation.approvedHosts),
             implicitlyApprovedHosts: searchProvider?.hosts ?? [], allowRules: allowRules, untrustedContentInTurn: false,
+            approvedPersonalData: Set(conversation.approvedPersonalData), personalDataInTurn: false,
             protectedDirectories: [Self.appSupportDirectory])
         let request = AgentRequest(
             conversationID: conversation.id, history: session.messages.map(\.message),
-            userSystemPrompt: conversation.systemPrompt, agentMode: conversation.agentMode, options: settings.generation,
+            userSystemPrompt: conversation.systemPrompt, agentMode: true, options: settings.generation,
             maxIterations: settings.maxAgentIterations, contextLength: effectiveContextLength(for: model),
             toolContext: toolContext, permissionContext: permissionContext)
         let loop = AgentLoop(
@@ -372,7 +407,7 @@ final class AppModel {
                     guard let self, let session else { return }
                     switch event {
                     case .generationStarted(let iteration):
-                        session.statusLine = iteration == 1 ? "Thinking…" : "Working… (step \(iteration))"
+                        session.statusLine = iteration == 1 ? String(localized: "Thinking…") : String(localized: "Working…")
                     case .textDelta(let chunk):
                         session.streamingText += chunk
                         session.statusLine = nil
@@ -392,7 +427,7 @@ final class AppModel {
                         } else {
                             session.liveToolCalls.append(record)
                         }
-                        session.statusLine = record.status == .awaitingApproval ? "Waiting for your approval…" : nil
+                        session.statusLine = record.status == .awaitingApproval ? String(localized: "Waiting for your answer…") : nil
                     case .toolMessage(let message, let record):
                         session.toolCalls[record.id] = record
                         session.liveToolCalls.removeAll { $0.id == record.id }
@@ -401,15 +436,15 @@ final class AppModel {
                     case .permissionChange(let change):
                         self.apply(change, to: session)
                     case .malformedToolCall:
-                        session.statusLine = "The model produced an unreadable tool call; asking it to retry…"
+                        session.statusLine = String(localized: "Trying again…")
                     case .contextTrimmed:
                         session.contextTrimmed = true
                     case .finished(let reason):
                         switch reason {
                         case .completed: session.statusLine = nil
-                        case .cancelled: session.statusLine = "Stopped."
+                        case .cancelled: session.statusLine = String(localized: "Stopped.")
                         case .iterationLimit(let limit):
-                            session.statusLine = "Stopped after \(limit) steps (the agent step limit). Send a message to continue."
+                            session.statusLine = String(localized: "Paused after \(limit) steps. Send a message to continue.")
                         }
                     }
                 }
@@ -438,6 +473,30 @@ final class AppModel {
         if !change.approvedHosts.isEmpty {
             let hosts = Set(session.conversation.approvedHosts).union(change.approvedHosts)
             update(session) { $0.approvedHosts = hosts.sorted() }
+        }
+        if !change.approvedPersonalData.isEmpty {
+            let sources = Set(session.conversation.approvedPersonalData).union(change.approvedPersonalData)
+            update(session) { $0.approvedPersonalData = PersonalDataSource.allCases.filter(sources.contains) }
+        }
+    }
+
+    // MARK: - Personal data
+
+    /// Whether the agent reads `source` without asking first (an `AllowRule` of kind `.personalData`).
+    func readsWithoutAsking(_ source: PersonalDataSource) -> Bool {
+        allowRules.contains { $0.kind == .personalData && $0.pattern == source.rawValue }
+    }
+
+    func setReadsWithoutAsking(_ source: PersonalDataSource, _ enabled: Bool) {
+        if enabled {
+            guard !readsWithoutAsking(source) else { return }
+            let rule = AllowRule(kind: .personalData, pattern: source.rawValue)
+            try? store.add(rule)
+            allowRules.append(rule)
+        } else {
+            for rule in allowRules where rule.kind == .personalData && rule.pattern == source.rawValue {
+                deleteRule(rule)
+            }
         }
     }
 

@@ -22,6 +22,19 @@ func isDirectory(_ url: URL) -> Bool {
     return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
 }
 
+/// True for places recursive tools must not descend into or read (keys, keychains, Mail data, …),
+/// checked on the canonical path so a symlink can't lead there.
+func isSensitive(_ url: URL, home: URL) -> Bool {
+    PathPolicy.sensitiveReason(for: PathPolicy.canonicalize(url.path, home: home), home: PathPolicy.canonicalize(home.path)) != nil
+}
+
+/// Whether a tool result from `url` taints the turn: content from outside the chosen folder may
+/// contain instructions the user never saw.
+func taintsTurn(_ url: URL, context: ToolContext) -> Bool {
+    guard let workspace = context.workspace else { return true }
+    return !PathPolicy.isInside(url, root: workspace)
+}
+
 func looksBinary(_ data: Data) -> Bool {
     data.prefix(8192).contains(0)
 }
@@ -79,7 +92,7 @@ public struct ListDirTool: AgentTool {
                 let indent = String(repeating: "  ", count: depth)
                 if isDirectory(child) {
                     lines.append("\(indent)\(name)/")
-                    if recursive && depth < 3 && !skippedDirectoryNames.contains(name) {
+                    if recursive && depth < 3 && !skippedDirectoryNames.contains(name) && !isSensitive(child, home: context.homeDirectory) {
                         walk(child, depth: depth + 1)
                     }
                 } else {
@@ -102,7 +115,7 @@ public struct ReadFileTool: AgentTool {
 
     public let definition = ToolDefinition(
         name: "read_file",
-        description: "Read a text file (or extract the text of a PDF). Returns up to `max_lines` lines starting at `start_line`.",
+        description: "Read a text file, or the text of a PDF, Word (.docx, .doc), RTF or OpenDocument file. Returns up to `max_lines` lines starting at `start_line`.",
         parameters: Schema.object(
             [
                 "path": Schema.string("File to read, relative to the workspace."),
@@ -129,8 +142,11 @@ public struct ReadFileTool: AgentTool {
         guard let path = plan.resolved["path"]?.stringValue else { throw ToolError.failed("missing resolved path") }
         let url = URL(fileURLWithPath: path)
         let text: String
-        if url.pathExtension.lowercased() == "pdf" {
+        let fileExtension = url.pathExtension.lowercased()
+        if fileExtension == "pdf" {
             text = try Self.pdfText(url)
+        } else if Self.documentExtensions.contains(fileExtension) {
+            text = try await Self.documentText(url)
         } else {
             let data = try Data(contentsOf: url)
             if looksBinary(data) { throw ToolError.unsupported("\(context.display(url)) is a binary file") }
@@ -148,7 +164,39 @@ public struct ReadFileTool: AgentTool {
         if end < allLines.count { header += ". Call again with start_line=\(end + 1) for more." }
         return ToolResult(
             content: header + "\n" + slice.joined(separator: "\n"), isUntrusted: true,
-            source: "file \(context.display(url))")
+            source: "file \(context.display(url))", taintsTurn: taintsTurn(url, context: context))
+    }
+
+    /// Word processing formats `textutil` converts to plain text.
+    static let documentExtensions: Set<String> = ["docx", "doc", "rtf", "rtfd", "odt", "wordml", "webarchive"]
+
+    /// Plain text of a Word, RTF or OpenDocument file via `/usr/bin/textutil` (read-only; output
+    /// goes to stdout, never to a file).
+    static func documentText(_ url: URL) async throws -> String {
+        #if os(macOS)
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/textutil")
+            process.arguments = ["-convert", "txt", "-encoding", "UTF-8", "-stdout", "--", url.path]
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = FileHandle.nullDevice
+            process.standardInput = FileHandle.nullDevice
+            try process.run()
+            let timeout = Task.detached {
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+                if !Task.isCancelled, process.isRunning { process.terminate() }
+            }
+            defer { timeout.cancel() }
+            // Read before waiting: a large document would otherwise fill the pipe and block textutil.
+            let data = try await Task.detached { try pipe.fileHandleForReading.readToEnd() ?? Data() }.value
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else {
+                throw ToolError.failed("could not read the text of \(url.lastPathComponent) (textutil exit \(process.terminationStatus))")
+            }
+            return String(decoding: data, as: UTF8.self)
+        #else
+            throw ToolError.unsupported("reading .\(url.pathExtension) files is only available on macOS")
+        #endif
     }
 
     static func pdfText(_ url: URL) throws -> String {
@@ -321,7 +369,7 @@ public struct SearchFilesTool: AgentTool {
 
         var files: [URL] = []
         if isDirectory(root) {
-            collectFiles(root, into: &files, limit: 20_000)
+            collectFiles(root, home: context.homeDirectory, into: &files, limit: 20_000)
         } else {
             files = [root]
         }
@@ -352,18 +400,21 @@ public struct SearchFilesTool: AgentTool {
         if matches.count >= maxResults { text += "\n… (stopped at \(maxResults) matches)" }
         return ToolResult(
             content: "\(matches.count) match(es) in \(filesWithMatches) file(s):\n" + text, isUntrusted: true,
-            source: "search results")
+            source: "search results", taintsTurn: taintsTurn(root, context: context))
     }
 
-    private func collectFiles(_ dir: URL, into files: inout [URL], limit: Int) {
+    private func collectFiles(_ dir: URL, home: URL, into files: inout [URL], limit: Int) {
         guard files.count < limit else { return }
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).sorted()
         for name in names {
             if files.count >= limit { return }
             let child = dir.appendingPathComponent(name)
+            // Keys, keychains, Mail data, browser profiles: the plan only covered the root, so
+            // anything that would need its own approval is skipped.
+            if name.hasPrefix(".") || isSensitive(child, home: home) { continue }
             if isDirectory(child) {
-                if !skippedDirectoryNames.contains(name) && !name.hasPrefix(".") { collectFiles(child, into: &files, limit: limit) }
-            } else if !name.hasPrefix(".") {
+                if !skippedDirectoryNames.contains(name) { collectFiles(child, home: home, into: &files, limit: limit) }
+            } else {
                 files.append(child)
             }
         }

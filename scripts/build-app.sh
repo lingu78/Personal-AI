@@ -1,44 +1,37 @@
 #!/usr/bin/env bash
-# Builds build/LocalAgent.app with xcodebuild (plain `swift build` cannot compile MLX's Metal
-# shaders), copies SwiftPM resource bundles into Contents/Resources and signs the app
-# ad hoc with the Hardened Runtime. Usage: scripts/build-app.sh [Debug|Release] [signing identity]
+# Builds build/Personal AI.app from App/PersonalAI.xcodeproj and signs it ad hoc with the
+# Hardened Runtime, so local runs behave like the notarized app (no JIT, no unsigned memory,
+# library validation on). For a signed, notarized DMG use scripts/release.sh.
+#
+# Usage: scripts/build-app.sh [Debug|Release]
 set -euo pipefail
 
 CONFIG="${1:-Release}"
-IDENTITY="${2:--}"   # "-" = ad hoc. Pass "Developer ID Application: …" for distribution.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DERIVED="$ROOT/.build/xcode"
-APP="$ROOT/build/LocalAgent.app"
+DERIVED="$ROOT/.build/xcode-app"
+APP_NAME="Personal AI.app"
+OUT="$ROOT/build"
 
 cd "$ROOT"
-xcodebuild -scheme LocalAgent -configuration "$CONFIG" \
+xcodebuild -project App/PersonalAI.xcodeproj -scheme "Personal AI" \
+  -configuration "$CONFIG" \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$DERIVED" \
   -skipMacroValidation -skipPackagePluginValidation \
+  ENABLE_DEBUG_DYLIB=NO \
   build
 
-PRODUCTS="$DERIVED/Build/Products/$CONFIG"
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$PRODUCTS/LocalAgent" "$APP/Contents/MacOS/LocalAgent"
-cp "$ROOT/Sources/LocalAgent/Support/Info.plist" "$APP/Contents/Info.plist"
+mkdir -p "$OUT"
+rm -rf "$OUT/$APP_NAME"
+# ditto keeps the bundle's symlinks, extended attributes and signature layout intact.
+ditto "$DERIVED/Build/Products/$CONFIG/$APP_NAME" "$OUT/$APP_NAME"
 
-# Resource bundles: the model catalog, MLX's Metal library, swift-transformers data, …
-shopt -s nullglob
-for bundle in "$PRODUCTS"/*.bundle; do
-  cp -R "$bundle" "$APP/Contents/Resources/"
-done
-# Some MLX versions look for the metallib next to the executable.
-for lib in "$PRODUCTS"/*.metallib; do
-  cp "$lib" "$APP/Contents/MacOS/"
-done
+# Xcode turns the Hardened Runtime off for ad hoc signatures; sign again with it on.
+# (ENABLE_DEBUG_DYLIB=NO above keeps Debug builds in one executable: library validation would
+# refuse Xcode's separate ad hoc "Personal AI.debug.dylib".)
+codesign --force --options runtime \
+  --entitlements "$ROOT/App/Config/PersonalAI.entitlements" \
+  --sign - "$OUT/$APP_NAME"
+codesign --verify --strict --verbose=2 "$OUT/$APP_NAME"
 
-# Notarization needs a secure timestamp; ad hoc signatures can't have one.
-TIMESTAMP=()
-if [ "$IDENTITY" != "-" ]; then TIMESTAMP=(--timestamp); fi
-
-codesign --force --deep --options runtime ${TIMESTAMP[@]+"${TIMESTAMP[@]}"} \
-  --entitlements "$ROOT/Sources/LocalAgent/Support/LocalAgent.entitlements" \
-  --sign "$IDENTITY" "$APP"
-
-echo "Built $APP"
+echo "Built $OUT/$APP_NAME"

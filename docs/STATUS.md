@@ -4,11 +4,14 @@ Last updated: 2026-12-04.
 
 ## The most important fact
 
-**Everything compiles and the automated checks pass, but no model has run yet.** The code
-was written in a Linux container without a Swift toolchain. It was first built on a Mac on
-2026-12-04 (details below): all six targets build with `xcodebuild`, all 105 unit tests
-pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app has not been launched, no
-model has been downloaded or loaded, and the manual checklist below is untouched.
+**Everything compiles and the automated checks pass; manual testing has just started.**
+The code was written in a Linux container without a Swift toolchain. It was first built on
+a Mac on 2026-12-04 (details below). Since then it became **Personal AI**: an Xcode app
+project, a Liquid Glass design, read access to Mail, Calendar, Contacts, Reminders and Notes,
+Swedish and English, and a DMG release script. All targets build with `xcodebuild`, all 124
+unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
+a model and answers. What needs a person is listed in "Personal AI: what a person must
+check" below; the older manual checklist and the model evaluation are still open too.
 
 Suggested order on the Mac:
 1. ✅ Run `xcodebuild -downloadComponent MetalToolchain`, then open `Package.swift` in Xcode
@@ -23,6 +26,112 @@ Suggested order on the Mac:
 5. **Next:** run the app, download the recommended model, and work through the manual
    checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
+
+## Personal AI: what a person must check
+
+None of these can be done from a script: macOS asks the person at the Mac, the signing
+certificate belongs to Linus's Apple account, and the self-captured screenshots leave out
+glass layers and sheets.
+
+- [ ] **Your information.** In a new conversation, ask "What's on my calendar tomorrow?",
+      "Search my mail for invoices", "Find Anna's phone number", "What reminders do I have?"
+      and "Search my notes for recipes". Each app asks once (Personal AI's approval window),
+      macOS asks the first time (Allow), and the answer is right. A second question to the same
+      app in the same conversation doesn't ask again; a new conversation does.
+- [ ] **Read without asking first** (Settings → Access) stops the question for that app only.
+- [ ] **After reading mail**, asking it to fetch a web page or run a command asks first, in
+      Ask Only When Risky too, with the red warning and no Always Allow.
+- [ ] **Denied access:** turn Calendar off in System Settings → Privacy & Security; the app
+      says so and points to System Settings, and Settings → Access shows "Not allowed".
+- [ ] **Design:** glass message field, sidebar, toolbar popover, approval window and
+      onboarding look right in light and dark mode, in English and Swedish. The self-capture
+      with `-AppleInterfaceStyle Dark` still rendered light, so dark mode is unchecked.
+- [ ] **Release:** after the one-time setup in README → "Make a DMG for other people", run
+      `TEAM_ID=… scripts/release.sh`, open the DMG on another Mac, drag the app to
+      Applications and open it without a Gatekeeper warning.
+
+## Personal AI: design (2026-12-04)
+
+- Floating glass message field, start screen with suggestions, sidebar grouped by date,
+  plain-language permission levels in a toolbar popover, one friendly line per tool call
+  with details on request, a plain approval window (Allow / Don't Allow), onboarding, a
+  model library, and Settings split into General, Access and Advanced.
+- Chat and agent are one kind of conversation; the system prompt lists exactly what the
+  assistant can do.
+- Debug builds can render screens to PNG for review: `PERSONAL_AI_SNAPSHOT=<folder>`, and
+  `PERSONAL_AI_PREVIEW=<screen>` (onboarding, onboarding-model, onboarding-access,
+  onboarding-done, library, settings, settings-access, settings-advanced, approval,
+  approval-danger, access). The capture misses glass layers and sheet contents.
+- Verified from captures: layout and text of the start screen, onboarding, approval content
+  and Settings, in English and Swedish, light mode. **Not verified:** glass rendering, dark
+  mode, the sidebar and sheets as they appear on screen.
+
+## Personal AI: installable DMG (2026-12-04)
+
+- `scripts/release.sh` with `TEAM_ID`: archive with Developer ID, export
+  (`App/Config/ExportOptions.plist`), check signature, Hardened Runtime and entitlements,
+  notarize and staple the app, build the DMG (app + Applications link), sign, notarize and
+  staple it. Without `TEAM_ID`: an ad hoc DMG for this Mac.
+- Verified (ad hoc): the DMG builds (22 MB) and passes `hdiutil verify`; it contains the app
+  and the Applications link; the app copied out of it passes `codesign --verify --strict`,
+  starts, and loads Gemma 4 12B (6.6 GB footprint after a minute), so bundled resources and
+  Metal shaders are found.
+- **Not verified:** the Developer ID path (archive, export, notarization, stapling). It needs
+  Linus's certificate and notary profile; run `TEAM_ID=… scripts/release.sh` and check the
+  result with `spctl` on another Mac.
+- `hdiutil create` is deprecated on macOS 27, but its replacement
+  `diskutil image create from` failed with error 156, so the script keeps hdiutil.
+
+## Personal AI: Swedish and English (2026-12-04)
+
+- `App/PersonalAI/Localizable.xcstrings`: all 401 UI strings with Swedish translations, and
+  `InfoPlist.xcstrings` for the privacy prompts. The app follows the macOS language
+  (`CFBundleLocalizations` en, sv); the model replies in the language the user writes in.
+- `scripts/update-strings.sh` collects strings from the `LocalAgentUI` package (Xcode only
+  extracts from the app target) and lists untranslated ones.
+- Verified with `-AppleLanguages (sv)`: start screen, onboarding, approval sheet and Settings →
+  Access show Swedish; the compiled `sv.lproj` has 401 strings.
+
+## Personal AI: reading Mail, Calendar, Contacts, Reminders, Notes and files (2026-12-04)
+
+- Seven read-only tools (`mail_search`, `mail_read`, `calendar_events`, `reminders_list`,
+  `contacts_search`, `notes_search`, `notes_read`) behind a `PersonalDataProvider`. The macOS
+  provider is the new `LocalAgentPersonalData` target: EventKit, Contacts, and fixed JXA
+  scripts through `/usr/bin/osascript` for Mail and Notes. See SECURITY.md, "Personal data".
+- Permissions: each source asks once per conversation in every mode (stored per conversation,
+  store migration `v2`), or never with "Read without asking first" in Settings → Access. After
+  personal data was read, network, shell and MCP calls ask in every mode, without "Always
+  allow".
+- Files: reads in the home folder are free in every mode (sensitive places still ask; recursive
+  search skips them). Files from outside the chosen folder taint the turn. `read_file` reads
+  `.docx`, `.doc`, `.rtf` and `.odt` through `textutil`.
+- Settings → Access and the onboarding show each source's macOS status with Allow Access… and
+  Open System Settings. Entitlements and usage texts added and documented.
+- `scripts/build-app.sh Debug` now builds with `ENABLE_DEBUG_DYLIB=NO`: library validation
+  refused Xcode's separate ad hoc debug dylib, so the Debug app didn't start.
+- Verified: `swift test` 124 of 124 (new: permission rules, tool validation and output with a
+  mock provider, an email prompt-injection test in the agent loop, the store migration, RTF
+  reading, sensitive-folder skipping). The JXA scripts compile (`osacompile`). The Debug app
+  builds and is signed with the three entitlements.
+- **Not verified yet:** the scripts and EventKit/Contacts calls against real data, and the
+  macOS permission prompts. That needs the user to try it in the app (the prompts name
+  Personal AI and must be answered by a person).
+
+## Personal AI: Xcode app project (2026-12-04)
+
+The app is now called **Personal AI** (user-visible name only; module names, the data
+folder `~/Library/Application Support/LocalAgent` and the Keychain service are unchanged, so
+downloaded models and history carry over). The minimum system is macOS 26 (Liquid Glass).
+
+- The app is built from `App/PersonalAI.xcodeproj` (hand-written, scheme **Personal AI**,
+  bundle id `app.personalai.PersonalAI`). Its target holds only `PersonalAIApp.swift`, the
+  icon (`AppIcon.icon`, Icon Composer format, compiled by `actool` into `AppIcon.icns` and
+  `Assets.car`), Info.plist and entitlements (`App/Config/`).
+- All app code moved from the `LocalAgent` executable target to the `LocalAgentUI` library
+  target, which the Xcode project links. `PersonalAIScenes` is the app's scene.
+- `scripts/build-app.sh` builds the Xcode project and writes `build/Personal AI.app`.
+- Verified: Debug and Release builds succeed, `swift test` still passes 105 of 105, and the
+  standalone Release app loads a model (see runtime risks below).
 
 ## First build on a Mac (2026-12-04)
 
@@ -80,15 +189,18 @@ harness do compile with `swift build --build-system native`.
 | Milestone | Code | Tests written | Verified on a Mac |
 |---|---|---|---|
 | M0 Plan | `docs/PLAN.md` (environment, dependencies, model table, answers to Q1–Q6) | – | – |
-| M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Engine and UI compile; catalog, downloader and parser tests pass; the app has not been launched and no model has run |
+| M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Catalog, downloader and parser tests pass; the app downloads and loads `gemma-4-12B-it-4bit` and answers, first token about 30 s after **Load**; stop/regenerate/edit and memory release not checked yet |
 | M2 Tools and permissions | 6 core tools plus `search_files`, `PermissionEngine`, `ShellAnalyzer`, `PathPolicy`, `ToolExecutor`, `AgentLoop`, approval sheet, allow rules, audit log and viewer | Permission engine (traversal, symlinks, quoting tricks, danger list), validator, tools, shell runner, agent loop with `MockEngine` (including a prompt-injection case) | **Partly.** Compiles; all permission, tool, shell and agent-loop tests pass; mock evaluation tasks 8 and 9 pass; the approval sheet and the three modes have not been tried in the app |
 | M3 Web, persistence, server | `fetch_url` (HTML → Markdown, PDF), `web_search` (DuckDuckGo, Brave, SearXNG), GRDB store, OpenAI-compatible server with SSE and tool calls | HTML conversion, search parsers, store, HTTP parser, server security (Host/Origin/key), completions | **Partly.** Compiles; store, HTML, search-parser, HTTP and server-security tests pass; the server has not been started and persistence has not been tried in the app |
 | M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; no model eval results exist |
 
 ## Manual test checklist (spec acceptance criteria)
 
-- [ ] **M1:** On a fresh install, the first token arrives within 2 minutes after the download
+- [x] **M1:** On a fresh install, the first token arrives within 2 minutes after the download
       finishes. Note the time from **Load** to the first token.
+      2026-12-04: about 30 s from **Load** to the first token with
+      `mlx-community/gemma-4-12B-it-4bit` (6.3 GB) on the M4 Pro, 24 GB, app run from Xcode
+      (Debug).
 - [ ] **M1:** Stop (⌘.) stops generation immediately. Regenerate and Edit replace the last
       answer.
 - [ ] **M1:** After **Models… → Delete**, or loading another model, MLX memory in the footer
@@ -122,9 +234,12 @@ that 6.4.2 did not, especially for Swift 6 strict concurrency in `LocalAgentCore
 `LocalServerController`.
 
 **Runtime risks:**
-- In `build/LocalAgent.app` built by the script, MLX's `.metallib` and SwiftPM resource
-  bundles (the model catalog) might not be found. Running from Xcode avoids this. If the app
-  says the catalog is missing, this is why.
+- ~~In `build/LocalAgent.app` built by the script, MLX's `.metallib` and SwiftPM resource
+  bundles might not be found.~~ Resolved 2026-12-04: the app is now built from
+  `App/PersonalAI.xcodeproj`, which copies every package resource bundle into
+  `Contents/Resources`. A Release build from `scripts/build-app.sh` (ad hoc signature with
+  the Hardened Runtime on, run outside Xcode) loaded Gemma 4 12B: 6.4 GB of Metal memory,
+  no Hardened Runtime exceptions needed.
 - Model repositories marked unverified in the catalog (Qwen3.5-122B, gpt-oss) may not exist.
   The app checks before offering them.
 - MLX memory: the footer reads MLX's counters. Whether unloading frees everything at once

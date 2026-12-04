@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Personal AI is signed with the Hardened Runtime and WITHOUT the App Sandbox (an agent that runs
+  shell commands in user-chosen folders cannot work inside the sandbox; see docs/SECURITY.md).
+  No Hardened Runtime exceptions are needed: MLX runs Metal kernels from a precompiled metallib,
+  so JIT, unsigned executable memory and disabled library validation all stay off.
+
+  The three entitlements below let the agent READ the user's personal data, each only after
+  macOS has asked the user (TCC) and Personal AI has asked once per conversation:
+  - automation.apple-events: Mail and Notes, through fixed read-only scripts (osascript).
+  - personal-information.calendars: Calendar and Reminders (EventKit).
+  - personal-information.addressbook: Contacts.
+  Documented in docs/SECURITY.md ("Personal data").
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.security.personal-information.addressbook</key>
+	<true/>
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+</dict>
+</plist>

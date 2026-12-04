@@ -1,0 +1,193 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI"
+          }
+        }
+      }
+    },
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads your email in Mail and your notes in Notes when you ask about them. It never sends, changes or deletes anything there."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser din e-post i Mail och dina anteckningar i Anteckningar när du frågar om dem. Den skickar, ändrar eller raderar aldrig något där."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads your calendar when you ask what's coming up. It never adds, changes or deletes events."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser din kalender när du frågar vad som händer framöver. Den lägger aldrig till, ändrar eller raderar händelser."
+          }
+        }
+      }
+    },
+    "NSContactsUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI looks up people in Contacts when you ask about them. It never changes your contacts."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI slår upp personer i Kontakter när du frågar om dem. Den ändrar aldrig dina kontakter."
+          }
+        }
+      }
+    },
+    "NSDesktopFolderUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads files on your Desktop when you ask it to, and changes them only with your permission."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser filer på skrivbordet när du ber om det och ändrar dem bara med ditt tillstånd."
+          }
+        }
+      }
+    },
+    "NSDocumentsFolderUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads files in Documents when you ask it to, and changes them only with your permission."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser filer i Dokument när du ber om det och ändrar dem bara med ditt tillstånd."
+          }
+        }
+      }
+    },
+    "NSDownloadsFolderUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads files in Downloads when you ask it to, and changes them only with your permission."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser filer i Hämtade filer när du ber om det och ändrar dem bara med ditt tillstånd."
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Runs entirely on this Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körs helt på den här datorn."
+          }
+        }
+      }
+    },
+    "NSNetworkVolumesUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads files on network drives when you ask it to, and changes them only with your permission."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser filer på nätverksenheter när du ber om det och ändrar dem bara med ditt tillstånd."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads your reminders when you ask what's left to do. It never adds, changes or deletes reminders."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser dina påminnelser när du frågar vad som återstår. Den lägger aldrig till, ändrar eller raderar påminnelser."
+          }
+        }
+      }
+    },
+    "NSRemovableVolumesUsageDescription": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Personal AI reads files on external drives when you ask it to, and changes them only with your permission."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI läser filer på externa enheter när du ber om det och ändrar dem bara med ditt tillstånd."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

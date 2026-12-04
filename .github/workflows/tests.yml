@@ -1,0 +1,72 @@
+# Runs on every pull request and every push to main:
+#   - "Unit tests": swift test (core and store tests, 124 at the time of writing).
+#   - "App and eval harness": builds Personal AI.app with Xcode (ad hoc, Hardened Runtime) and runs
+#     the evaluation harness against its reference solutions (scripts/run-eval.sh --mock).
+# Nothing is signed with a real certificate and no secrets are used. Release DMGs are built
+# locally with scripts/release.sh (see docs/SECURITY.md).
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use the newest Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          swift --version
+
+      - name: Cache Swift packages and build products
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: swiftpm-${{ runner.os }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
+          restore-keys: swiftpm-${{ runner.os }}-
+
+      - name: swift test
+        run: swift test
+
+  app:
+    name: App and eval harness
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Use the newest Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      # MLX's Metal shaders need Xcode's Metal toolchain, which is a separate download.
+      - name: Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Build Personal AI.app
+        run: scripts/build-app.sh Release
+
+      - name: Eval harness (reference solutions, no model)
+        run: scripts/run-eval.sh --mock
+
+      - name: Eval build log
+        if: failure()
+        run: tail -100 .build/eval-build.log || true

@@ -1,7 +1,9 @@
 # CLAUDE.md
 
-Guidance for working on LocalAgent: a native macOS (SwiftUI, Swift 6 toolchain, macOS 15+)
-chat assistant and agent that runs the model locally with MLX Swift.
+Guidance for working on **Personal AI** (internally LocalAgent): a native macOS (SwiftUI, Swift 6
+toolchain, macOS 26+, Liquid Glass) assistant that runs the model locally with MLX Swift. Only
+the user-visible name is Personal AI; module names, `~/Library/Application Support/LocalAgent`
+and the Keychain service stay `LocalAgent` so existing models and history keep working.
 
 Read `docs/PLAN.md` for decisions and their reasons, `docs/STATUS.md` for what works and
 what is unverified, and `docs/SECURITY.md` for the threat model.
@@ -9,9 +11,12 @@ what is unverified, and `docs/SECURITY.md` for the threat model.
 ## Commands
 
 ```bash
+open App/PersonalAI.xcodeproj                 # the app; Run in Xcode (scheme "Personal AI")
 swift test                                    # core + store tests (also run on Linux)
 swift test --filter PermissionEngineTests     # one test class
-scripts/build-app.sh [Debug|Release]          # build/LocalAgent.app via xcodebuild, Hardened Runtime
+scripts/build-app.sh [Debug|Release]          # "build/Personal AI.app", ad hoc + Hardened Runtime
+scripts/release.sh                            # signed, notarized DMG (see docs/SECURITY.md)
+scripts/update-strings.sh                     # collect UI strings into Localizable.xcstrings
 scripts/run-eval.sh --mock                    # build localagent-eval and validate the harness
 scripts/run-eval.sh --model <repo> --tasks 1,9
 ```
@@ -20,6 +25,10 @@ scripts/run-eval.sh --model <repo> --tasks 1,9
   cannot compile MLX's Metal shaders.
 - Xcode 26+ is required (swift-tools-version 6.2), plus
   `xcodebuild -downloadComponent MetalToolchain`.
+- `App/PersonalAI.xcodeproj` is hand-written (objectVersion 77, a synchronized `App/PersonalAI`
+  folder, a local package reference to `..`). Its app target only holds `PersonalAIApp.swift`,
+  the icon (`AppIcon.icon`, Icon Composer format) and the String Catalogs; all app code lives
+  in the `LocalAgentUI` package target. Info.plist and entitlements are in `App/Config/`.
 
 ## Layout
 
@@ -29,7 +38,8 @@ scripts/run-eval.sh --model <repo> --tasks 1,9
 | `LocalAgentStore` | Swift 6 | GRDB persistence. Migrations are append-only (`v1`, `v2`, …); never edit a shipped migration. |
 | `LocalAgentMLX` | Swift 5 | The only file that touches `mlx-swift-lm`. Upgrades of MLX happen here. |
 | `LocalAgentMCP` | Swift 5 | MCP stdio client; MCP tools become `AgentTool`s. |
-| `LocalAgent` | Swift 5 | SwiftUI app: `AppModel` (`@Observable`, main actor) and views. |
+| `LocalAgentPersonalData` | Swift 5 | macOS-only `PersonalDataProvider`: EventKit, Contacts, and fixed read-only JXA scripts (`osascript`) for Mail and Notes. Model input goes in as a JSON argument, never into script text. |
+| `LocalAgentUI` | Swift 5 | SwiftUI app: `AppModel` (`@Observable`, main actor), views, `PersonalAIScenes`. Linked by the Xcode app target. |
 | `LocalAgentEval` | Swift 5 | `localagent-eval`: 10 tasks, fixtures, checks, report. |
 
 The glue targets use Swift 5 mode on purpose (see PLAN §7.5). Don't switch them to Swift 6
@@ -63,7 +73,8 @@ tests pass.
    only, token by token.
 4. **Untrusted content.** File, shell, web and MCP output reaches the model wrapped by
    `PromptBuilder.toolMessageContent` as `<untrusted_content>`, and wrapper tags inside the
-   content are neutralized. Web and MCP results set `taintsTurn`. After that, shell
+   content are neutralized. Web, MCP and personal data results (and files from outside the
+   chosen folder) set `taintsTurn`. After that, shell
    commands and file writes in Workspace mode need approval for the rest of the turn.
    Tool output can never change permissions, rules or settings.
 5. **LocalAgent's own data is off limits.** Writes to `~/Library/Application Support/LocalAgent`
@@ -91,10 +102,19 @@ tests pass.
   `PlannedAction`s, mark results from outside sources `isUntrusted` (and `taintsTurn`
   for web/MCP), and register the tool in `ToolRegistry.builtIn()`. Add tests for argument
   validation and for the permission decision.
+- Personal data (Mail, Calendar, Contacts, Reminders, Notes) is read-only. Each source asks
+  once per conversation in every mode; after it was read, network, shell and MCP calls ask in
+  every mode (`DangerKind.personalDataInTurn`). Don't add tools that write to these apps
+  without a new design review.
 - New danger patterns: add them to `ShellAnalyzer` with a test in `PermissionEngineTests`
   showing that the command asks even in Auto mode.
 - Keep `MockEngine` able to script any new `GenerationEvent`, so the agent loop stays
   testable without a model.
+- Languages: English (source) and Swedish, following the macOS language. UI text goes through
+  `Text("literal")`, `LocalizedStringKey` parameters or `String(localized:)`; the catalogs are
+  `App/PersonalAI/Localizable.xcstrings` and `InfoPlist.xcstrings` (usage descriptions). After
+  changing UI text run `scripts/update-strings.sh` and translate what it lists. The core keeps
+  English (audit log, model-facing text); `Views/Presentation.swift` maps it to UI wording.
 - UI: every control needs an accessibility label when its text isn't self-explanatory. Use
   semantic colors so dark mode works. Keyboard shortcuts for primary actions.
 - Errors shown to users say what happened and what to do; errors returned to the model say
@@ -110,3 +130,6 @@ tests pass.
   security, support code.
 - `Tests/LocalAgentStoreTests`: persistence.
 - The eval harness (`--mock`) is the integration check for the whole tool chain.
+- CI: `.github/workflows/tests.yml` runs `swift test`, `scripts/build-app.sh Release` and
+  `scripts/run-eval.sh --mock` (which exits non-zero if a reference solution fails) on every
+  pull request and push to `main`. Work on a branch and open a pull request against `main`.

@@ -1,8 +1,10 @@
 // swift-tools-version: 6.2
-// LocalAgent: a native macOS app that runs a local LLM as a chat assistant and agent.
+// Personal AI (internally LocalAgent): a native macOS app that runs a local LLM as a chat
+// assistant and agent.
 //
-// Build with Xcode 26+ (open this file in Xcode and run the "LocalAgent" scheme) or with
-// `scripts/build-app.sh`. Plain `swift build` cannot compile MLX's Metal shaders.
+// The app itself is App/PersonalAI.xcodeproj: a thin app target on top of `LocalAgentUI` and the
+// other libraries here. Build it with Xcode 26+ or `scripts/build-app.sh`. This package also holds
+// the tests and `localagent-eval`. Plain `swift build` cannot compile MLX's Metal shaders.
 // `swift test` works for the core and store test targets.
 
 import PackageDescription
@@ -13,10 +15,12 @@ let macOnly: TargetDependencyCondition? = .when(platforms: [.macOS])
 let package = Package(
     name: "LocalAgent",
     platforms: [
-        .macOS(.v15)
+        // Liquid Glass and the new icon format need macOS 26.
+        .macOS(.v26)
     ],
     products: [
-        .executable(name: "LocalAgent", targets: ["LocalAgent"]),
+        // The app's UI and everything under it; App/PersonalAI.xcodeproj links this.
+        .library(name: "LocalAgentUI", targets: ["LocalAgentUI"]),
         .executable(name: "localagent-eval", targets: ["LocalAgentEval"]),
         .library(name: "LocalAgentCore", targets: ["LocalAgentCore"]),
     ],
@@ -80,19 +84,24 @@ let package = Package(
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
-        // The SwiftUI app.
-        .executableTarget(
-            name: "LocalAgent",
+        // Read-only Mail, Calendar, Contacts, Reminders and Notes for the agent (macOS only:
+        // EventKit, Contacts and Apple Events through /usr/bin/osascript).
+        .target(
+            name: "LocalAgentPersonalData",
+            dependencies: ["LocalAgentCore"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        // The SwiftUI app (scenes, views, app model). The app bundle, Info.plist, entitlements,
+        // icon and translations live in App/PersonalAI.xcodeproj.
+        .target(
+            name: "LocalAgentUI",
             dependencies: [
                 "LocalAgentCore",
                 "LocalAgentStore",
                 "LocalAgentMLX",
                 "LocalAgentMCP",
+                "LocalAgentPersonalData",
                 .product(name: "MarkdownUI", package: "swift-markdown-ui"),
-            ],
-            exclude: [
-                "Support/Info.plist",
-                "Support/LocalAgent.entitlements",
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
@@ -113,7 +122,7 @@ let package = Package(
         ),
         .testTarget(
             name: "LocalAgentStoreTests",
-            dependencies: ["LocalAgentStore", "LocalAgentCore"],
+            dependencies: ["LocalAgentStore", "LocalAgentCore", .product(name: "GRDB", package: "GRDB.swift")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]
