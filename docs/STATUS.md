@@ -25,6 +25,22 @@ Suggested order on the Mac:
    checklist below.
 6. Run the evaluation with the recommended model: `scripts/run-eval.sh --model <repo>`.
 
+## Personal AI: installable DMG (2026-12-04)
+
+- `scripts/release.sh` with `TEAM_ID`: archive with Developer ID, export
+  (`App/Config/ExportOptions.plist`), check signature, Hardened Runtime and entitlements,
+  notarize and staple the app, build the DMG (app + Applications link), sign, notarize and
+  staple it. Without `TEAM_ID`: an ad hoc DMG for this Mac.
+- Verified (ad hoc): the DMG builds (22 MB) and passes `hdiutil verify`; it contains the app
+  and the Applications link; the app copied out of it passes `codesign --verify --strict`,
+  starts, and loads Gemma 4 12B (6.6 GB footprint after a minute), so bundled resources and
+  Metal shaders are found.
+- **Not verified:** the Developer ID path (archive, export, notarization, stapling). It needs
+  Linus's certificate and notary profile; run `TEAM_ID=… scripts/release.sh` and check the
+  result with `spctl` on another Mac.
+- `hdiutil create` is deprecated on macOS 27, but its replacement
+  `diskutil image create from` failed with error 156, so the script keeps hdiutil.
+
 ## Personal AI: Swedish and English (2026-12-04)
 
 - `App/PersonalAI/Localizable.xcstrings`: all 401 UI strings with Swedish translations, and

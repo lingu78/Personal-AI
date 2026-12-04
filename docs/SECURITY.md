@@ -160,38 +160,53 @@ fetched page cannot trigger shell or write actions in the same step.
 
 ### Notarization (distribution outside the App Store)
 
-1. Join the Apple Developer Program and create a **Developer ID Application** certificate.
-2. Build and sign with it. The script adds a secure timestamp for real identities:
+`scripts/release.sh` makes the DMG. Signing and notarizing need the developer's Apple
+account, so the one-time setup is done by a person, never by the app or a script:
+
+1. Join the Apple Developer Program. In Xcode → Settings → Accounts, add the Apple ID and
+   create a **Developer ID Application** certificate (Manage Certificates → +).
+2. Create an app-specific password at account.apple.com and store it in the Keychain for
+   `notarytool`:
 
    ```bash
-   scripts/build-app.sh Release "Developer ID Application: Your Name (TEAMID)"
+   xcrun notarytool store-credentials personal-ai-notary --apple-id <Apple ID> --team-id <TEAM_ID>
    ```
 
-3. Zip and submit:
+Then:
 
-   ```bash
-   ditto -c -k --keepParent build/LocalAgent.app build/LocalAgent.zip
-   ```
+```bash
+TEAM_ID=<TEAM_ID> scripts/release.sh
+```
 
-   ```bash
-   xcrun notarytool submit build/LocalAgent.zip --keychain-profile notary --wait
-   ```
+The script:
 
-   Create the `notary` profile first with `xcrun notarytool store-credentials`.
+1. Archives the Release build with `CODE_SIGN_IDENTITY="Developer ID Application"`, the
+   Hardened Runtime and a secure timestamp, and exports it with
+   `App/Config/ExportOptions.plist` (method `developer-id`, manual signing, no provisioning
+   profile: none of the entitlements is restricted).
+2. Checks the signature, that the Hardened Runtime is on, and that the three documented
+   entitlements are present.
+3. Notarizes the app (`notarytool submit --wait`) and staples it, so it also opens offline
+   after it has been copied out of the DMG.
+4. Builds `build/Personal AI <version>.dmg` (the app and a link to Applications), signs it,
+   notarizes and staples it, and checks it with `stapler validate` and `spctl`.
 
-4. Staple the ticket:
+Without `TEAM_ID` it builds an ad hoc signed DMG for testing on the same Mac (other Macs
+refuse to open it). To check a notarized build on another Mac:
 
-   ```bash
-   xcrun stapler staple build/LocalAgent.app
-   ```
+```bash
+spctl --assess --type execute --verbose=2 "/Applications/Personal AI.app"
+```
 
-5. Distribute as a zip or DMG (sign and notarize the DMG too).
+The answer should be `accepted` with `source=Notarized Developer ID`.
 
-Also needed for real distribution:
-- An update mechanism (for example Sparkle with EdDSA-signed appcasts). It was left out to
-  keep "no network calls except…" simple.
-- A stable bundle identifier, and a privacy policy that states models run locally and no
-  data leaves the Mac except user-approved requests.
+The bundle identifier is `app.personalai.PersonalAI` (`App/PersonalAI.xcodeproj`). Changing it
+later makes macOS treat the app as a new one: its privacy permissions (TCC) have to be granted
+again, and the Keychain may ask before it hands over saved keys.
+
+There is deliberately no update mechanism (rule 8 in CLAUDE.md: no update checks). New
+versions are distributed as a new DMG. A privacy policy for users should say that models run
+locally and that nothing leaves the Mac except requests the user approved.
 
 **Mac App Store:** not possible with this design. It would need the sandbox,
 security-scoped bookmarks for user-picked folders, and no general shell, which removes most
