@@ -69,7 +69,7 @@ public struct AppSettings: Sendable, Hashable, Codable {
         selectedModelID = nil
         generation = GenerationOptions()
         contextLength = nil
-        defaultMode = .workspace
+        defaultMode = .ask
         defaultAgentMode = true
         maxAgentIterations = 25
         tools = ToolSettings()

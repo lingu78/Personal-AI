@@ -9,3 +9,4 @@ xcuserdata/
 DerivedData/
 Package.resolved.bak
 /eval-results
+*.profraw

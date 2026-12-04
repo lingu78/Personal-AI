@@ -1,0 +1,239 @@
+import Foundation
+import LocalAgentCore
+import SwiftUI
+
+// Plain-language texts for the UI. The core keeps English, technical wording (it goes into the
+// audit log and to the model); everything a person reads in the app comes from here and is
+// translated through the app's String Catalog (`String(localized:)` looks in the main bundle).
+
+/// `@AppStorage` key: show token speed, memory, tool names and raw arguments.
+let showTechnicalDetailsKey = "showTechnicalDetails"
+
+// MARK: - Permission levels
+
+extension PermissionMode {
+    /// What the level is called in the app.
+    var friendlyTitle: String {
+        switch self {
+        case .ask: return String(localized: "Ask First")
+        case .workspace: return String(localized: "Free in Chosen Folder")
+        case .auto: return String(localized: "Ask Only When Risky")
+        }
+    }
+
+    var friendlyExplanation: String {
+        switch self {
+        case .ask:
+            return String(localized: "Personal AI asks before it changes a file, runs a command or uses the internet.")
+        case .workspace:
+            return String(localized: "Personal AI may change files in the folder you choose without asking. Everything else still asks.")
+        case .auto:
+            return String(localized: "Personal AI works without asking, except for risky things like deleting files, passwords or unknown websites.")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .ask: return "hand.raised"
+        case .workspace: return "folder.badge.person.crop"
+        case .auto: return "bolt.shield"
+        }
+    }
+}
+
+// MARK: - Warnings
+
+extension DangerKind {
+    var friendlyText: String {
+        switch self {
+        case .delete: return String(localized: "This deletes files.")
+        case .privilegeEscalation: return String(localized: "This asks for administrator rights.")
+        case .permissionChange: return String(localized: "This changes who may open or change files.")
+        case .sensitivePath: return String(localized: "This touches passwords, keys or other private data.")
+        case .pipeToInterpreter: return String(localized: "This runs code straight from the internet.")
+        case .diskFormat: return String(localized: "This can erase a disk.")
+        case .unapprovedHost: return String(localized: "This contacts a website you haven't approved in this conversation.")
+        case .privateNetwork: return String(localized: "This contacts a device on your local network.")
+        case .overwriteOutsideWorkspace: return String(localized: "This replaces a file outside the chosen folder.")
+        case .obfuscatedCommand: return String(localized: "The command is hidden or built while it runs, so it can't be checked.")
+        case .unparseableCommand: return String(localized: "The command is too complicated to check automatically.")
+        case .untrustedContext:
+            return String(localized: "Content from the internet was read just before this. It may be trying to trick the assistant.")
+        }
+    }
+}
+
+// MARK: - Tool activity
+
+/// How a tool call is shown in the conversation and in approval prompts.
+struct ToolPresentation {
+    let toolName: String
+    let arguments: [String: JSON]
+
+    init(toolName: String, arguments: [String: JSON]) {
+        self.toolName = toolName
+        self.arguments = arguments
+    }
+
+    init(_ record: ToolCallRecord) {
+        self.init(toolName: record.toolName, arguments: record.arguments)
+    }
+
+    private func string(_ key: String) -> String? {
+        guard let value = arguments[key]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else {
+            return nil
+        }
+        return value
+    }
+
+    /// Last path component of the `path` argument, or a generic word.
+    private var fileName: String {
+        guard let path = string("path") else { return String(localized: "a file") }
+        let name = (path as NSString).lastPathComponent
+        return name.isEmpty ? path : name
+    }
+
+    private var folderName: String {
+        guard let path = string("path"), path != "." else { return String(localized: "the chosen folder") }
+        let name = (path as NSString).lastPathComponent
+        return name.isEmpty ? path : name
+    }
+
+    private var host: String {
+        guard let url = string("url") else { return String(localized: "a web page") }
+        return URL(string: url)?.host ?? url
+    }
+
+    private func quoted(_ key: String) -> String {
+        let text = string(key) ?? "…"
+        return text.count > 60 ? String(text.prefix(59)) + "…" : text
+    }
+
+    var symbol: String {
+        switch toolName {
+        case "list_dir": return "folder"
+        case "read_file": return "doc.text"
+        case "write_file": return "square.and.pencil"
+        case "edit_file": return "pencil.line"
+        case "search_files": return "doc.text.magnifyingglass"
+        case "run_shell": return "terminal"
+        case "fetch_url": return "globe"
+        case "web_search": return "magnifyingglass"
+        case "mail_search": return "envelope"
+        case "mail_read": return "envelope.open"
+        case "calendar_events": return "calendar"
+        case "reminders_list": return "checklist"
+        case "contacts_search": return "person.crop.circle"
+        case "notes_search", "notes_read": return "note.text"
+        default: return "puzzlepiece.extension"
+        }
+    }
+
+    /// Past tense, shown when the call has finished ("Read Budget.xlsx").
+    var doneTitle: String {
+        switch toolName {
+        case "list_dir": return String(localized: "Looked in \(folderName)")
+        case "read_file": return String(localized: "Read \(fileName)")
+        case "write_file": return String(localized: "Saved \(fileName)")
+        case "edit_file": return String(localized: "Changed \(fileName)")
+        case "search_files": return String(localized: "Searched files for “\(quoted("pattern"))”")
+        case "run_shell": return String(localized: "Ran a command")
+        case "fetch_url": return String(localized: "Opened \(host)")
+        case "web_search": return String(localized: "Searched the web for “\(quoted("query"))”")
+        case "mail_search": return String(localized: "Searched Mail for “\(quoted("query"))”")
+        case "mail_read": return String(localized: "Read an email")
+        case "calendar_events": return String(localized: "Checked your calendar")
+        case "reminders_list": return String(localized: "Checked your reminders")
+        case "contacts_search": return String(localized: "Searched contacts for “\(quoted("query"))”")
+        case "notes_search": return String(localized: "Searched Notes for “\(quoted("query"))”")
+        case "notes_read": return String(localized: "Read a note")
+        default: return String(localized: "Used \(externalToolName)")
+        }
+    }
+
+    /// Present tense, shown while the call runs ("Reading Budget.xlsx…").
+    var runningTitle: String {
+        switch toolName {
+        case "list_dir": return String(localized: "Looking in \(folderName)…")
+        case "read_file": return String(localized: "Reading \(fileName)…")
+        case "write_file": return String(localized: "Saving \(fileName)…")
+        case "edit_file": return String(localized: "Changing \(fileName)…")
+        case "search_files": return String(localized: "Searching files for “\(quoted("pattern"))”…")
+        case "run_shell": return String(localized: "Running a command…")
+        case "fetch_url": return String(localized: "Opening \(host)…")
+        case "web_search": return String(localized: "Searching the web for “\(quoted("query"))”…")
+        case "mail_search": return String(localized: "Searching Mail for “\(quoted("query"))”…")
+        case "mail_read": return String(localized: "Reading an email…")
+        case "calendar_events": return String(localized: "Checking your calendar…")
+        case "reminders_list": return String(localized: "Checking your reminders…")
+        case "contacts_search": return String(localized: "Searching contacts for “\(quoted("query"))”…")
+        case "notes_search": return String(localized: "Searching Notes for “\(quoted("query"))”…")
+        case "notes_read": return String(localized: "Reading a note…")
+        default: return String(localized: "Using \(externalToolName)…")
+        }
+    }
+
+    /// The question in an approval prompt ("Save the file “Budget.txt”?").
+    func requestTitle(isNewFile: Bool?) -> String {
+        switch toolName {
+        case "list_dir": return String(localized: "Look in the folder “\(folderName)”?")
+        case "read_file": return String(localized: "Read “\(fileName)”?")
+        case "write_file":
+            if isNewFile == false { return String(localized: "Replace the contents of “\(fileName)”?") }
+            return String(localized: "Create the file “\(fileName)”?")
+        case "edit_file": return String(localized: "Change the file “\(fileName)”?")
+        case "search_files": return String(localized: "Search files for “\(quoted("pattern"))”?")
+        case "run_shell": return String(localized: "Run a command on your Mac?")
+        case "fetch_url": return String(localized: "Open a page on \(host)?")
+        case "web_search": return String(localized: "Search the web for “\(quoted("query"))”?")
+        case "mail_search", "mail_read": return String(localized: "Read your email?")
+        case "calendar_events": return String(localized: "Read your calendar?")
+        case "reminders_list": return String(localized: "Read your reminders?")
+        case "contacts_search": return String(localized: "Read your contacts?")
+        case "notes_search", "notes_read": return String(localized: "Read your notes?")
+        default: return String(localized: "Use “\(externalToolName)”?")
+        }
+    }
+
+    /// One sentence under the question, saying what the action means.
+    var requestExplanation: String {
+        switch toolName {
+        case "list_dir", "read_file", "search_files":
+            return String(localized: "Personal AI wants to look at this to answer you. Nothing is changed.")
+        case "write_file", "edit_file":
+            return String(localized: "Personal AI wants to save changes. You can see exactly what changes under Details.")
+        case "run_shell":
+            return String(localized: "Commands can change files and settings. Check the command under Details if you are unsure.")
+        case "fetch_url", "web_search":
+            return String(localized: "This sends a request over the internet. The answer is treated as untrusted.")
+        case "mail_search", "mail_read", "calendar_events", "reminders_list", "contacts_search", "notes_search", "notes_read":
+            return String(localized: "Personal AI only reads. The information stays on this Mac.")
+        default:
+            return String(localized: "This tool comes from an extension you added. Personal AI can't see what it does.")
+        }
+    }
+
+    /// MCP tools are registered as `mcp_<server>_<tool>` (`MCPServerConfig.toolPrefix`).
+    private var externalToolName: String {
+        toolName.hasPrefix("mcp_") ? String(toolName.dropFirst(4)) : toolName
+    }
+}
+
+// MARK: - Formatting
+
+enum Formatting {
+    static func gigabytes(_ bytes: Int) -> String {
+        String(format: "%.1f GB", Double(bytes) / 1_073_741_824)
+    }
+
+    /// "About 10 minutes" for a download of `gigabytes` at a typical home connection (100 Mbit/s).
+    static func downloadEstimate(gigabytes: Double) -> String {
+        let seconds = gigabytes * 1_073_741_824 / 12_500_000
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = seconds >= 3_600 ? [.hour, .minute] : [.minute]
+        formatter.unitsStyle = .full
+        formatter.maximumUnitCount = 2
+        let text = formatter.string(from: max(seconds, 60)) ?? ""
+        return String(localized: "About \(text) on a fast connection")
+    }
+}
