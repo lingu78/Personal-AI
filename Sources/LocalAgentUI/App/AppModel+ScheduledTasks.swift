@@ -128,6 +128,10 @@ extension AppModel {
     /// Checks every 30 seconds, and when the Mac wakes or the clock changes, whether a task is due.
     func startScheduler() {
         reloadScheduledTasks()
+        #if DEBUG
+        // Screen captures (`PERSONAL_AI_PREVIEW`) must never run the user's tasks.
+        if ProcessInfo.processInfo.environment["PERSONAL_AI_PREVIEW"] != nil { return }
+        #endif
         refreshLoginItemStatus()
         NotificationService.shared.activate()
         NotificationService.shared.onOpenConversation = { [weak self] id in self?.showConversationFromNotification(id) }

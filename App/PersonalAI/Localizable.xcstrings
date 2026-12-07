@@ -326,16 +326,6 @@
         }
       }
     },
-    "All Models": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alla modeller"
-          }
-        }
-      }
-    },
     "Allow": {
       "localizations": {
         "sv": {
@@ -786,16 +776,6 @@
         }
       }
     },
-    "Choose, download or remove AI models": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Välj, ladda ner eller ta bort AI-modeller"
-          }
-        }
-      }
-    },
     "Choose…": {
       "localizations": {
         "sv": {
@@ -822,6 +802,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kod"
+          }
+        }
+      }
+    },
+    "Coming in a Later Version": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommer i en senare version"
           }
         }
       }
@@ -1527,6 +1517,16 @@
         }
       }
     },
+    "Get More Models…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämta fler modeller…"
+          }
+        }
+      }
+    },
     "Get Started": {
       "localizations": {
         "sv": {
@@ -2000,6 +2000,16 @@
         }
       }
     },
+    "More Models That Fit This Mac": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fler modeller som passar den här datorn"
+          }
+        }
+      }
+    },
     "Most steps per answer: %lld": {
       "localizations": {
         "sv": {
@@ -2026,6 +2036,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Namn"
+          }
+        }
+      }
+    },
+    "Need More Memory Than This Mac Has": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behöver mer minne än den här datorn har"
+          }
+        }
+      }
+    },
+    "Needs a newer version of Personal AI": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kräver en nyare version av Personal AI"
           }
         }
       }
@@ -2456,16 +2486,6 @@
         }
       }
     },
-    "Opens the model library": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppnar modellbiblioteket"
-          }
-        }
-      }
-    },
     "Other Model (Advanced)": {
       "localizations": {
         "sv": {
@@ -2592,6 +2612,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Personal AI kan läsa i de här apparna när du frågar om dem. Den ändrar eller skickar aldrig något där."
+          }
+        }
+      }
+    },
+    "Personal AI can't run this model yet: its type (“%@”) is newer than the AI engine in this version. Nothing was downloaded. Choose another model, or try again after updating Personal AI.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI kan inte köra den här modellen än: modelltypen (”%@”) är nyare än AI-motorn i den här versionen. Inget laddades ner. Välj en annan modell, eller försök igen när du har uppdaterat Personal AI."
           }
         }
       }
@@ -3820,6 +3850,36 @@
         }
       }
     },
+    "Switch AI Model": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt AI-modell"
+          }
+        }
+      }
+    },
+    "Switch AI models, or download and remove them": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byt AI-modell, eller ladda ner och ta bort modeller"
+          }
+        }
+      }
+    },
+    "Switches between downloaded models or opens the model library": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Byter mellan nedladdade modeller eller öppnar modellbiblioteket"
+          }
+        }
+      }
+    },
     "Takes effect after restarting Personal AI.": {
       "localizations": {
         "sv": {
@@ -3866,6 +3926,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Temperatur. Lägre ger mer förutsägbara svar."
+          }
+        }
+      }
+    },
+    "The AI engine in this version of Personal AI can't run this model yet.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-motorn i den här versionen av Personal AI kan inte köra den här modellen än."
           }
         }
       }

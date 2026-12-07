@@ -19,6 +19,7 @@ struct DebugPreviewView: View {
         case "onboarding-access": OnboardingView(initialStep: .access)
         case "onboarding-done": OnboardingView(initialStep: .done)
         case "library": ModelLibraryView()
+        case "library-bottom": ModelLibraryView(startsAtBottom: true)
         case "settings": GeneralSettings()
         case "settings-access": AccessSettings()
         case "settings-advanced": AdvancedSettings()

@@ -16,6 +16,8 @@ final class DownloadController {
 
     private(set) var state: State = .idle
     private(set) var progress: DownloadProgress?
+    /// Models on this Mac ("org/name"), sorted.
+    private(set) var downloaded: [String] = []
     let downloader: ModelDownloader
     @ObservationIgnored private var task: Task<Void, Never>?
     /// Called on the main actor when a download completes.
@@ -23,6 +25,18 @@ final class DownloadController {
 
     init(downloader: ModelDownloader) {
         self.downloader = downloader
+        refreshDownloaded()
+    }
+
+    func refreshDownloaded() {
+        let repos = downloader.downloadedRepos()
+        if repos != downloaded { downloaded = repos }
+    }
+
+    /// Deletes a downloaded model from disk.
+    func delete(repo: String) async {
+        try? await downloader.delete(repo: repo)
+        refreshDownloaded()
     }
 
     var activeRepo: String? {
@@ -52,6 +66,7 @@ final class DownloadController {
                 }
                 await MainActor.run {
                     self?.state = .finished(repo: repo)
+                    self?.refreshDownloaded()
                     self?.onFinished?(repo)
                 }
             } catch is CancellationError {
@@ -59,10 +74,19 @@ final class DownloadController {
             } catch {
                 await MainActor.run {
                     if Task.isCancelled { return }
-                    self?.state = .failed(repo: repo, message: error.localizedDescription)
+                    self?.state = .failed(repo: repo, message: Self.message(for: error))
                 }
             }
         }
+    }
+
+    private static func message(for error: Error) -> String {
+        if case DownloadError.unsupportedArchitecture(_, let modelType) = error {
+            return String(
+                localized:
+                    "Personal AI can't run this model yet: its type (“\(modelType)”) is newer than the AI engine in this version. Nothing was downloaded. Choose another model, or try again after updating Personal AI.")
+        }
+        return error.localizedDescription
     }
 
     func pause() {

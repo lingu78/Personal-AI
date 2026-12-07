@@ -69,6 +69,89 @@ final class ModelCatalogTests: XCTestCase {
         }
     }
 
+    func testEveryModelDescribesItselfForTheLibrary() throws {
+        let catalog = try ModelCatalog.bundled()
+        for model in catalog.models {
+            XCTAssertNotNil(model.architecture, "\(model.id) has no architecture")
+            XCTAssertNotNil(model.maker, "\(model.id) has no maker")
+            XCTAssertFalse(model.summary?["en"]?.isEmpty ?? true, "\(model.id) has no English summary")
+            XCTAssertFalse(model.summary?["sv"]?.isEmpty ?? true, "\(model.id) has no Swedish summary")
+            XCTAssertTrue(model.verified, "\(model.id) was not checked on Hugging Face")
+            XCTAssertGreaterThan(model.weightsGB, 1)
+        }
+    }
+
+    func testSummaryFollowsTheAppLanguage() throws {
+        let catalog = try ModelCatalog.bundled()
+        let model = try XCTUnwrap(catalog.models.first)
+        XCTAssertEqual(model.summary(preferring: ["sv"]), model.summary?["sv"])
+        XCTAssertEqual(model.summary(preferring: ["sv-SE", "en"]), model.summary?["sv"])
+        XCTAssertEqual(model.summary(preferring: ["nb", "da"]), model.summary?["en"], "falls back to English")
+        var bare = model
+        bare.summary = nil
+        XCTAssertNil(bare.summary(preferring: ["sv"]))
+    }
+
+    func testModelsTheEngineCannotRunAreNeverRecommended() throws {
+        let catalog = try ModelCatalog.bundled()
+        let qwen4 = try XCTUnwrap(catalog.models.first { $0.architecture == "qwen4_moe" })
+        let withoutQwen4: (String) -> Bool = { $0 != "qwen4_moe" }
+        XCTAssertFalse(qwen4.isRunnable(supports: withoutQwen4))
+        XCTAssertTrue(qwen4.isRunnable(supports: { _ in true }))
+
+        // Even when every other candidate on a 128 GB Mac is ruled out, Qwen4 isn't picked.
+        let others = Set(catalog.models.map(\.id)).subtracting([qwen4.id])
+        let none = catalog.recommend(memoryBytes: 128 * gib, unavailable: others, supports: withoutQwen4)
+        XCTAssertNil(none)
+        let picked = catalog.recommend(memoryBytes: 128 * gib, unavailable: others)
+        XCTAssertEqual(picked?.model.id, qwen4.id, "supported once the engine knows qwen4_moe")
+
+        // An unsupported default falls back to an alternative of the same tier.
+        let tier = try XCTUnwrap(catalog.tiers.first { $0.memoryGB == 64 })
+        let defaultArchitecture = try XCTUnwrap(catalog.model(id: tier.default)?.architecture)
+        let fallback = try XCTUnwrap(
+            catalog.recommend(memoryBytes: 64 * gib, supports: { $0 != defaultArchitecture && $0 != "qwen4_moe" }))
+        XCTAssertTrue(tier.alternatives.contains(fallback.model.id))
+        XCTAssertNotEqual(fallback.model.architecture, defaultArchitecture)
+        XCTAssertFalse(fallback.alternatives.contains { $0.architecture == defaultArchitecture || $0.id == qwen4.id })
+    }
+
+    func testA24GBMacGetsGemmaAndSeveralAlternatives() throws {
+        let catalog = try ModelCatalog.bundled()
+        let recommendation = try XCTUnwrap(catalog.recommend(memoryBytes: 24 * gib))
+        XCTAssertEqual(recommendation.model.id, "mlx-community/gemma-4-12B-it-4bit")
+        let alternatives = Set(recommendation.alternatives.map(\.id))
+        XCTAssertTrue(alternatives.contains("mlx-community/Qwen3.5-9B-4bit"))
+        XCTAssertTrue(alternatives.contains("lmstudio-community/NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-4bit"))
+        XCTAssertTrue(alternatives.contains("mlx-community/gpt-oss-20b-MXFP4-Q8"), "fits in 24 GB, not in 16 GB")
+        XCTAssertFalse(
+            try XCTUnwrap(catalog.recommend(memoryBytes: 16 * gib)).alternatives.contains { $0.id.contains("gpt-oss") })
+        // Qwen4 needs far more memory than a 24 GB Mac has.
+        let qwen4 = try XCTUnwrap(catalog.models.first { $0.architecture == "qwen4_moe" })
+        XCTAssertNil(catalog.fittingContext(for: qwen4, budgetGB: catalog.budgetGB(memoryBytes: 24 * gib)))
+    }
+
+    func testArchitectureIsReadFromConfig() throws {
+        let config = #"{"model_type": "qwen4_moe", "text_config": {"model_type": "qwen4_moe_text"}}"#
+        XCTAssertEqual(ModelDirectoryInfo.architecture(fromConfig: Data(config.utf8)), "qwen4_moe")
+        XCTAssertNil(ModelDirectoryInfo.architecture(fromConfig: Data(#"{"architectures": ["X"]}"#.utf8)))
+        XCTAssertNil(ModelDirectoryInfo.architecture(fromConfig: Data(#"{"model_type": ""}"#.utf8)))
+        XCTAssertNil(ModelDirectoryInfo.architecture(fromConfig: Data("not json".utf8)))
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        XCTAssertNil(ModelDirectoryInfo.architecture(in: directory))
+        try Data(config.utf8).write(to: directory.appendingPathComponent("config.json"))
+        XCTAssertEqual(ModelDirectoryInfo.architecture(in: directory), "qwen4_moe")
+    }
+
+    func testUnsupportedArchitectureErrorSaysWhatToDo() {
+        let message = DownloadError.unsupportedArchitecture(repo: "org/model", modelType: "qwen4_moe").errorDescription ?? ""
+        XCTAssertTrue(message.contains("qwen4_moe"))
+        XCTAssertTrue(message.contains("Nothing was downloaded"))
+    }
+
     func testDownloaderFileFilterAndTreeParsing() throws {
         XCTAssertTrue(ModelDownloader.isNeeded("model-00001-of-00004.safetensors"))
         XCTAssertTrue(ModelDownloader.isNeeded("config.json"))

@@ -7,8 +7,9 @@ struct ModelLibraryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var availability: [String: Bool] = [:]
     @State private var customRepo = ""
-    @State private var downloaded: [String] = []
     @State private var pendingDelete: String?
+    /// Debug captures of the end of the list.
+    var startsAtBottom = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -46,12 +47,12 @@ struct ModelLibraryView: View {
                 .padding(.bottom, 20)
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
+            .defaultScrollAnchor(startsAtBottom ? .bottom : .top)
         }
         .task {
-            refreshDownloaded()
+            model.downloads.refreshDownloaded()
             await checkAvailability()
         }
-        .onChange(of: model.downloads.state) { _, _ in refreshDownloaded() }
         .confirmationDialog(
             "Remove \(model.displayName(for: pendingDelete ?? ""))?",
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
@@ -61,8 +62,7 @@ struct ModelLibraryView: View {
                 if let repo = pendingDelete {
                     Task {
                         if model.modelState.loadedModel?.id == repo { await model.unloadModel() }
-                        try? await model.downloads.downloader.delete(repo: repo)
-                        refreshDownloaded()
+                        await model.downloads.delete(repo: repo)
                     }
                 }
                 pendingDelete = nil
@@ -81,14 +81,10 @@ struct ModelLibraryView: View {
         return text
     }
 
-    private func refreshDownloaded() {
-        downloaded = model.downloads.downloader.downloadedRepos()
-    }
-
     private func checkAvailability() async {
         guard let catalog = model.catalog else { return }
         let downloader = model.downloads.downloader
-        for entry in catalog.models where availability[entry.id] == nil {
+        for entry in catalog.models where availability[entry.id] == nil && model.canRun(entry) {
             let available = await downloader.checkAvailability(repo: entry.id)
             availability[entry.id] = available
         }
@@ -112,10 +108,10 @@ struct ModelLibraryView: View {
     private var downloadedSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             SectionTitle("On This Mac")
-            if downloaded.isEmpty {
+            if model.downloads.downloaded.isEmpty {
                 Text("No models downloaded yet.").foregroundStyle(.secondary)
             }
-            ForEach(downloaded, id: \.self) { repo in
+            ForEach(model.downloads.downloaded, id: \.self) { repo in
                 HStack(spacing: 12) {
                     Image(systemName: "cpu")
                         .foregroundStyle(.secondary)
@@ -148,11 +144,31 @@ struct ModelLibraryView: View {
         }
     }
 
-    private var catalogSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("All Models")
-            ForEach(model.catalog?.models ?? []) { entry in
-                ModelRow(entry: entry, availability: availability[entry.id], highlighted: false)
+    /// The rest of the catalog in three groups, smallest first: fits this Mac, needs more
+    /// memory, and needs a newer AI engine than this version has.
+    @ViewBuilder private var catalogSection: some View {
+        let catalog = model.catalog
+        let budget = catalog?.budgetGB(memoryBytes: model.hardware.memoryBytes) ?? 0
+        let others = (catalog?.models ?? [])
+            .filter { $0.id != model.recommendation?.model.id }
+            .sorted { $0.weightsGB < $1.weightsGB }
+        let later = others.filter { !model.canRun($0) }
+        let runnable = others.filter { model.canRun($0) }
+        let fitting = runnable.filter { catalog?.fittingContext(for: $0, budgetGB: budget) != nil }
+        let tooLarge = runnable.filter { catalog?.fittingContext(for: $0, budgetGB: budget) == nil }
+        catalogGroup("More Models That Fit This Mac", fitting)
+        catalogGroup("Need More Memory Than This Mac Has", tooLarge)
+        catalogGroup("Coming in a Later Version", later)
+    }
+
+    @ViewBuilder
+    private func catalogGroup(_ title: LocalizedStringKey, _ entries: [CatalogModel]) -> some View {
+        if !entries.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionTitle(title)
+                ForEach(entries) { entry in
+                    ModelRow(entry: entry, availability: availability[entry.id], highlighted: false)
+                }
             }
         }
     }
@@ -209,10 +225,16 @@ struct ModelRow: View {
     var body: some View {
         let budget = model.catalog?.budgetGB(memoryBytes: model.hardware.memoryBytes) ?? 0
         let context = model.catalog?.fittingContext(for: entry, budgetGB: budget)
+        let runnable = model.canRun(entry)
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(entry.displayName).font(highlighted ? .headline : .body)
+                    if let maker = entry.maker {
+                        Text(maker)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if !entry.verified {
                         Text("Untested")
                             .font(.caption2)
@@ -221,14 +243,16 @@ struct ModelRow: View {
                             .background(Color.orange.opacity(0.2), in: .capsule)
                     }
                 }
-                Text(showTechnical ? entry.notes : friendlyDescription(fits: context != nil))
+                Text(showTechnical ? entry.notes : description(fits: context != nil))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Text(String(localized: "\(String(format: "%.1f", entry.weightsGB)) GB download"))
                     Text("·")
-                    if context != nil {
+                    if !runnable {
+                        Text("Needs a newer version of Personal AI").foregroundStyle(.orange)
+                    } else if context != nil {
                         Text("Fits this Mac").foregroundStyle(.green)
                     } else {
                         Text("Needs more memory than this Mac has").foregroundStyle(.orange)
@@ -258,7 +282,8 @@ struct ModelRow: View {
                 let download = Button("Download") {
                     model.downloads.start(repo: entry.id)
                 }
-                .disabled(model.downloads.isRunning || availability == false)
+                .disabled(model.downloads.isRunning || availability == false || !runnable)
+                .help(runnable ? "" : String(localized: "The AI engine in this version of Personal AI can't run this model yet."))
                 if highlighted {
                     download.buttonStyle(.glassProminent)
                 } else {
@@ -269,6 +294,12 @@ struct ModelRow: View {
         .padding(highlighted ? 14 : 12)
         .background(Color.secondary.opacity(highlighted ? 0.1 : 0.05), in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .combine)
+    }
+
+    /// The catalog's own sentence about the model, in the app's language, or a comparison with
+    /// the model recommended for this Mac.
+    private func description(fits: Bool) -> String {
+        entry.summary(preferring: Bundle.main.preferredLocalizations) ?? friendlyDescription(fits: fits)
     }
 
     /// Plain-language description relative to the model recommended for this Mac.

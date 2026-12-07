@@ -56,6 +56,12 @@ works for questions and simple tasks; 32 GB or more gives better results for lon
   at login and stays in the menu bar when you close the window; the AI model is released from
   memory between runs. A sleeping Mac isn't woken; a missed run happens on wake if it's
   less than three hours late.
+- **AI models.** Click the model name at the bottom of the sidebar to switch between the
+  models you have downloaded, or choose *Get More Models…*. The library lists 15 models
+  from Google, Qwen, NVIDIA, Liquid AI and OpenAI, says in one sentence what each is good
+  for, and groups them by whether they fit your Mac's memory. A model that needs a newer
+  AI engine than this version has (Qwen4 right now) is listed but can't be downloaded;
+  the same check runs before any download, including a repository you type yourself.
 - **The approval window** says in plain words what Personal AI wants to do. *Details* shows
   the exact command, change or address. *Always Allow* is offered only for harmless actions.
 - **Activity Log** (Settings → Access) records everything Personal AI did and what you
@@ -203,7 +209,8 @@ the security model is in [docs/SECURITY.md](docs/SECURITY.md).
 ## Data and privacy
 
 - No telemetry and no update checks. The app connects to the network only for:
-  - model downloads from Hugging Face,
+  - model downloads from Hugging Face (including each model's small `config.json`, read
+    before the download to check that the model can run),
   - `fetch_url` and `web_search` calls you allowed,
   - MCP servers you configured.
 - Mail, Calendar, Contacts, Reminders and Notes are read on your Mac and never sent anywhere

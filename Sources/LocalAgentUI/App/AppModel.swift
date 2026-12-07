@@ -45,6 +45,8 @@ final class AppModel {
         didSet { reloadConversations() }
     }
     var modelState: ModelState = .none
+    /// Catalog architectures the bundled AI engine can't run yet (checked once at launch).
+    var unsupportedArchitectures: Set<String> = []
     var memory: EngineMemory = .zero
     var allowRules: [AllowRule] = []
     var mcpStatuses: [UUID: MCPStatus] = [:]
@@ -107,7 +109,8 @@ final class AppModel {
         self.downloads = DownloadController(
             downloader: ModelDownloader(
                 modelsDirectory: Self.appSupportDirectory.appendingPathComponent("Models", isDirectory: true),
-                token: KeychainStore.read(.huggingFaceToken)))
+                token: KeychainStore.read(.huggingFaceToken),
+                supportsArchitecture: { await MLXEngine.supports(architecture: $0) }))
         self.mcp = MCPManager(registry: registry)
         alertMessage = startupProblem
         inbox.model = self
@@ -123,6 +126,7 @@ final class AppModel {
         // runs scheduled tasks doesn't keep several GB in memory.
         if preferredModelID == nil { showOnboarding = true }
         Task { await applyMCPServers() }
+        Task { await checkCatalogArchitectures() }
         if settings.serverEnabled { startServer() }
         startMemoryMonitor()
         startScheduler()
@@ -187,7 +191,22 @@ final class AppModel {
     // MARK: - Models
 
     var recommendation: ModelRecommendation? {
-        catalog?.recommend(memoryBytes: hardware.memoryBytes)
+        let unsupported = unsupportedArchitectures
+        return catalog?.recommend(memoryBytes: hardware.memoryBytes, supports: { !unsupported.contains($0) })
+    }
+
+    /// False for catalog models whose architecture the AI engine in this version doesn't know.
+    func canRun(_ entry: CatalogModel) -> Bool {
+        entry.isRunnable { !unsupportedArchitectures.contains($0) }
+    }
+
+    private func checkCatalogArchitectures() async {
+        var unsupported: Set<String> = []
+        for architecture in Set(catalog?.models.compactMap(\.architecture) ?? [])
+        where await !MLXEngine.supports(architecture: architecture) {
+            unsupported.insert(architecture)
+        }
+        unsupportedArchitectures = unsupported
     }
 
     func displayName(for repo: String) -> String {
