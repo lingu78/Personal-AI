@@ -97,6 +97,39 @@ glass layers and sheets.
   all four. Four tasks are too few to rank models, so the catalog order is unchanged. Not run:
   Lightning and LFM2.5 need more than 24 GB within the budget, Qwen3.5 4B is the same family
   as 9B, and Qwen4 can't load yet.
+- **Summary speed (2026-12-07):** task 1 (summarize four short files into `overview.md`) on
+  every catalog model that fits 24 GB, with thinking on and off, two runs each, same M4 Pro:
+
+  | Model | Thinking | Passed | Time | Writing | Reading (prompt) | Peak MLX memory |
+  |---|---|---|---|---|---|---|
+  | Qwen3.5 4B | off | 2 of 2 | 18–19 s | 78 tok/s | 820 tok/s | 3.4 GB |
+  | Qwen3.5 4B | on | 2 of 2 | 22–28 s | 79 tok/s | 820 tok/s | 3.4 GB |
+  | Gemma 4 E4B | off | 2 of 2 | 24–30 s | 66 tok/s | 1,280 tok/s | 4.7 GB |
+  | Gemma 4 E4B | on | 2 of 2 | 41–51 s | 66 tok/s | 1,280 tok/s | 4.7 GB |
+  | Nemotron 3.5 Bolt E4B | off | 1 of 2 | 23–27 s | 66 tok/s | 1,270 tok/s | 4.7 GB |
+  | Nemotron 3.5 Bolt E4B | on | 2 of 2 | 42–44 s | 66 tok/s | 1,280 tok/s | 4.7 GB |
+  | gpt-oss 20B | on | 2 of 2 | 32–37 s | 71 tok/s | 710–810 tok/s | 11.8 GB |
+  | gpt-oss 20B | off | 0 of 2 | 10–15 s | 71 tok/s | 810 tok/s | 11.8 GB |
+  | Qwen3.5 9B | off | 2 of 2 | 38 s | 48 tok/s | 450 tok/s | 5.7 GB |
+  | Qwen3.5 9B | on | 2 of 2 | 45 s | 48 tok/s | 450 tok/s | 5.7 GB |
+  | Gemma 4 12B | off | 1 of 2 | 91 s | 30 tok/s | 270 tok/s | 7.4 GB |
+  | Gemma 4 12B | on | 0 of 2 | 156 s | 30 tok/s | 270 tok/s | 7.3 GB |
+
+  Every summary that was written had the facts right. The failures:
+  - **Gemma 4 12B with thinking on (the default model and setting) failed both runs the same
+    way:** after `list_dir` the next answer ran to the 4,096-token cap with nothing visible
+    (reasoning `thought`, no text, no tool call). Gemma 4 E4B, with the same template apart
+    from the thinking-off prefill, passed. Not diagnosed yet: the raw tokens weren't captured.
+  - Gemma 4 12B without thinking: one run left "Lisbon" out of a summary (the check is literal).
+  - Bolt without thinking: once wrote the overview into the chat instead of calling
+    `write_file`.
+  - gpt-oss without thinking stopped after reading three of four files, twice. Its template
+    doesn't read `enable_thinking`, so why the setting changes anything is unclear.
+
+  The documents are short (under 1 KB each); most of the 10–20k prompt tokens are the system
+  prompt and tool definitions. For long documents reading speed matters most: Gemma 4 E4B
+  and Bolt read about 1.5 times faster than Qwen3.5 4B and 4.7 times faster than Gemma 4 12B
+  (extrapolated, not measured on long files).
 - **Not verified:** the menu's look on screen (captures show the closed button only), and
   the download refusal in the app itself (the unit test covers the downloader).
 
@@ -261,7 +294,7 @@ harness do compile with `swift build --build-system native`.
 | M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Catalog, downloader and parser tests pass; the app downloads and loads `gemma-4-12B-it-4bit` and answers, first token about 30 s after **Load**; stop/regenerate/edit and memory release not checked yet |
 | M2 Tools and permissions | 6 core tools plus `search_files`, `PermissionEngine`, `ShellAnalyzer`, `PathPolicy`, `ToolExecutor`, `AgentLoop`, approval sheet, allow rules, audit log and viewer | Permission engine (traversal, symlinks, quoting tricks, danger list), validator, tools, shell runner, agent loop with `MockEngine` (including a prompt-injection case) | **Partly.** Compiles; all permission, tool, shell and agent-loop tests pass; mock evaluation tasks 8 and 9 pass; the approval sheet and the three modes have not been tried in the app |
 | M3 Web, persistence, server | `fetch_url` (HTML → Markdown, PDF), `web_search` (DuckDuckGo, Brave, SearXNG), GRDB store, OpenAI-compatible server with SSE and tool calls | HTML conversion, search parsers, store, HTTP parser, server security (Host/Origin/key), completions | **Partly.** Compiles; store, HTML, search-parser, HTTP and server-security tests pass; the server has not been started and persistence has not been tried in the app |
-| M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; a first real eval (tasks 1, 4, 7 and 9 on two small models, 2026-12-07) is under "Personal AI: more models"; the full 10-task run is still open |
+| M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; a first real eval (tasks 1, 4, 7 and 9 on two small models, and task 1 on all six models that fit 24 GB, 2026-12-07) is under "Personal AI: more models"; the full 10-task run is still open |
 
 ## Manual test checklist (spec acceptance criteria)
 
