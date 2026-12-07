@@ -1,140 +1,314 @@
 {
   "version": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-07",
   "budgetFraction": 0.6,
   "overheadGB": 1.0,
   "tiers": [
-    { "memoryGB": 16, "default": "mlx-community/gemma-4-12B-it-4bit", "alternatives": ["mlx-community/gemma-4-e4b-it-4bit", "mlx-community/gpt-oss-20b-MXFP4-Q8"] },
-    { "memoryGB": 32, "default": "mlx-community/gemma-4-26b-a4b-it-4bit", "alternatives": ["mlx-community/Qwen3.8-27B-4bit", "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit", "mlx-community/gemma-4-12B-it-4bit"] },
-    { "memoryGB": 64, "default": "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit", "alternatives": ["mlx-community/Qwen3.8-27B-8bit", "mlx-community/gemma-4-31b-it-8bit", "mlx-community/gemma-4-26b-a4b-it-4bit"] },
-    { "memoryGB": 128, "default": "mlx-community/Qwen3.5-122B-A10B-4bit", "alternatives": ["mlx-community/gemma-4-31b-it-8bit", "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit"] }
+    { "memoryGB": 16, "default": "mlx-community/gemma-4-12B-it-4bit", "alternatives": ["mlx-community/Qwen3.5-9B-4bit", "lmstudio-community/NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-4bit", "mlx-community/gemma-4-e4b-it-4bit", "mlx-community/gpt-oss-20b-MXFP4-Q8", "mlx-community/Qwen3.5-4B-4bit"] },
+    { "memoryGB": 32, "default": "mlx-community/gemma-4-26b-a4b-it-4bit", "alternatives": ["mlx-community/Qwen3.8-27B-4bit", "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit", "mlx-community/LFM2.5-24B-A2B-OptiQ-4bit", "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit", "mlx-community/gemma-4-12B-it-4bit"] },
+    { "memoryGB": 64, "default": "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit", "alternatives": ["mlx-community/Qwen4-35B-A3B-4bit-text", "mlx-community/Qwen3.8-27B-8bit", "mlx-community/gemma-4-31b-it-8bit", "mlx-community/gemma-4-26b-a4b-it-4bit", "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit"] },
+    { "memoryGB": 128, "default": "mlx-community/Qwen3.5-122B-A10B-4bit", "alternatives": ["mlx-community/Qwen4-35B-A3B-4bit-text", "mlx-community/gemma-4-31b-it-8bit", "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit"] }
   ],
   "models": [
     {
       "id": "mlx-community/gemma-4-e4b-it-4bit",
       "displayName": "Gemma 4 E4B (4-bit)",
+      "maker": "Google",
       "family": "gemma4",
+      "architecture": "gemma4",
       "parameters": "~8B (4B effective)",
       "quantization": "4-bit",
-      "weightsGB": 3.0,
+      "weightsGB": 5.2,
       "kvGBPer32kTokens": 0.6,
       "defaultContext": 32768,
       "license": "Apache-2.0",
       "thinking": true,
       "verified": true,
-      "notes": "Smallest option. Weaker at multi-step tool use (τ²-bench average 42.2% on the model card)."
+      "notes": "Weaker at multi-step tool use (τ²-bench average 42.2% on the model card).",
+      "summary": {
+        "en": "Small and quick. Fine for short questions, but makes more mistakes with longer tasks.",
+        "sv": "Liten och snabb. Bra för korta frågor, men gör fler misstag i längre uppgifter."
+      }
     },
     {
       "id": "mlx-community/gemma-4-12B-it-4bit",
       "displayName": "Gemma 4 12B (4-bit)",
+      "maker": "Google",
       "family": "gemma4",
+      "architecture": "gemma4_unified",
       "parameters": "12B",
       "quantization": "4-bit",
-      "weightsGB": 7.0,
+      "weightsGB": 6.8,
       "kvGBPer32kTokens": 1.2,
       "defaultContext": 16384,
       "license": "Apache-2.0",
       "thinking": true,
       "verified": true,
-      "notes": "Default for 16 GB Macs. Native function calling; τ²-bench average 69.0% on the model card."
+      "notes": "Default for 16 GB Macs. Native function calling; τ²-bench average 69.0% on the model card.",
+      "summary": {
+        "en": "A good all-rounder: answers well in Swedish and handles tools well.",
+        "sv": "En bra allroundmodell: svarar bra på svenska och klarar verktygen bra."
+      }
     },
     {
       "id": "mlx-community/gemma-4-26b-a4b-it-4bit",
       "displayName": "Gemma 4 26B-A4B (4-bit, MoE)",
+      "maker": "Google",
       "family": "gemma4",
+      "architecture": "gemma4",
       "parameters": "26B (≈4B active)",
       "quantization": "4-bit",
-      "weightsGB": 15.0,
+      "weightsGB": 15.4,
       "kvGBPer32kTokens": 1.5,
       "defaultContext": 32768,
       "license": "Apache-2.0",
       "thinking": true,
       "verified": true,
-      "notes": "Default for 32 GB Macs. Mixture of experts: fast decoding. τ²-bench average 68.2% on the model card."
+      "notes": "Default for 32 GB Macs. Mixture of experts: fast decoding. τ²-bench average 68.2% on the model card.",
+      "summary": {
+        "en": "Smarter than Gemma 4 12B and still fast, because only part of the model works on each word.",
+        "sv": "Smartare än Gemma 4 12B och ändå snabb, eftersom bara en del av modellen arbetar med varje ord."
+      }
     },
     {
       "id": "mlx-community/gemma-4-31b-it-8bit",
       "displayName": "Gemma 4 31B (8-bit)",
+      "maker": "Google",
       "family": "gemma4",
+      "architecture": "gemma4",
       "parameters": "31B",
       "quantization": "8-bit",
-      "weightsGB": 33.0,
+      "weightsGB": 33.8,
       "kvGBPer32kTokens": 2.5,
       "defaultContext": 32768,
       "license": "Apache-2.0",
       "thinking": true,
       "verified": true,
-      "notes": "Dense model: stronger but much slower per token than the MoE models."
+      "notes": "Dense model: stronger but much slower per token than the MoE models.",
+      "summary": {
+        "en": "Google's largest Gemma: careful answers, but much slower than the others.",
+        "sv": "Googles största Gemma: noggranna svar, men mycket långsammare än de andra."
+      }
+    },
+    {
+      "id": "lmstudio-community/NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-4bit",
+      "displayName": "Nemotron 3.5 Bolt E4B (4-bit)",
+      "maker": "NVIDIA",
+      "family": "gemma4",
+      "architecture": "gemma4",
+      "parameters": "~8B (4B effective)",
+      "quantization": "4-bit",
+      "weightsGB": 4.2,
+      "kvGBPer32kTokens": 0.6,
+      "defaultContext": 32768,
+      "license": "OpenMDW-1.1",
+      "thinking": true,
+      "verified": true,
+      "notes": "NVIDIA's post-training of Gemma 4 E4B for multi-turn tool use, instruction following and grounding (model card). Gemma 4 architecture and tool format. The card lists Swedish.",
+      "summary": {
+        "en": "NVIDIA's improved Gemma 4 E4B: small and quick, and better than the original at using tools in several steps. Speaks Swedish.",
+        "sv": "NVIDIA:s förbättrade Gemma 4 E4B: liten och snabb, och bättre än originalet på att använda verktyg i flera steg. Kan svenska."
+      }
+    },
+    {
+      "id": "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit",
+      "displayName": "Nemotron 3.5 Lightning 30B-A3B (4-bit, MoE)",
+      "maker": "NVIDIA",
+      "family": "nemotron",
+      "architecture": "nemotron_h",
+      "parameters": "30B (≈3B active)",
+      "quantization": "4-bit",
+      "weightsGB": 17.8,
+      "kvGBPer32kTokens": 0.25,
+      "defaultContext": 65536,
+      "license": "OpenMDW-1.1",
+      "thinking": true,
+      "verified": true,
+      "notes": "Mamba-2 + attention hybrid MoE; only 6 of 52 layers use attention, so the KV cache is tiny. Card languages: English, Spanish, French, German, Italian, Japanese. Tool format: Qwen3-Coder XML.",
+      "summary": {
+        "en": "Very fast for its size and reads long documents with little memory. Best in English: Swedish isn't one of its languages.",
+        "sv": "Mycket snabb för sin storlek och läser långa dokument med lite minne. Bäst på engelska: svenska är inte ett av dess språk."
+      }
+    },
+    {
+      "id": "mlx-community/Qwen3.5-4B-4bit",
+      "displayName": "Qwen3.5 4B (4-bit)",
+      "maker": "Qwen (Alibaba)",
+      "family": "qwen3",
+      "architecture": "qwen3_5",
+      "parameters": "4B",
+      "quantization": "4-bit",
+      "weightsGB": 3.0,
+      "kvGBPer32kTokens": 1.1,
+      "defaultContext": 32768,
+      "license": "Apache-2.0",
+      "thinking": true,
+      "verified": true,
+      "notes": "Smallest option. Hybrid linear attention (every fourth layer is full attention). Tool format: Qwen XML.",
+      "summary": {
+        "en": "The smallest model, for Macs with 8 GB. Enough for simple questions.",
+        "sv": "Den minsta modellen, för Mac-datorer med 8 GB. Räcker för enkla frågor."
+      }
+    },
+    {
+      "id": "mlx-community/Qwen3.5-9B-4bit",
+      "displayName": "Qwen3.5 9B (4-bit)",
+      "maker": "Qwen (Alibaba)",
+      "family": "qwen3",
+      "architecture": "qwen3_5",
+      "parameters": "9B",
+      "quantization": "4-bit",
+      "weightsGB": 6.0,
+      "kvGBPer32kTokens": 1.1,
+      "defaultContext": 32768,
+      "license": "Apache-2.0",
+      "thinking": true,
+      "verified": true,
+      "notes": "Hybrid linear attention (every fourth layer is full attention), so long contexts stay cheap. Tool format: Qwen XML.",
+      "summary": {
+        "en": "A small Qwen model that thinks before it answers: an alternative to Gemma 4 12B.",
+        "sv": "En liten Qwen-modell som tänker innan den svarar: ett alternativ till Gemma 4 12B."
+      }
     },
     {
       "id": "mlx-community/Qwen3.8-27B-4bit",
       "displayName": "Qwen3.8 27B (4-bit)",
+      "maker": "Qwen (Alibaba)",
       "family": "qwen3",
+      "architecture": "qwen3_5",
       "parameters": "27B",
       "quantization": "4-bit",
-      "weightsGB": 15.5,
+      "weightsGB": 16.1,
       "kvGBPer32kTokens": 2.0,
       "defaultContext": 32768,
-      "license": "check the model card",
+      "license": "Apache-2.0",
       "thinking": true,
-      "verified": false,
-      "notes": "Newest Qwen dense model. Dense 27B decodes several times slower than MoE models. License not verified."
+      "verified": true,
+      "notes": "Dense 27B: decodes several times slower than the MoE models.",
+      "summary": {
+        "en": "Strong at reasoning and code, but several times slower than for example Gemma 4 26B.",
+        "sv": "Stark på resonemang och kod, men flera gånger långsammare än till exempel Gemma 4 26B."
+      }
     },
     {
       "id": "mlx-community/Qwen3.8-27B-8bit",
       "displayName": "Qwen3.8 27B (8-bit)",
+      "maker": "Qwen (Alibaba)",
       "family": "qwen3",
+      "architecture": "qwen3_5",
       "parameters": "27B",
       "quantization": "8-bit",
-      "weightsGB": 29.0,
+      "weightsGB": 29.5,
       "kvGBPer32kTokens": 2.0,
       "defaultContext": 32768,
-      "license": "check the model card",
+      "license": "Apache-2.0",
       "thinking": true,
-      "verified": false,
-      "notes": "Higher-precision dense option for 64 GB Macs. License not verified."
+      "verified": true,
+      "notes": "Higher-precision dense option for 64 GB Macs.",
+      "summary": {
+        "en": "The same Qwen3.8 at higher precision: slightly better answers, about twice the memory.",
+        "sv": "Samma Qwen3.8 med högre precision: något bättre svar, ungefär dubbelt så mycket minne."
+      }
     },
     {
       "id": "lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit",
       "displayName": "Qwen3.6 35B-A3B (4-bit, MoE)",
+      "maker": "Qwen (Alibaba)",
       "family": "qwen3",
+      "architecture": "qwen3_5_moe",
       "parameters": "35B (≈3B active)",
       "quantization": "4-bit",
-      "weightsGB": 20.0,
+      "weightsGB": 20.4,
       "kvGBPer32kTokens": 0.8,
       "defaultContext": 65536,
       "license": "Apache-2.0",
       "thinking": true,
       "verified": true,
-      "notes": "Default for 64 GB Macs. Strong agentic scores on its model card (Terminal-Bench 2.0 51.5, MCPMark 37.0). Hybrid attention keeps the KV cache small."
+      "notes": "Default for 64 GB Macs. Strong agentic scores on its model card (Terminal-Bench 2.0 51.5, MCPMark 37.0). Hybrid attention keeps the KV cache small.",
+      "summary": {
+        "en": "Fast and strong at tasks in several steps with tools.",
+        "sv": "Snabb och stark på uppgifter i flera steg med verktyg."
+      }
     },
     {
       "id": "mlx-community/Qwen3.5-122B-A10B-4bit",
       "displayName": "Qwen3.5 122B-A10B (4-bit, MoE)",
+      "maker": "Qwen (Alibaba)",
       "family": "qwen3",
+      "architecture": "qwen3_5_moe",
       "parameters": "122B (≈10B active)",
       "quantization": "4-bit",
-      "weightsGB": 69.0,
+      "weightsGB": 69.6,
       "kvGBPer32kTokens": 2.0,
       "defaultContext": 32768,
       "license": "Apache-2.0",
       "thinking": true,
-      "verified": false,
-      "notes": "Default for 128 GB Macs. The repository name was not verified when this catalog was written; the app checks it before downloading."
+      "verified": true,
+      "notes": "Default for 128 GB Macs.",
+      "summary": {
+        "en": "The largest model in the list, for Macs with 128 GB and the hardest tasks.",
+        "sv": "Den största modellen i listan, för Mac-datorer med 128 GB och de svåraste uppgifterna."
+      }
+    },
+    {
+      "id": "mlx-community/Qwen4-35B-A3B-4bit-text",
+      "displayName": "Qwen4 35B-A3B (4-bit, MoE)",
+      "maker": "Qwen (Alibaba)",
+      "family": "qwen4",
+      "architecture": "qwen4_moe",
+      "parameters": "35B (≈3B active)",
+      "quantization": "4-bit",
+      "weightsGB": 31.3,
+      "kvGBPer32kTokens": 0.7,
+      "defaultContext": 65536,
+      "license": "Apache-2.0",
+      "thinking": true,
+      "verified": true,
+      "notes": "Released 4 December 2026. Architecture qwen4_moe isn't in mlx-swift-lm 3.33.0; support is in progress upstream (ml-explore/mlx-swift-lm#870). Text-only weights: 31 GB at 4-bit, 24 GB at 3-bit.",
+      "summary": {
+        "en": "The newest Qwen (December 2026). Personal AI can use it once its AI engine supports Qwen4.",
+        "sv": "Den nyaste Qwen-modellen (december 2026). Personal AI kan använda den när AI-motorn får stöd för Qwen4."
+      }
+    },
+    {
+      "id": "mlx-community/LFM2.5-24B-A2B-OptiQ-4bit",
+      "displayName": "LFM2.5 24B-A2B (4-bit, MoE)",
+      "maker": "Liquid AI",
+      "family": "lfm2",
+      "architecture": "lfm2_moe",
+      "parameters": "24B (≈2B active)",
+      "quantization": "4-bit (mixed 4/8)",
+      "weightsGB": 16.7,
+      "kvGBPer32kTokens": 0.7,
+      "defaultContext": 32768,
+      "license": "LFM Open License v1.0",
+      "thinking": true,
+      "verified": true,
+      "notes": "Liquid AI's on-device agent model; always reasons first. Mixed-precision OptiQ build. Tool format: LFM2 (Pythonic). Card languages don't include Swedish. Read the LFM license before commercial use.",
+      "summary": {
+        "en": "Made for fast assistants on your own computer and always thinks first. Best in English: Swedish isn't one of its languages.",
+        "sv": "Gjord för snabba assistenter på den egna datorn och tänker alltid först. Bäst på engelska: svenska är inte ett av dess språk."
+      }
     },
     {
       "id": "mlx-community/gpt-oss-20b-MXFP4-Q8",
       "displayName": "gpt-oss 20B (MXFP4)",
+      "maker": "OpenAI",
       "family": "gpt-oss",
+      "architecture": "gpt_oss",
       "parameters": "21B (≈3.6B active)",
       "quantization": "MXFP4 / 8-bit",
-      "weightsGB": 12.0,
+      "weightsGB": 12.1,
       "kvGBPer32kTokens": 0.8,
       "defaultContext": 32768,
       "license": "Apache-2.0",
       "thinking": true,
-      "verified": false,
-      "notes": "Uses the Harmony format. Slightly over the 60% budget on 16 GB Macs; fine on 24 GB and up."
+      "verified": true,
+      "notes": "Uses the Harmony format. Too large for 16 GB Macs within the 60% budget; fine on 24 GB and up.",
+      "summary": {
+        "en": "OpenAI's open model: fast and good at reasoning. Strongest in English.",
+        "sv": "OpenAI:s öppna modell: snabb och bra på resonemang. Starkast på engelska."
+      }
     }
   ]
 }

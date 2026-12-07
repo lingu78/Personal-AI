@@ -114,6 +114,18 @@ public enum ModelDirectoryInfo {
         return fallback
     }
 
+    /// The `model_type` in a `config.json`: the architecture the engine needs to know.
+    public static func architecture(fromConfig data: Data) -> String? {
+        guard let json = JSON.parse(data: data), let type = json["model_type"]?.stringValue, !type.isEmpty else {
+            return nil
+        }
+        return type
+    }
+
+    public static func architecture(in directory: URL) -> String? {
+        (try? Data(contentsOf: directory.appendingPathComponent("config.json"))).flatMap(architecture(fromConfig:))
+    }
+
     /// True when the directory contains a config and at least one weights file.
     public static func looksComplete(_ directory: URL) -> Bool {
         let fm = FileManager.default

@@ -62,13 +62,32 @@ struct ContentView: View {
     }
 }
 
-/// The model's name and load state; opens the model library.
+/// The model's name and load state. A menu switches between downloaded models and opens the
+/// model library.
 struct ModelStatusView: View {
     @Environment(AppModel.self) private var model
 
+    private var isLoading: Bool {
+        if case .loading = model.modelState { return true }
+        return false
+    }
+
     var body: some View {
-        Button {
-            model.showModelLibrary = true
+        Menu {
+            if !model.downloads.downloaded.isEmpty {
+                Section("Switch AI Model") {
+                    ForEach(model.downloads.downloaded, id: \.self) { repo in
+                        Toggle(
+                            model.displayName(for: repo),
+                            isOn: Binding(
+                                get: { model.modelState.loadedModel?.id == repo },
+                                set: { if $0 { Task { await model.loadModel(id: repo) } } })
+                        )
+                        .disabled(isLoading)
+                    }
+                }
+            }
+            Button("Get More Models…") { model.showModelLibrary = true }
         } label: {
             HStack(spacing: 8) {
                 switch model.modelState {
@@ -93,20 +112,25 @@ struct ModelStatusView: View {
                     Text("The AI model couldn't load")
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .font(.callout)
             .contentShape(.rect)
         }
+        .menuStyle(.button)
         .buttonStyle(.plain)
+        .menuIndicator(.hidden)
         .help(helpText)
         .accessibilityLabel(accessibilityText)
-        .accessibilityHint("Opens the model library")
+        .accessibilityHint("Switches between downloaded models or opens the model library")
     }
 
     private var helpText: String {
         if case .failed(let message) = model.modelState { return message }
-        return String(localized: "Choose, download or remove AI models")
+        return String(localized: "Switch AI models, or download and remove them")
     }
 
     private var accessibilityText: String {

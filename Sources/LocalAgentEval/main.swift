@@ -53,7 +53,9 @@ func runEvaluation(_ options: EvalOptions) async -> Int32 {
     var contextLength = options.contextLength ?? 32_768
     var loadSeconds: Double?
     if let model = options.model {
-        let downloader = ModelDownloader(modelsDirectory: options.modelsDirectory ?? ModelDownloader.defaultModelsDirectory)
+        let downloader = ModelDownloader(
+            modelsDirectory: options.modelsDirectory ?? ModelDownloader.defaultModelsDirectory,
+            supportsArchitecture: { await MLXEngine.supports(architecture: $0) })
         var directory = URL(fileURLWithPath: EvalOptions.expandTilde(model))
         var isDirectory: ObjCBool = false
         if !(FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory) && isDirectory.boolValue) {

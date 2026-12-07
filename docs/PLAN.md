@@ -76,30 +76,58 @@ Rules that shape the code:
 ## 4. Model recommendations (December 2026)
 
 Budget rule from the spec: weights + KV cache + ~1 GB overhead ≤ 60% of unified memory.
-Weight sizes are estimates (4-bit MLX ≈ 0.56 bytes/parameter, 8-bit ≈ 1.06).
-The app checks each repo on Hugging Face at first run and falls back to the next entry
-if one is missing.
+Weight sizes are the summed `.safetensors` files of each repository, checked on Hugging Face
+on 2026-12-07 (several earlier estimates were off: Gemma 4 E4B is 5.2 GB, not 3 GB). The app
+checks each repo at run time and falls back to the next entry if one is missing.
 
-| Tier (60% budget) | Default | Est. weights | Alternatives | Evidence |
+| Tier (60% budget) | Default | Weights | Alternatives | Evidence |
 |---|---|---|---|---|
-| 16 GB (9.6 GB) | `mlx-community/gemma-4-12B-it-4bit` | ~7 GB | `mlx-community/gemma-4-e4b-it-4bit` (~3 GB, weaker: τ² 42.2%) | Gemma 4 model card: τ²-bench average 69.0% (12B), Apache-2.0, native function calling. Repo referenced in `mlx-swift-lm` sources. |
-| 32 GB (19.2 GB) | `mlx-community/gemma-4-26b-a4b-it-4bit` | ~15 GB | `mlx-community/Qwen3.8-27B-4bit` (dense, slower, newer); `lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit` (~20 GB, slightly over budget) | Gemma 4 card: τ² average 68.2% for 26B-A4B, ~4B active parameters, so it is fast. Repo referenced in `mlx-swift-lm`. |
-| 64 GB (38.4 GB) | `lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit` | ~20 GB | `mlx-community/Qwen3.8-27B-8bit` (~29 GB dense); `mlx-community/gemma-4-31b-it-8bit` (~33 GB) | Qwen3.6-35B-A3B card: Terminal-Bench 2.0 51.5, TAU3-Bench 67.2, MCPMark 37.0 (vs Gemma-4-31B 42.9 / 67.5 / 18.1 in the same table). 3B active, hybrid attention with a small KV cache, so 128k context fits. |
-| 128 GB (76.8 GB) | `mlx-community/Qwen3.5-122B-A10B-4bit` **UNVERIFIED repo** | ~69 GB | `mlx-community/gemma-4-31b-it-8bit`; `mlx-community/gpt-oss-120b-MXFP4-Q8` **UNVERIFIED** | Qwen3.5 release (Feb 2026); 10B active. Architecture `qwen3_5_moe` is supported by `mlx-swift-lm`. Tool-use scores not collected in this session. |
+| 16 GB (9.6 GB) | `mlx-community/gemma-4-12B-it-4bit` | 6.8 GB | Qwen3.5 9B (6.0), Nemotron 3.5 Bolt E4B (4.2), Gemma 4 E4B (5.2), Qwen3.5 4B (3.0); gpt-oss 20B (12.1) on 24 GB Macs | Gemma 4 model card: τ²-bench average 69.0% (12B), Apache-2.0, native function calling. Used in the app in Swedish since 2026-12-04. |
+| 32 GB (19.2 GB) | `mlx-community/gemma-4-26b-a4b-it-4bit` | 15.4 GB | Qwen3.8 27B (16.1, dense, slower); Nemotron 3.5 Lightning 30B-A3B (17.8); LFM2.5 24B-A2B (16.7); Qwen3.6 35B-A3B (20.4, needs 36 GB+) | Gemma 4 card: τ² average 68.2% for 26B-A4B, ~4B active parameters, so it is fast. |
+| 64 GB (38.4 GB) | `lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit` | 20.4 GB | Qwen4 35B-A3B (31.3, once the engine supports it); Qwen3.8 27B 8-bit (29.5); Gemma 4 31B 8-bit (33.8) | Qwen3.6-35B-A3B card: Terminal-Bench 2.0 51.5, TAU3-Bench 67.2, MCPMark 37.0. 3B active, hybrid attention with a small KV cache. |
+| 128 GB (76.8 GB) | `mlx-community/Qwen3.5-122B-A10B-4bit` | 69.6 GB | Qwen4 35B-A3B; Gemma 4 31B 8-bit; Qwen3.6 35B-A3B | Qwen3.5 release (Feb 2026); 10B active; repo checked. |
 
-Watch list (not defaults):
-- **Inkling 2 Mini** (Thinking Machines, 2026-11-20, ~26B, Apache-2.0). Developer-reported
-  agentic results are strong, and `mlx-swift-lm` already has its tool format, but only
-  third-party MLX quants exist. Add to the catalog once an `mlx-community` build exists.
-- **Qwen3.8-27B** (2026-08-14): newest Qwen dense model, Artificial Analysis index on par
-  with Inkling 2 Mini. Dense 27B decodes ~3-4x slower than the MoE models above on the
-  same Mac, which hurts multi-step agent loops. Kept as an alternative.
-- The Qwen3.8 license file was not readable from this environment. Verify it before
-  making Qwen3.8 a default.
+Below 16 GB the smallest model that fits is used: Qwen3.5 4B on an 8 GB Mac.
 
-Sources: Gemma 4 model card (ai.google.dev/gemma/docs/core/model_card_4), Qwen3.6-35B-A3B
-model card (huggingface.co/Qwen/Qwen3.6-35B-A3B), QwenLM/Qwen3.8 README (GitHub),
-`mlx-swift-lm` 3.33.0 sources (`LLMModelFactory.swift`, `ToolCallFormat.swift`).
+**Added on 2026-12-07** (all repositories, sizes, `model_type`, tool-call format and licenses
+checked on Hugging Face):
+- **Nemotron 3.5 Bolt E4B** (NVIDIA, OpenMDW-1.1): Gemma 4 E4B post-trained for multi-turn
+  tool use; Swedish is on the card. Passed tasks 1, 4, 7 and 9 of the evaluation on an
+  M4 Pro (see STATUS).
+- **Nemotron 3.5 Lightning 30B-A3B** (NVIDIA, OpenMDW-1.1): Mamba-2/attention hybrid with only
+  6 attention layers, so the KV cache is tiny. Card languages don't include Swedish.
+- **Qwen3.5 4B and 9B** (Apache-2.0): small hybrid-attention models with the Qwen XML tool format.
+- **LFM2.5 24B-A2B** (Liquid AI, LFM Open License 1.0): 2B active, always reasons first.
+  Card languages don't include Swedish.
+- **Qwen4 35B-A3B** (Apache-2.0, released 2026-12-04): listed but not downloadable.
+  Its `model_type` `qwen4_moe` is not in `mlx-swift-lm` 3.33.0; support is in review upstream
+  (ml-explore/mlx-swift-lm#870, about 8,000 lines, not merged on 2026-12-07). The 4-bit
+  text-only build is 31 GB, so it needs a 64 GB Mac; the 3-bit build (24 GB) a 48 GB Mac.
+  When `mlx-swift-lm` is upgraded to a release with `qwen4_moe`, it becomes available
+  without a catalog change, because the app asks the engine which architectures it knows.
+
+**Architecture check.** Each entry carries its `model_type`. `MLXEngine.supports(architecture:)`
+asks `LLMTypeRegistry`; the library greys out unknown ones, the recommendation skips them,
+and `ModelDownloader` reads `config.json` (a few kB) before any download and refuses an
+unknown architecture. This also protects the "Other model" field, where a user could
+otherwise download 20 GB that can't load.
+
+Watch list (not in the catalog):
+- **Inkling 2 Mini** (Thinking Machines, Apache-2.0, 17 GB at 4-bit). `mlx-community` and
+  `lmstudio-community` builds exist now, but its `model_type` `inkling2_loop` is not in
+  `mlx-swift-lm` 3.33.0.
+- **Muse Glimmer 30B** (`muse_glimmer`), **GLM-5.3 Flash** (`glm5_next`, 204 GB) and
+  **Qwen3.8 Flash-Next** (`qwen4_exp`, 112 GB; merged on `mlx-swift-lm` main after 3.33.0)
+  need a newer engine, and the last two are far too large for a Mac anyway.
+- **Granite 4.2** (IBM, Apache-2.0) works with the engine but has a large KV cache (5.4 GB per
+  32k tokens for the 8B) and doesn't list Swedish. **Phi-4 mini** has no tool-call format
+  that `mlx-swift-lm` recognizes, so tool calls would arrive as plain text.
+
+Sources: the model cards on huggingface.co for each repository and its original model
+(`google/gemma-4-*`, `Qwen/*`, `nvidia/NVIDIA-Nemotron-3.5-*`, `LiquidAI/LFM2.5-24B-A2B`,
+`openai/gpt-oss-20b`), the Hugging Face API (file sizes, `config.json`, `tokenizer_config.json`),
+`mlx-swift-lm` 3.33.0 sources (`LLMModelFactory.swift`, `ToolCallFormatInference.swift`) and
+its pull requests #818 and #870.
 
 ## 5. Answers to the spec's M0 questions
 

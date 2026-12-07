@@ -14,9 +14,33 @@ public struct CatalogModel: Sendable, Hashable, Codable, Identifiable {
     public var defaultContext: Int
     public var license: String
     public var thinking: Bool
-    /// False when the repository name could not be checked when the catalog was written.
+    /// True when the repository, its size and its architecture were checked on Hugging Face when
+    /// the catalog was written. It doesn't mean the model was evaluated in Personal AI.
     public var verified: Bool
+    /// Technical notes (shown with technical details on).
     public var notes: String
+    /// The Hugging Face `model_type` from `config.json`. The engine must support it; a model
+    /// whose architecture it doesn't know yet is listed but can't be downloaded.
+    public var architecture: String?
+    /// Who made the model ("Google", "Qwen (Alibaba)", …).
+    public var maker: String?
+    /// One plain sentence per language code ("en", "sv") on what the model is good for.
+    public var summary: [String: String]?
+
+    /// The summary in the first of `languages` that has one, then English.
+    public func summary(preferring languages: [String]) -> String? {
+        guard let summary else { return nil }
+        for language in languages + ["en"] {
+            let code = String(language.prefix(2)).lowercased()
+            if let text = summary[code] { return text }
+        }
+        return nil
+    }
+
+    /// False when `supports` says the engine doesn't know this model's architecture.
+    public func isRunnable(supports: (String) -> Bool) -> Bool {
+        architecture.map(supports) ?? true
+    }
 
     public func kvGB(context: Int) -> Double {
         kvGBPer32kTokens * Double(context) / 32_768
@@ -87,10 +111,14 @@ public struct ModelCatalog: Sendable, Hashable, Codable {
     ///
     /// The highest tier at or below the machine's memory is tried first; if its default does not
     /// fit the budget, its alternatives and then lower tiers are tried. `unavailable` lists repos
-    /// that turned out not to exist (checked at run time).
-    public func recommend(memoryBytes: UInt64, unavailable: Set<String> = []) -> ModelRecommendation? {
+    /// that turned out not to exist (checked at run time). Models whose architecture `supports`
+    /// rejects are never recommended.
+    public func recommend(
+        memoryBytes: UInt64, unavailable: Set<String> = [], supports: (String) -> Bool = { _ in true }
+    ) -> ModelRecommendation? {
         let memoryGB = Double(memoryBytes) / 1_073_741_824
         let budget = budgetGB(memoryBytes: memoryBytes)
+        let unavailable = unavailable.union(models.filter { !$0.isRunnable(supports: supports) }.map(\.id))
         // Small tolerance: a "16 GB" Mac reports slightly less than 16 GiB on some systems.
         let eligible = tiers.sorted { $0.memoryGB > $1.memoryGB }.filter { Double($0.memoryGB) <= memoryGB + 0.5 }
         for tier in eligible {

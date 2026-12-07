@@ -41,6 +41,7 @@ public enum DownloadError: Error, LocalizedError, Sendable, Equatable {
     case checksumMismatch(String)
     case sizeMismatch(String)
     case noWeights(String)
+    case unsupportedArchitecture(repo: String, modelType: String)
     case unsupportedPlatform
 
     public var errorDescription: String? {
@@ -54,6 +55,9 @@ public enum DownloadError: Error, LocalizedError, Sendable, Equatable {
         case .checksumMismatch(let file): return "Checksum mismatch for \(file). The partial file was deleted; try again."
         case .sizeMismatch(let file): return "Unexpected size for \(file). Try again."
         case .noWeights(let repo): return "\(repo) contains no .safetensors weights in MLX format."
+        case .unsupportedArchitecture(let repo, let modelType):
+            return
+                "Personal AI can't run \(repo) yet: its model type “\(modelType)” is newer than the AI engine in this version. Nothing was downloaded. Choose another model, or try again after updating Personal AI."
         case .unsupportedPlatform: return "Model downloads are only implemented on macOS."
         }
     }
@@ -68,12 +72,19 @@ public actor ModelDownloader {
     public let modelsDirectory: URL
     public let endpoint: URL
     private let token: String?
+    /// Whether the inference engine can run a `model_type`. When set, `download` reads the
+    /// repository's `config.json` first and refuses architectures the engine doesn't know.
+    private let supportsArchitecture: (@Sendable (String) async -> Bool)?
 
     // The force unwrap below parses a constant, valid URL literal and cannot fail.
-    public init(modelsDirectory: URL, endpoint: URL = URL(string: "https://huggingface.co")!, token: String? = nil) {
+    public init(
+        modelsDirectory: URL, endpoint: URL = URL(string: "https://huggingface.co")!, token: String? = nil,
+        supportsArchitecture: (@Sendable (String) async -> Bool)? = nil
+    ) {
         self.modelsDirectory = modelsDirectory
         self.endpoint = endpoint
         self.token = token?.isEmpty == true ? nil : token
+        self.supportsArchitecture = supportsArchitecture
     }
 
     public static var defaultModelsDirectory: URL {
@@ -167,6 +178,15 @@ public actor ModelDownloader {
             return http.statusCode == 200
         }
 
+        /// The repository's `model_type` (a few kB from `config.json`), or nil if it can't be read.
+        public func remoteArchitecture(repo: String) async -> String? {
+            let url = endpoint.appendingPathComponent(repo).appendingPathComponent("resolve/main/config.json")
+            guard let (data, response) = try? await URLSession.shared.data(for: authorizedRequest(url)),
+                (response as? HTTPURLResponse)?.statusCode == 200
+            else { return nil }
+            return ModelDirectoryInfo.architecture(fromConfig: data)
+        }
+
         /// Lists the files needed to run `repo`.
         public func listFiles(repo: String) async throws -> [RemoteFile] {
             var url: URL? = endpoint.appendingPathComponent("api/models").appendingPathComponent(repo)
@@ -199,6 +219,11 @@ public actor ModelDownloader {
         public func download(repo: String, progress: @escaping @Sendable (DownloadProgress) -> Void) async throws -> URL {
             progress(DownloadProgress(phase: .listing, totalBytes: 0, downloadedBytes: 0, currentFile: "", bytesPerSecond: 0))
             let files = try await listFiles(repo: repo)
+            if let supportsArchitecture, let modelType = await remoteArchitecture(repo: repo),
+                await !supportsArchitecture(modelType)
+            {
+                throw DownloadError.unsupportedArchitecture(repo: repo, modelType: modelType)
+            }
             let directory = directory(for: repo)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
@@ -294,6 +319,8 @@ public actor ModelDownloader {
         }
     #else
         public func checkAvailability(repo: String) async -> Bool { false }
+
+        public func remoteArchitecture(repo: String) async -> String? { nil }
 
         public func listFiles(repo: String) async throws -> [RemoteFile] { throw DownloadError.unsupportedPlatform }
 

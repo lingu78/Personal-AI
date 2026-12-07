@@ -22,6 +22,12 @@ import LocalAgentCore
             if let cacheLimitMB { MLX.Memory.cacheLimit = cacheLimitMB * 1024 * 1024 }
         }
 
+        /// Whether this version of `mlx-swift-lm` can build a model with this `model_type`
+        /// (checked before a download, so an unknown architecture isn't downloaded for nothing).
+        public static func supports(architecture: String) async -> Bool {
+            await LLMTypeRegistry.shared.contains(architecture)
+        }
+
         public func load(
             modelDirectory: URL, id: String, displayName: String,
             progress: @escaping @Sendable (LocalAgentCore.LoadProgress) -> Void
@@ -267,6 +273,8 @@ import LocalAgentCore
         public private(set) var loadedModel: LoadedModel?
 
         public init(cacheLimitMB: Int? = 1024) {}
+
+        public static func supports(architecture: String) async -> Bool { false }
 
         public func load(
             modelDirectory: URL, id: String, displayName: String, progress: @escaping @Sendable (LoadProgress) -> Void

@@ -34,7 +34,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// few seconds (the app draws its own windows, so no screen recording permission is needed).
     /// Used to check the design from the command line.
     private func writeSnapshotsIfAsked() {
-        guard let directory = ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT"] else { return }
+        guard let directory = ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT"], directory.hasPrefix("/") else {
+            return
+        }
         let delay = Double(ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT_DELAY"] ?? "") ?? 4
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             let summary = NSApplication.shared.windows.map { "\(type(of: $0)) visible=\($0.isVisible) \($0.frame)" }

@@ -112,6 +112,12 @@ tests pass.
   writes, `run_shell`, MCP or `schedule_task`; don't widen that without a design review.
 - New danger patterns: add them to `ShellAnalyzer` with a test in `PermissionEngineTests`
   showing that the command asks even in Auto mode.
+- Model catalog (`Resources/model-catalog.json`): check each entry on Hugging Face before
+  adding it (the repository exists, the summed `.safetensors` size, `model_type` from
+  `config.json`, the license on the original model card, and a tool-call format that
+  `mlx-swift-lm` recognizes). Every entry needs `architecture`, `maker` and an `en` and `sv`
+  `summary` (tests enforce this). A model whose architecture the pinned `mlx-swift-lm`
+  doesn't know is shown as "coming in a later version" and can't be downloaded.
 - Keep `MockEngine` able to script any new `GenerationEvent`, so the agent loop stays
   testable without a model.
 - Languages: English (source) and Swedish, following the macOS language. UI text goes through
