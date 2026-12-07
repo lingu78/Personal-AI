@@ -64,11 +64,15 @@ extension AppModel {
 
     // MARK: Changing tasks
 
-    func reloadScheduledTasks() {
+    func reloadScheduledTasks(reportingErrors: Bool = true) {
         do {
-            scheduledTasks = try store.scheduledTasks()
+            // Only assign a change, so the periodic reload doesn't redraw the screen.
+            let tasks = try store.scheduledTasks()
+            if tasks != scheduledTasks { scheduledTasks = tasks }
         } catch {
-            alertMessage = String(localized: "Scheduled tasks could not be loaded: \(error.localizedDescription)")
+            if reportingErrors {
+                alertMessage = String(localized: "Scheduled tasks could not be loaded: \(error.localizedDescription)")
+            }
         }
         PersonalAIRuntime.keepsRunningWithoutWindows = hasEnabledTasks
     }
@@ -82,6 +86,17 @@ extension AppModel {
     /// login, which the task needs to run on time.
     func saveScheduledTask(_ task: ScheduledTask) {
         let isFirst = !hasEnabledTasks && task.enabled
+        var task = task
+        // Another open copy may have run the task since this copy last read it: keep that run, so
+        // an edit can't make the same scheduled time run again.
+        if let stored = try? store.scheduledTasks().first(where: { $0.id == task.id }),
+            let storedRun = stored.lastRunAt, storedRun > (task.lastRunAt ?? .distantPast)
+        {
+            task.lastRunAt = storedRun
+            task.lastResult = stored.lastResult
+            task.lastRunFailed = stored.lastRunFailed
+            if task.conversationID == nil { task.conversationID = stored.conversationID }
+        }
         do {
             try store.save(task)
         } catch {
@@ -128,6 +143,10 @@ extension AppModel {
     /// Checks every 30 seconds, and when the Mac wakes or the clock changes, whether a task is due.
     func startScheduler() {
         reloadScheduledTasks()
+        #if DEBUG
+        // Screen captures (`PERSONAL_AI_PREVIEW`) must never run the user's tasks.
+        if ProcessInfo.processInfo.environment["PERSONAL_AI_PREVIEW"] != nil { return }
+        #endif
         refreshLoginItemStatus()
         NotificationService.shared.activate()
         NotificationService.shared.onOpenConversation = { [weak self] id in self?.showConversationFromNotification(id) }
@@ -152,7 +171,16 @@ extension AppModel {
         ]
     }
 
+    /// Only the open copy of Personal AI that holds `schedulerLock` runs due tasks; another copy
+    /// (say one opened from the DMG while the installed one runs) shares the same database and
+    /// would otherwise run each task a second time. The other copy tries again on every check and
+    /// takes over when the first one quits. "Run Now" works in either copy.
     func checkScheduledTasks(now: Date = Date()) {
+        // The other copy may have changed tasks or recorded a run in the shared database.
+        reloadScheduledTasks(reportingErrors: false)
+        let holdsLock = schedulerLock.tryAcquire()
+        if runsScheduledTasksHere != holdsLock { runsScheduledTasksHere = holdsLock }
+        guard holdsLock else { return }
         for task in scheduledTasks where task.dueRun(now: now) != nil {
             if runningScheduledTaskID != task.id && !scheduledQueue.contains(task.id) {
                 scheduledQueue.append(task.id)
@@ -167,6 +195,7 @@ extension AppModel {
     func startNextScheduledTask() {
         guard runningScheduledTaskID == nil, !scheduledQueue.isEmpty else { return }
         let id = scheduledQueue.removeFirst()
+        reloadScheduledTasks(reportingErrors: false)
         guard var task = scheduledTasks.first(where: { $0.id == id }) else {
             startNextScheduledTask()
             return
@@ -262,7 +291,9 @@ extension AppModel {
     }
 
     private func finish(_ task: ScheduledTask, answer: String?, error: String?) {
-        // A task deleted while it ran stays deleted.
+        // Read the task again: it may have been edited or deleted (here or in another open copy)
+        // while it ran. A deleted task stays deleted.
+        reloadScheduledTasks(reportingErrors: false)
         if var updated = scheduledTasks.first(where: { $0.id == task.id }) {
             let failed = error != nil || (answer ?? "").isEmpty
             let text = error ?? answer.map { ScheduledRun.notificationText(from: $0) }

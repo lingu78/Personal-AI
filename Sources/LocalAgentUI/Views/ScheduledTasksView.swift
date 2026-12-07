@@ -18,6 +18,18 @@ struct ScheduledTasksView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
+                if !model.runsScheduledTasksHere && model.hasEnabledTasks {
+                    Label {
+                        Text("Another open copy of Personal AI runs these tasks, so they don't run twice. This copy takes over when that one quits.")
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "rectangle.on.rectangle")
+                    }
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .accessibilityElement(children: .combine)
+                }
+
                 if model.scheduledTasks.isEmpty {
                     EmptyTasksView { editing = $0 }
                 } else {

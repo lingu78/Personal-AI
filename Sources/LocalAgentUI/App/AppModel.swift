@@ -68,6 +68,10 @@ final class AppModel {
     @ObservationIgnored var scheduledQueue: [String] = []
     @ObservationIgnored var schedulerTask: Task<Void, Never>?
     @ObservationIgnored var schedulerObservers: [NSObjectProtocol] = []
+    /// Held by the one open copy of Personal AI that runs scheduled tasks.
+    @ObservationIgnored let schedulerLock = InstanceLock(url: AppModel.appSupportDirectory.appendingPathComponent("scheduler.lock"))
+    /// False while another open copy of Personal AI holds `schedulerLock` and runs the tasks.
+    var runsScheduledTasksHere = true
     /// Main windows open right now; with none, the model is released between tasks.
     @ObservationIgnored var openWindowCount = 0
     /// Opens a main window (set by the scene, used by notifications and the menu bar).
