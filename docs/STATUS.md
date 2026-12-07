@@ -90,8 +90,22 @@ glass layers and sheets.
   other copy, so an edit can't make a time run again and a task deleted in one copy isn't
   brought back by the other. Checked: `InstanceLockTests`, and two separate processes on this
   Mac (the second skipped while the first held the lock and took over after it quit and after
-  `kill -9`). **Not verified:** two copies of the app itself with a due task, because that
-  would load the model twice and run the user's real tasks.
+  `kill -9`).
+- **Two copies of the app, checked on 2026-12-07.** Two copies of the Debug build ran
+  together on a throwaway data folder (`CFFIXED_USER_HOME`, so the user's own tasks and data
+  were never touched). The folder had one due task and no model, so each run stopped at "the
+  model couldn't load". Runs were counted by the new `lastRunAt` that a run writes when it
+  starts, and `lsof` showed which copy held `scheduler.lock`.
+  - Both copies opened at the same moment with the task already due: it ran once.
+  - Both copies open when the task's time came, the second opened 12 s after the first: it
+    ran once. The build without the lock (`claude/scheduled-tasks`) ran it twice in the same
+    test, 12 s apart.
+  - Made due again while both ran: only the lock holder ran it. After `kill -9` of the
+    holder, the other copy held the lock within 35 s and ran the next due time once.
+  - **Not verified:** a run with a model in two copies, which would load the model twice.
+  - **Known gap:** the database has no busy timeout, so a write that meets one from the
+    other copy fails at once. If that write is the one that records a run's start, the task
+    can run again at the next check. The tests above didn't hit it.
 
 ## Personal AI: design (2026-12-04)
 
