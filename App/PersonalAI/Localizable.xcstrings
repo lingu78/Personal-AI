@@ -426,6 +426,16 @@
         }
       }
     },
+    "Another open copy of Personal AI runs these tasks, so they don't run twice. This copy takes over when that one quits.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En annan öppen kopia av Personal AI kör de här uppgifterna, så att de inte körs två gånger. Den här kopian tar över när den andra avslutas."
+          }
+        }
+      }
+    },
     "Answers": {
       "localizations": {
         "sv": {

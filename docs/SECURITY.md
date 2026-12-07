@@ -171,6 +171,11 @@ fetched page cannot trigger shell or write actions in the same step.
   created; the user can turn that off on the Scheduled Tasks screen or in System Settings →
   General → Login Items. A login launch with active tasks shows no window. The Mac is never
   woken; a run missed while it slept runs on wake if it is under three hours late.
+- **One copy runs the tasks.** Only the open copy that holds an exclusive `flock` on
+  `~/Library/Application Support/LocalAgent/scheduler.lock` runs scheduled tasks, so a second
+  copy sharing the database can't run a task (and post its notification) twice. The lock file
+  is opened with `O_CLOEXEC`, so a `run_shell` child can't inherit the lock and keep it after
+  the app quits. The file is empty, and tools can't write it (rule 5: the folder is denied).
 - No entitlements were added: local notifications and `SMAppService` need none outside the
   sandbox.
 

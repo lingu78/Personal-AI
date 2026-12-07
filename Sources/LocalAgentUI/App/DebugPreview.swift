@@ -6,8 +6,8 @@ import SwiftUI
 /// Debug builds only: `PERSONAL_AI_PREVIEW=<screen>` shows one screen in the main window instead
 /// of the conversation UI, so it can be captured with `PERSONAL_AI_SNAPSHOT` (sheets can't be).
 /// Screens: onboarding, onboarding-model, onboarding-access, onboarding-done, library, settings,
-/// settings-access, settings-advanced, approval, approval-danger, access, tasks, tasks-empty,
-/// task-editor, approval-schedule.
+/// settings-access, settings-advanced, approval, approval-danger, access, tasks, tasks-other-copy,
+/// tasks-empty, task-editor, approval-schedule.
 struct DebugPreviewView: View {
     @Environment(AppModel.self) private var model
     let screen: String
@@ -31,6 +31,12 @@ struct DebugPreviewView: View {
         case "tasks":
             NavigationStack { ScheduledTasksView() }
                 .onAppear { model.scheduledTasks = Self.sampleTasks() }
+        case "tasks-other-copy":
+            NavigationStack { ScheduledTasksView() }
+                .onAppear {
+                    model.scheduledTasks = Self.sampleTasks()
+                    model.runsScheduledTasksHere = false
+                }
         case "tasks-empty":
             NavigationStack { ScheduledTasksView() }
                 .onAppear { model.scheduledTasks = [] }

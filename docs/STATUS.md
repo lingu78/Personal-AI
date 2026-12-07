@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-07.
 
 ## The most important fact
 
@@ -9,7 +9,7 @@ The code was written in a Linux container without a Swift toolchain. It was firs
 a Mac on 2026-12-04 (details below). Since then it became **Personal AI**: an Xcode app
 project, a Liquid Glass design, read access to Mail, Calendar, Contacts, Reminders and Notes,
 Swedish and English, a DMG release script and scheduled tasks. All targets build with
-`xcodebuild`, all 153 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
+`xcodebuild`, all 158 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
 a model and answers. What needs a person is listed in "Personal AI: what a person must
 check" below; the older manual checklist and the model evaluation are still open too.
 
@@ -76,9 +76,22 @@ glass layers and sheets.
   arguments and plan, its permission decision in every mode, unattended runs with the mock
   engine (calendar read, policy denials, web task limited to its sites), and the store
   (round trip, deleted conversation, migration from v2).
-- Previews for captures: `tasks`, `tasks-empty`, `task-editor`, `approval-schedule`. Layout
-  and Swedish/English text were checked from captures. **Not verified:** notifications,
-  the login item, the menu bar item, the Dock icon switching, and a real run with a model.
+- Previews for captures: `tasks`, `tasks-other-copy`, `tasks-empty`, `task-editor`,
+  `approval-schedule`. Layout and Swedish/English text were checked from captures. **Not
+  verified:** notifications, the login item, the menu bar item, the Dock icon switching, and
+  a real run with a model.
+- **One copy runs the tasks (2026-12-07).** Two open copies (for example the installed app and
+  one opened from the DMG or Xcode) share the database, and each used to run every due task.
+  Now only the copy holding an exclusive `flock` on `scheduler.lock` in the app's data folder
+  runs them (`InstanceLock`). The other copy retries on every check and takes over when the
+  first quits or crashes; "Run Now" works in either copy, and the Scheduled Tasks screen says
+  when another copy runs the tasks. The scheduler re-reads the tasks from the database on every
+  check, before a run and when it ends, and saving an edit keeps a newer run recorded by the
+  other copy, so an edit can't make a time run again and a task deleted in one copy isn't
+  brought back by the other. Checked: `InstanceLockTests`, and two separate processes on this
+  Mac (the second skipped while the first held the lock and took over after it quit and after
+  `kill -9`). **Not verified:** two copies of the app itself with a due task, because that
+  would load the model twice and run the user's real tasks.
 
 ## Personal AI: design (2026-12-04)
 
@@ -91,7 +104,8 @@ glass layers and sheets.
 - Debug builds can render screens to PNG for review: `PERSONAL_AI_SNAPSHOT=<folder>`, and
   `PERSONAL_AI_PREVIEW=<screen>` (onboarding, onboarding-model, onboarding-access,
   onboarding-done, library, settings, settings-access, settings-advanced, approval,
-  approval-danger, access, tasks, tasks-empty, task-editor, approval-schedule). The capture
+  approval-danger, access, tasks, tasks-other-copy, tasks-empty, task-editor,
+  approval-schedule). The capture
   misses glass layers and sheet contents.
 - Verified from captures: layout and text of the start screen, onboarding, approval content
   and Settings, in English and Swedish, light mode. **Not verified:** glass rendering, dark
