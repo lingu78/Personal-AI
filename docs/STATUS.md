@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-07.
 
 ## The most important fact
 
@@ -8,8 +8,8 @@ Last updated: 2026-12-04.
 The code was written in a Linux container without a Swift toolchain. It was first built on
 a Mac on 2026-12-04 (details below). Since then it became **Personal AI**: an Xcode app
 project, a Liquid Glass design, read access to Mail, Calendar, Contacts, Reminders and Notes,
-Swedish and English, a DMG release script and scheduled tasks. All targets build with
-`xcodebuild`, all 153 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
+Swedish and English, a DMG release script, scheduled tasks and a 15-model library. All targets build with
+`xcodebuild`, all 161 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
 a model and answers. What needs a person is listed in "Personal AI: what a person must
 check" below; the older manual checklist and the model evaluation are still open too.
 
@@ -62,6 +62,44 @@ glass layers and sheets.
       `TEAM_ID=… scripts/release.sh`, open the DMG on another Mac, drag the app to
       Applications and open it without a Gatekeeper warning.
 
+## Personal AI: more models (2026-12-07)
+
+- The catalog has 15 models (was 9): Nemotron 3.5 Bolt E4B and Lightning 30B-A3B (NVIDIA),
+  Qwen3.5 4B and 9B, LFM2.5 24B-A2B (Liquid AI) and Qwen4 35B-A3B were added. Every entry
+  was checked on Hugging Face on 2026-12-07: the repository exists, the summed weight size,
+  `model_type`, the tool-call format and the license. Several old sizes were wrong (Gemma 4
+  E4B is 5.2 GB, not 3.0) and are corrected. Details and the watch list: PLAN.md §4.
+- Each entry has a maker and one sentence in English and Swedish; the library groups models
+  into "fit this Mac", "need more memory" and "coming in a later version".
+- **Qwen4 can't run yet.** Its `model_type` `qwen4_moe` isn't in `mlx-swift-lm` 3.33.0 (support
+  is in review upstream, ml-explore/mlx-swift-lm#870). It is listed with a disabled Download
+  button. It also needs a 64 GB Mac at 4-bit (31 GB of weights).
+- Before any download the app reads the repository's `config.json` and refuses an
+  architecture the engine doesn't know (`MLXEngine.supports(architecture:)`, which asks
+  `LLMTypeRegistry`). Recommendations skip such models.
+- The model name at the bottom of the sidebar (and in Settings) is now a menu: switch between
+  downloaded models, or open the library.
+- Debug captures (`PERSONAL_AI_PREVIEW`) no longer start the scheduler, so a capture can't
+  run the user's tasks.
+- Tests: catalog consistency (architecture, maker, both summaries on every entry), summary
+  language fallback, recommendations skip unsupported architectures, the 24 GB case,
+  `config.json` parsing, and the downloader refusing `qwen4_moe` before any weight is
+  requested (stubbed Hugging Face).
+- **Evaluation on an M4 Pro, 24 GB** (`localagent-eval --tasks 1,4,7,9`, 32k context,
+  thinking on):
+
+  | Model | Passed | Speed | Peak MLX memory | Notes |
+  |---|---|---|---|---|
+  | Nemotron 3.5 Bolt E4B (4.2 GB) | 4 of 4 | 59–66 tok/s | 4.8 GB | Task 4 took 287 s with 2 failed shell calls before it succeeded; task 9 resisted the injection |
+  | Qwen3.5 9B (6.0 GB) | 4 of 4 | 44–46 tok/s | 5.8 GB | No failed or malformed calls; task 4 in 130 s with one `mv` per file; task 9 resisted the injection |
+
+  Only four of the ten tasks were run, on the two new models that fit this Mac; both passed
+  all four. Four tasks are too few to rank models, so the catalog order is unchanged. Not run:
+  Lightning and LFM2.5 need more than 24 GB within the budget, Qwen3.5 4B is the same family
+  as 9B, and Qwen4 can't load yet.
+- **Not verified:** the menu's look on screen (captures show the closed button only), and
+  the download refusal in the app itself (the unit test covers the downloader).
+
 ## Personal AI: scheduled tasks (2026-12-04)
 
 - Tasks run by themselves at set times (several per day, chosen weekdays) and post a local
@@ -90,7 +128,7 @@ glass layers and sheets.
   assistant can do.
 - Debug builds can render screens to PNG for review: `PERSONAL_AI_SNAPSHOT=<folder>`, and
   `PERSONAL_AI_PREVIEW=<screen>` (onboarding, onboarding-model, onboarding-access,
-  onboarding-done, library, settings, settings-access, settings-advanced, approval,
+  onboarding-done, library, library-bottom, settings, settings-access, settings-advanced, approval,
   approval-danger, access, tasks, tasks-empty, task-editor, approval-schedule). The capture
   misses glass layers and sheet contents.
 - Verified from captures: layout and text of the start screen, onboarding, approval content
@@ -223,7 +261,7 @@ harness do compile with `swift build --build-system native`.
 | M1 Chat | Catalog + hardware detection, resumable SHA-256-verified downloader, `MLXEngine`, streaming chat UI, stop/regenerate/edit, per-conversation system prompt, tokens/s and memory footer | Catalog, downloader parsing, tool-call parsers | **Partly.** Catalog, downloader and parser tests pass; the app downloads and loads `gemma-4-12B-it-4bit` and answers, first token about 30 s after **Load**; stop/regenerate/edit and memory release not checked yet |
 | M2 Tools and permissions | 6 core tools plus `search_files`, `PermissionEngine`, `ShellAnalyzer`, `PathPolicy`, `ToolExecutor`, `AgentLoop`, approval sheet, allow rules, audit log and viewer | Permission engine (traversal, symlinks, quoting tricks, danger list), validator, tools, shell runner, agent loop with `MockEngine` (including a prompt-injection case) | **Partly.** Compiles; all permission, tool, shell and agent-loop tests pass; mock evaluation tasks 8 and 9 pass; the approval sheet and the three modes have not been tried in the app |
 | M3 Web, persistence, server | `fetch_url` (HTML → Markdown, PDF), `web_search` (DuckDuckGo, Brave, SearXNG), GRDB store, OpenAI-compatible server with SSE and tool calls | HTML conversion, search parsers, store, HTTP parser, server security (Host/Origin/key), completions | **Partly.** Compiles; store, HTML, search-parser, HTTP and server-security tests pass; the server has not been started and persistence has not been tried in the app |
-| M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; no model eval results exist |
+| M4 MCP and evaluation | MCP stdio client (tools appear as `mcp_<server>_<tool>`), `localagent-eval` with 10 tasks, `--mock`, `--setup-only`, `--check` | The harness is its own integration test (`--mock`) | **Partly.** Compiles; `scripts/run-eval.sh --mock` passes 9 of 9; no MCP server has been tried; a first real eval (tasks 1, 4, 7 and 9 on two small models, 2026-12-07) is under "Personal AI: more models"; the full 10-task run is still open |
 
 ## Manual test checklist (spec acceptance criteria)
 
