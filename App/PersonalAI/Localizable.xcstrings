@@ -4518,6 +4518,16 @@
         }
       }
     },
+    "Turn on Personal AI under Privacy & Security": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå på Personal AI under Integritet och säkerhet"
+          }
+        }
+      }
+    },
     "Turn this task back on": {
       "localizations": {
         "sv": {
@@ -5025,6 +5035,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS frågar dig om Personal AI får läsa %@."
+          }
+        }
+      }
+    },
+    "macOS doesn't let Personal AI read %@, so the task didn't run. Open Scheduled Tasks in Personal AI to allow it.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS låter inte Personal AI läsa %@, så uppgiften kördes inte. Öppna Schemalagda uppgifter i Personal AI för att tillåta det."
+          }
+        }
+      }
+    },
+    "macOS doesn't let Personal AI read %@, so this task can't run.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS låter inte Personal AI läsa %@, så den här uppgiften kan inte köras."
           }
         }
       }

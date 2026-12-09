@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import LocalAgentCore
+import LocalAgentPersonalData
 import LocalAgentStore
 import ServiceManagement
 
@@ -106,7 +107,43 @@ extension AppModel {
         reloadScheduledTasks()
         if task.notify { Task { await requestNotificationPermission() } }
         if isFirst && !opensAtLogin { setOpensAtLogin(true) }
+        if task.enabled, case .personalData(let sources) = task.access {
+            Task { await askMacOSForAccess(to: Set(sources)) }
+        }
         checkScheduledTasks()
+    }
+
+    /// Shows macOS's privacy prompt for each of `sources` it hasn't asked about yet. Called when a
+    /// task is saved, while the user is there: a run can't show the prompt (nobody may be there to
+    /// answer it). Personal AI's own approval is the task itself and lasts while the task exists;
+    /// this is the separate permission macOS keeps for the app.
+    func askMacOSForAccess(to sources: Set<PersonalDataSource>) async {
+        let statuses = await Self.macOSAccessStatuses(for: sources)
+        var asked = false
+        for source in PersonalDataSource.allCases where statuses[source] == .notDetermined {
+            _ = await PersonalDataAccess.request(source)
+            asked = true
+        }
+        if asked { NSApp.activate() }
+    }
+
+    /// What macOS currently allows for `sources`. Asking about Mail and Notes can take a moment,
+    /// so this runs off the main thread.
+    nonisolated static func macOSAccessStatuses(
+        for sources: Set<PersonalDataSource>
+    ) async -> [PersonalDataSource: PersonalDataAccessStatus] {
+        await Task.detached(priority: .userInitiated) {
+            Dictionary(uniqueKeysWithValues: sources.map { ($0, PersonalDataAccess.status($0)) })
+        }.value
+    }
+
+    /// The sources a run can't read because macOS doesn't allow them, in a fixed order. A source
+    /// macOS hasn't asked about yet counts too: a run can't show the prompt. Mail and Notes report
+    /// `.unknown` while they aren't running; those runs go ahead.
+    nonisolated static func sourcesMacOSBlocks(
+        _ statuses: [PersonalDataSource: PersonalDataAccessStatus]
+    ) -> [PersonalDataSource] {
+        PersonalDataSource.allCases.filter { statuses[$0] == .denied || statuses[$0] == .notDetermined }
     }
 
     func setScheduledTask(_ id: String, enabled: Bool) {
@@ -210,6 +247,20 @@ extension AppModel {
     }
 
     private func run(_ task: ScheduledTask, startedAt: Date) async {
+        // Without macOS's permission the run can only fail: say so (and what to do) right away,
+        // without loading the model.
+        if case .personalData(let sources) = task.access {
+            let blocked = Self.sourcesMacOSBlocks(await Self.macOSAccessStatuses(for: Set(sources)))
+            if !blocked.isEmpty {
+                let names = ListFormatter.localizedString(byJoining: blocked.map(\.friendlyName))
+                finish(
+                    task, answer: nil,
+                    error: String(
+                        localized: "macOS doesn't let Personal AI read \(names), so the task didn't run. Open Scheduled Tasks in Personal AI to allow it."),
+                    opensTasksScreen: true)
+                return
+            }
+        }
         guard let model = await modelForScheduledRun() else {
             finish(task, answer: nil, error: String(localized: "The AI model couldn't load. Open Personal AI and check the model library."))
             return
@@ -290,7 +341,9 @@ extension AppModel {
         return session(for: conversation.id)
     }
 
-    private func finish(_ task: ScheduledTask, answer: String?, error: String?) {
+    /// `opensTasksScreen`: a click on the notification shows Scheduled Tasks (where access can be
+    /// allowed) instead of the task's conversation.
+    private func finish(_ task: ScheduledTask, answer: String?, error: String?, opensTasksScreen: Bool = false) {
         // Read the task again: it may have been edited or deleted (here or in another open copy)
         // while it ran. A deleted task stays deleted.
         reloadScheduledTasks(reportingErrors: false)
@@ -305,7 +358,7 @@ extension AppModel {
             if updated.notify {
                 NotificationService.shared.post(
                     title: failed ? String(localized: "“\(updated.title)” didn't finish") : updated.title, body: text,
-                    conversationID: updated.conversationID)
+                    conversationID: opensTasksScreen ? Self.scheduledTasksSelection : updated.conversationID)
             }
         }
         reloadConversations()
@@ -428,7 +481,8 @@ extension AppModel {
         notificationStatus = await NotificationService.shared.status()
     }
 
-    /// Opens the conversation a notification belongs to.
+    /// Opens what a notification belongs to: the task's conversation, or the Scheduled Tasks
+    /// screen (`scheduledTasksSelection`).
     func showConversationFromNotification(_ id: String) {
         selection = id
         showMainWindow()

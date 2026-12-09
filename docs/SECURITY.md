@@ -176,12 +176,32 @@ fetched page cannot trigger shell or write actions in the same step.
   copy sharing the database can't run a task (and post its notification) twice. The lock file
   is opened with `O_CLOEXEC`, so a `run_shell` child can't inherit the lock and keep it after
   the app quits. The file is empty, and tools can't write it (rule 5: the folder is denied).
+- **macOS's own permission.** Personal AI's approval of a task's apps is the task itself: it
+  lasts for every run while the task exists, and a run never asks again. macOS keeps a separate
+  answer (TCC) for Calendar, Contacts, Reminders and controlling Mail and Notes, and a run can't
+  show macOS's prompt because nobody may be there to answer it. So saving a task shows macOS's
+  prompt for any of its apps macOS hasn't asked about; before a run, the scheduler checks what
+  macOS allows and, if an app is blocked, skips the run without loading the model and posts a
+  notification that opens Scheduled Tasks, where the task's card says which app is blocked and
+  offers "Allow Access…" or "Open System Settings". This changes nothing in what a run may do:
+  it only reports macOS's answer earlier.
 - No entitlements were added: local notifications and `SMAppService` need none outside the
   sandbox.
 
 ## Signing, entitlements and distribution
 
 - **Hardened Runtime: on.** `scripts/build-app.sh` signs with `--options runtime`.
+- **The same identity on every build.** macOS remembers privacy answers (TCC) for an app's
+  designated requirement. An ad hoc signature's requirement is the build's hash, so every new
+  build looked like a new app: macOS forgot Calendar and the other permissions, and scheduled
+  tasks failed until the user allowed access again. Several copies with the same bundle ID
+  (an old Debug build, the installed app) also took the one TCC entry from each other. So
+  `scripts/build-app.sh` (and `release.sh` without `TEAM_ID`) signs with the first "Apple
+  Development" certificate in the keychain, whose requirement (bundle ID plus certificate name
+  and Apple's development anchor) stays the same across builds. `SIGN_IDENTITY` picks another
+  certificate, or `-` for ad hoc (CI has no certificate and builds ad hoc). Local builds get no
+  secure timestamp (`--timestamp=none`), so building stays offline. Notarized releases use the
+  Developer ID certificate as before.
 - **Entitlements** (`App/Config/PersonalAI.entitlements`), all for reading personal data and
   each still gated by a macOS privacy prompt and by Personal AI's own per-conversation
   approval:
@@ -237,8 +257,9 @@ The script:
 4. Builds `build/Personal AI <version>.dmg` (the app and a link to Applications), signs it,
    notarizes and staples it, and checks it with `stapler validate` and `spctl`.
 
-Without `TEAM_ID` it builds an ad hoc signed DMG for testing on the same Mac (other Macs
-refuse to open it). To check a notarized build on another Mac:
+Without `TEAM_ID` it builds a DMG for testing on the same Mac, signed with the developer's
+Apple Development certificate if there is one, otherwise ad hoc (other Macs refuse to open
+it: it isn't notarized). To check a notarized build on another Mac:
 
 ```bash
 spctl --assess --type execute --verbose=2 "/Applications/Personal AI.app"

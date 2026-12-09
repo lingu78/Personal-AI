@@ -14,7 +14,7 @@ what is unverified, and `docs/SECURITY.md` for the threat model.
 open App/PersonalAI.xcodeproj                 # the app; Run in Xcode (scheme "Personal AI")
 swift test                                    # core + store tests (also run on Linux)
 swift test --filter PermissionEngineTests     # one test class
-scripts/build-app.sh [Debug|Release]          # "build/Personal AI.app", ad hoc + Hardened Runtime
+scripts/build-app.sh [Debug|Release]          # "build/Personal AI.app", Hardened Runtime, Apple Development cert if any
 scripts/release.sh                            # signed, notarized DMG (see docs/SECURITY.md)
 scripts/update-strings.sh                     # collect UI strings into Localizable.xcstrings
 scripts/run-eval.sh --mock                    # build localagent-eval and validate the harness

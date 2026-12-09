@@ -1,5 +1,6 @@
 import AppKit
 import LocalAgentCore
+import LocalAgentPersonalData
 import ServiceManagement
 import SwiftUI
 
@@ -9,6 +10,9 @@ struct ScheduledTasksView: View {
     @Environment(AppModel.self) private var model
     @State private var editing: ScheduledTask?
     @State private var pendingDelete: ScheduledTask?
+    /// What macOS allows for the apps the tasks read.
+    @State private var macOSAccess: [PersonalDataSource: PersonalDataAccessStatus] = [:]
+    @State private var requestingAccess: PersonalDataSource?
 
     var body: some View {
         ScrollView {
@@ -34,7 +38,10 @@ struct ScheduledTasksView: View {
                     EmptyTasksView { editing = $0 }
                 } else {
                     ForEach(model.scheduledTasks) { task in
-                        ScheduledTaskCard(task: task, edit: { editing = task }, delete: { pendingDelete = task })
+                        ScheduledTaskCard(
+                            task: task, blockedSources: blockedSources(of: task), macOSAccess: macOSAccess,
+                            requestingAccess: requestingAccess, allowAccess: { source in Task { await allow(source) } },
+                            edit: { editing = task }, delete: { pendingDelete = task })
                     }
                 }
 
@@ -73,10 +80,40 @@ struct ScheduledTasksView: View {
             Text("The task stops running. Its conversation stays in the sidebar until you delete it.")
         }
         .task { await model.refreshNotificationStatus() }
+        .task(id: readSources) { await refreshMacOSAccess() }
+        // A run that just failed, or a task saved with a macOS prompt, may have changed the answer.
+        .onChange(of: model.runningScheduledTaskID) { Task { await refreshMacOSAccess() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refreshLoginItemStatus()
             Task { await model.refreshNotificationStatus() }
+            // The user may come back from System Settings with a changed answer.
+            Task { await refreshMacOSAccess() }
         }
+    }
+
+    /// The apps that active tasks read.
+    private var readSources: Set<PersonalDataSource> {
+        var sources: Set<PersonalDataSource> = []
+        for task in model.scheduledTasks where task.enabled {
+            if case .personalData(let read) = task.access { sources.formUnion(read) }
+        }
+        return sources
+    }
+
+    private func blockedSources(of task: ScheduledTask) -> [PersonalDataSource] {
+        guard task.enabled, case .personalData(let read) = task.access else { return [] }
+        return AppModel.sourcesMacOSBlocks(macOSAccess).filter(read.contains)
+    }
+
+    private func refreshMacOSAccess() async {
+        macOSAccess = await AppModel.macOSAccessStatuses(for: readSources)
+    }
+
+    private func allow(_ source: PersonalDataSource) async {
+        requestingAccess = source
+        macOSAccess[source] = await PersonalDataAccess.request(source)
+        requestingAccess = nil
+        NSApplication.shared.activate()
     }
 }
 
@@ -140,6 +177,11 @@ private struct EmptyTasksView: View {
 private struct ScheduledTaskCard: View {
     @Environment(AppModel.self) private var model
     let task: ScheduledTask
+    /// Apps the task reads that macOS doesn't allow right now: the task can't run until they are.
+    let blockedSources: [PersonalDataSource]
+    let macOSAccess: [PersonalDataSource: PersonalDataAccessStatus]
+    let requestingAccess: PersonalDataSource?
+    let allowAccess: (PersonalDataSource) -> Void
     let edit: () -> Void
     let delete: () -> Void
 
@@ -172,6 +214,15 @@ private struct ScheduledTaskCard: View {
                 .help(task.enabled ? String(localized: "Pause this task") : String(localized: "Turn this task back on"))
             }
 
+            if !blockedSources.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(blockedSources) { source in
+                        accessWarning(for: source)
+                    }
+                }
+                .padding(.leading, 40)
+            }
+
             status
                 .padding(.leading, 40)
 
@@ -195,6 +246,41 @@ private struct ScheduledTaskCard: View {
         }
         .padding(16)
         .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .contain)
+    }
+
+    /// macOS asks only once per app. Before it has asked, "Allow Access…" shows its prompt; after a
+    /// "Don't Allow", only System Settings can change the answer.
+    private func accessWarning(for source: PersonalDataSource) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Label {
+                Text("macOS doesn't let Personal AI read \(source.friendlyName), so this task can't run.")
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+            }
+            Spacer(minLength: 8)
+            if requestingAccess == source {
+                ProgressView().controlSize(.small)
+            } else if macOSAccess[source] == .notDetermined {
+                Button("Allow Access…") { allowAccess(source) }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+                    .help(
+                        source == .mail || source == .notes
+                            ? String(localized: "Opens \(source.friendlyName) so macOS can ask you.")
+                            : String(localized: "macOS asks you whether Personal AI may read \(source.friendlyName)."))
+            } else {
+                Button("Open System Settings") {
+                    if let url = PersonalDataAccess.settingsURL(source) { NSWorkspace.shared.open(url) }
+                }
+                .buttonStyle(.glass)
+                .controlSize(.small)
+                .help("Turn on Personal AI under Privacy & Security")
+            }
+        }
+        .font(.callout)
         .accessibilityElement(children: .contain)
     }
 

@@ -8,8 +8,9 @@
 #       Gatekeeper warnings.
 #
 #   scripts/release.sh
-#       Without TEAM_ID: an ad hoc signed DMG for testing on this Mac. Other Macs refuse to open
-#       it (it isn't notarized).
+#       Without TEAM_ID: a DMG for testing on this Mac, signed like scripts/build-app.sh does
+#       (your Apple Development certificate if you have one, so macOS keeps your privacy answers
+#       across builds; otherwise ad hoc). Other Macs refuse to open it (it isn't notarized).
 #
 # One-time setup, done by you because it needs your Apple account (see docs/SECURITY.md):
 #   1. Xcode → Settings → Accounts: add your Apple ID, then Manage Certificates → + →
@@ -34,7 +35,7 @@ rm -rf "$WORK"
 mkdir -p "$WORK"
 
 if [ -z "$TEAM_ID" ]; then
-  echo "TEAM_ID is not set: building an ad hoc signed DMG for this Mac only."
+  echo "TEAM_ID is not set: building a DMG for this Mac only (not notarized)."
   scripts/build-app.sh Release
   APP="$WORK/$APP_NAME"
   ditto "$OUT/$APP_NAME" "$APP"
@@ -117,5 +118,5 @@ if [ -n "$TEAM_ID" ]; then
   echo "Done: $DMG (signed and notarized)"
 else
   hdiutil verify "$DMG" >/dev/null
-  echo "Done: $DMG (ad hoc, for this Mac only)"
+  echo "Done: $DMG (for this Mac only, not notarized)"
 fi
