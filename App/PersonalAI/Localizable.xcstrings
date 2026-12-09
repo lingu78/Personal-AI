@@ -2656,6 +2656,16 @@
         }
       }
     },
+    "Personal AI didn't write an answer. Try again, or ask in another way.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal AI skrev inget svar. Försök igen, eller fråga på ett annat sätt."
+          }
+        }
+      }
+    },
     "Personal AI does these by itself at the times you choose and sends you a notification with the answer. A task can either read your information or use websites, never both, and it can't change anything.": {
       "localizations": {
         "sv": {
@@ -3996,6 +4006,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI:n körs på den här datorn. Dina frågor, filer och mejl skickas aldrig till någon server."
+          }
+        }
+      }
+    },
+    "The answer reached its length limit before Personal AI wrote anything. Try again, or turn off “Let the model think before answering” in Settings → Advanced.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaret nådde sin längdgräns innan Personal AI hann skriva något. Försök igen, eller stäng av ”Låt modellen tänka innan den svarar” under Inställningar → Avancerat."
           }
         }
       }

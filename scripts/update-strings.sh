@@ -26,8 +26,8 @@ DATA="$DERIVED/Build/Intermediates.noindex/LocalAgent.build/Debug/LocalAgentUI-t
 args=()
 for file in "$DATA"/*.stringsdata; do
   case "$(basename "$file")" in
-    # Debug-only preview screens aren't shipped, so their sample texts aren't translated.
-    DebugPreview.stringsdata | ExtractedAppShortcutsMetadata.stringsdata) ;;
+    # Debug-only preview screens and the scripted demo aren't shipped, so their sample texts aren't translated.
+    DebugPreview.stringsdata | DebugDemo.stringsdata | ExtractedAppShortcutsMetadata.stringsdata) ;;
     *) args+=(--stringsdata "$file") ;;
   esac
 done

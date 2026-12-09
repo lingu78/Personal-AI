@@ -37,7 +37,9 @@ struct MessageView: View {
                     .buttonStyle(.borderless)
                     .labelStyle(.iconOnly)
                     .foregroundStyle(.secondary)
-                    .opacity(hovering ? 1 : 0)
+                    // Always laid out, so the transcript doesn't jump when an answer finishes.
+                    .opacity(hovering && !session.isRunning ? 1 : 0)
+                    .disabled(session.isRunning)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -60,9 +62,18 @@ struct MessageView: View {
                         }
                     }
                 }
-                if !message.content.isEmpty {
+                let noAnswer = message.content.isEmpty && message.toolCalls.isEmpty && isLastAssistantMessage
+                if noAnswer {
+                    Label(noAnswerText, systemImage: "text.bubble")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !message.content.isEmpty || noAnswer {
                     HStack(spacing: 2) {
-                        CopyButton(text: message.content)
+                        if !message.content.isEmpty {
+                            CopyButton(text: message.content)
+                        }
                         if isLastAssistantMessage {
                             Button {
                                 onRegenerate()
@@ -86,9 +97,18 @@ struct MessageView: View {
             EmptyView()
         }
     }
+
+    /// Shown when a turn ended without an answer (the model only thought, or was cut off).
+    private var noAnswerText: String {
+        if stored.stats?.stopReason.lowercased().contains("length") == true {
+            return String(localized: "The answer reached its length limit before Personal AI wrote anything. Try again, or turn off “Let the model think before answering” in Settings → Advanced.")
+        }
+        return String(localized: "Personal AI didn't write an answer. Try again, or ask in another way.")
+    }
 }
 
-/// The turn being generated: reasoning, streamed text and running tool calls.
+/// The generation in progress: its reasoning and streamed text. Running tool calls are shown in
+/// the message that asked for them (`MessageView`), which is already in the transcript.
 struct LiveTurnView: View {
     let session: ChatSession
 
@@ -99,13 +119,6 @@ struct LiveTurnView: View {
             }
             if !session.streamingText.isEmpty {
                 MarkdownText(text: session.streamingText)
-            }
-            if !session.liveToolCalls.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(session.liveToolCalls) { record in
-                        ToolActivityRow(record: record)
-                    }
-                }
             }
             if session.streamingText.isEmpty && session.streamingReasoning.isEmpty && session.liveToolCalls.isEmpty {
                 HStack(spacing: 8) {
@@ -124,6 +137,19 @@ struct ReasoningView: View {
     let text: String
     let isStreaming: Bool
     @State private var expanded = false
+
+    /// The last words of `text` on one line without Markdown marks, for the preview while thinking.
+    static func tail(of text: String, characters: Int = 220) -> String {
+        var plain = text
+        for mark in ["**", "__", "`", "|"] { plain = plain.replacingOccurrences(of: mark, with: mark == "|" ? " " : "") }
+        let words = plain.split(whereSeparator: \.isWhitespace).filter { word in
+            // Heading marks, list bullets and table rules (`---`, `:--`) carry no words.
+            !word.allSatisfy { "#-:*>".contains($0) }
+        }
+        let flat = words.joined(separator: " ")
+        guard flat.count > characters else { return flat }
+        return "…" + flat.suffix(characters).drop { !$0.isWhitespace }.trimmingCharacters(in: .whitespaces)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -150,6 +176,21 @@ struct ReasoningView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(isStreaming ? String(localized: "Thinking") : String(localized: "Reasoning"))
             .accessibilityValue(expanded ? String(localized: "Shown") : String(localized: "Hidden"))
+            if isStreaming && !expanded {
+                // The latest words, so a long think visibly moves (and an answer the model writes
+                // inside its thinking isn't hidden until the end).
+                Text(Self.tail(of: text))
+                    .font(.callout)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(2)
+                    .truncationMode(.head)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 12)
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(.quaternary).frame(width: 3)
+                    }
+                    .accessibilityHidden(true)
+            }
             if expanded {
                 Text(text)
                     .font(.callout)

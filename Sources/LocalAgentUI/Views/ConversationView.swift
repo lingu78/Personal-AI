@@ -236,7 +236,7 @@ struct TranscriptView: View {
                     ForEach(session.visibleMessages) { stored in
                         MessageView(
                             stored: stored, session: session,
-                            isLastUserMessage: stored.id == session.lastUserMessage?.id && !session.isRunning,
+                            isLastUserMessage: stored.id == session.lastUserMessage?.id,
                             isLastAssistantMessage: stored.id == lastAssistantID,
                             onEdit: onEditLast,
                             onRegenerate: { model.regenerate(session) })
@@ -267,6 +267,8 @@ struct TranscriptView: View {
                 withAnimation { proxy.scrollTo("bottom", anchor: .bottom) }
             }
             .onChange(of: session.liveToolCalls.count) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
+            .onChange(of: session.streamingReasoning.isEmpty) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
+            .onChange(of: session.isRunning) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
             .onAppear { proxy.scrollTo("bottom", anchor: .bottom) }
         }
     }

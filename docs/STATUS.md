@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-09.
 
 ## The most important fact
 
@@ -9,7 +9,7 @@ The code was written in a Linux container without a Swift toolchain. It was firs
 a Mac on 2026-12-04 (details below). Since then it became **Personal AI**: an Xcode app
 project, a Liquid Glass design, read access to Mail, Calendar, Contacts, Reminders and Notes,
 Swedish and English, a DMG release script, scheduled tasks and a 15-model library. All targets build with
-`xcodebuild`, all 161 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
+`xcodebuild`, all 163 unit tests pass, and `scripts/run-eval.sh --mock` passes 9 of 9. The app downloads and loads
 a model and answers. What needs a person is listed in "Personal AI: what a person must
 check" below; the older manual checklist and the model evaluation are still open too.
 
@@ -61,6 +61,36 @@ glass layers and sheets.
 - [ ] **Release:** after the one-time setup in README → "Make a DMG for other people", run
       `TEAM_ID=… scripts/release.sh`, open the DMG on another Mac, drag the app to
       Applications and open it without a Gatekeeper warning.
+
+## Personal AI: chat view fixes (2026-12-09)
+
+From two screenshots of a "väder i oslo" conversation with Qwen3.5 4B:
+- **An answer left inside the thinking is shown as the answer.** After the web results
+  the model never closed its thinking, so the whole answer arrived as reasoning and the chat
+  showed only "Show Reasoning". `AgentLoop` now moves reasoning to the answer when a
+  generation stops by itself with no text and no tool call. A generation cut off by the token
+  limit keeps it as reasoning. Tests: `AgentLoopTests`.
+- **A running tool call was shown twice**, once in its message and once more below it, so
+  the transcript looked doubled while a page loaded. `LiveTurnView` now shows only the
+  thinking and text being written; tool rows live in their message.
+- **While the model thinks**, the last words show faintly under "Thinking…" without
+  Markdown marks. A long think visibly moves, and an answer written inside the thinking is
+  not hidden until the end.
+- **A turn that ends without an answer says so**, with Try Again. At the length limit it
+  suggests turning off "Let the model think".
+- **The transcript no longer jumps when an answer finishes.** The Copy and Edit buttons
+  under the last question used to appear only after the run, which pushed everything down.
+- **Debug:** `PERSONAL_AI_DEMO=1` (with `CFFIXED_USER_HOME` set to a throwaway folder) plays
+  a scripted conversation with `MockEngine`, so the live transcript can be captured with
+  `PERSONAL_AI_SNAPSHOT`. `PERSONAL_AI_DEMO_MODE=workspace` and
+  `PERSONAL_AI_DEMO_APPROVE_AFTER=2` add an approval window; `PERSONAL_AI_DEMO=no-answer`
+  ends without an answer.
+- **Not reproduced:** in the second screenshot the whole window content, sidebar included,
+  sat about 200 points too high, under the window buttons, while yr.no was being opened.
+  Captures of the same sequence, including the approval window, show no shift. If it happens
+  again, note what was on screen just before (an approval window, a resize, a second display).
+- The self-captures don't draw the sidebar's rows (Scheduled Tasks, conversations); that is a
+  capture gap, not a change.
 
 ## Personal AI: more models (2026-12-07)
 

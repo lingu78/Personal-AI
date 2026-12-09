@@ -112,6 +112,19 @@ public struct AgentLoop: Sendable {
         return prompt
     }
 
+    /// Whether a finished generation put its whole answer in the reasoning: no text, no tool call,
+    /// and it stopped on its own. A generation cut off by the token limit is still thinking, so its
+    /// reasoning stays reasoning.
+    static func answerIsInReasoning(
+        text: String, reasoning: String, calls: [AgentToolCall], malformed: [String], stopReason: String
+    ) -> Bool {
+        let stop = stopReason.lowercased()
+        return calls.isEmpty && malformed.isEmpty
+            && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !reasoning.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !stop.contains("length") && !stop.contains("max") && !stop.contains("cancel")
+    }
+
     private func loop(_ request: AgentRequest, _ out: AsyncThrowingStream<AgentEvent, Error>.Continuation) async throws {
         var history = request.history.filter { $0.role != .system }
         var permissionContext = request.permissionContext
@@ -131,6 +144,7 @@ public struct AgentLoop: Sendable {
             var reasoning = ""
             var calls: [AgentToolCall] = []
             var malformed: [String] = []
+            var stopReason = ""
             let stream = await engine.generate(messages: messages, tools: tools, options: request.options)
             for try await event in stream {
                 switch event {
@@ -146,11 +160,18 @@ public struct AgentLoop: Sendable {
                     malformed.append(raw)
                     out.yield(.malformedToolCall(raw))
                 case .stats(let stats):
+                    stopReason = stats.stopReason
                     out.yield(.stats(stats))
                 }
             }
 
             if !request.agentMode { calls = [] }
+            if Self.answerIsInReasoning(text: text, reasoning: reasoning, calls: calls, malformed: malformed, stopReason: stopReason) {
+                // The model finished without closing its thinking (seen with Qwen3.5 after tool results),
+                // so the whole answer arrived as reasoning. Show it as the answer.
+                text = reasoning
+                reasoning = ""
+            }
             var assistant = ChatMessage.assistant(text.trimmingCharacters(in: .whitespacesAndNewlines), toolCalls: calls)
             assistant.reasoning = reasoning.isEmpty ? nil : reasoning
             history.append(assistant)
