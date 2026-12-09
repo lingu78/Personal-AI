@@ -106,6 +106,21 @@ glass layers and sheets.
   - **Known gap:** the database has no busy timeout, so a write that meets one from the
     other copy fails at once. If that write is the one that records a run's start, the task
     can run again at the next check. The tests above didn't hit it.
+- **Access lasts while the task is active (2026-12-09).** Personal AI never asked again during
+  runs (a task's apps are approved by the task itself), but macOS did: the audit log showed the
+  morning calendar task failing with "macOS has not given Personal AI access to Calendar" on
+  7, 8 and 9 December and working after the user allowed it again. Cause: every local build was
+  signed ad hoc, macOS keys its privacy answers to the signature, and an ad hoc signature
+  changes with every build (and an old Debug copy with the same bundle ID took the permission
+  back and forth). Fixes: `scripts/build-app.sh` and `release.sh` (without `TEAM_ID`) sign with
+  the Apple Development certificate when there is one, so the identity stays the same across
+  builds; saving a task shows macOS's prompt for its apps; a run first checks what macOS allows
+  and, if an app is blocked, stops at once with a notification that opens Scheduled Tasks,
+  whose card names the blocked app with "Allow Access…" or "Open System Settings". Test:
+  `testApprovedAppsStayApprovedForEveryRun` (three runs of one Mail and Calendar task, no
+  approval asked). Checked: a build signed with the certificate passes `codesign --verify
+  --strict` and has a certificate-based designated requirement. **Not verified yet:** that
+  macOS keeps Calendar access across two builds and a morning run on the user's Mac.
 
 ## Personal AI: design (2026-12-04)
 

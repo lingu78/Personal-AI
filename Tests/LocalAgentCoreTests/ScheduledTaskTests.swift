@@ -375,6 +375,23 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertTrue(prompts.first?.last?.content.contains("Summarize today.") == true)
     }
 
+    /// The user approves a task's apps once, when the task is created. Every later run reads them
+    /// without asking again, for as long as the task exists.
+    func testApprovedAppsStayApprovedForEveryRun() async throws {
+        let data = MockPersonalDataProvider()
+        let full = ToolRegistry.builtIn(personalData: data, scheduler: RecordingScheduler())
+        let morning = task(.personalData([.mail, .calendar]))
+        for _ in 1...3 {
+            let result = try await run(
+                morning, script: [call("mail_search", #"{"query": "invoice"}"#), call("calendar_events", "{}"), "Done."],
+                registry: full)
+            XCTAssertEqual(records(result.events).map(\.status), [.succeeded, .succeeded])
+            XCTAssertTrue(result.approver.requests.isEmpty, "a scheduled run never asks again")
+            XCTAssertFalse(result.audit.contains { $0.outcome == .deniedByPolicy })
+        }
+        XCTAssertEqual(data.mailQueries.count, 3)
+    }
+
     /// Even if a run somehow had every tool, anything that would ask is denied by policy, without
     /// asking anybody: no writes, no commands, no apps that weren't chosen.
     func testEverythingThatWouldAskIsDeniedByPolicy() async throws {

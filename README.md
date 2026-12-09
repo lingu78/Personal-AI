@@ -82,8 +82,9 @@ Open the project and run the **Personal AI** scheme:
 open App/PersonalAI.xcodeproj
 ```
 
-Or build `build/Personal AI.app` from the command line (signed ad hoc with the Hardened
-Runtime):
+Or build `build/Personal AI.app` from the command line (with the Hardened Runtime, signed with
+your Apple Development certificate if you have one, so macOS keeps your privacy answers across
+builds; otherwise ad hoc):
 
 ```bash
 scripts/build-app.sh Release
@@ -127,8 +128,8 @@ Then build, sign, notarize and staple:
 TEAM_ID=<TEAM_ID> scripts/release.sh
 ```
 
-The result is `build/Personal AI <version>.dmg`. Without `TEAM_ID` the script makes an ad hoc
-signed DMG that only opens on your own Mac. Details are in
+The result is `build/Personal AI <version>.dmg`. Without `TEAM_ID` the script makes a DMG that
+only opens on your own Mac (signed like `scripts/build-app.sh`, not notarized). Details are in
 [docs/SECURITY.md](docs/SECURITY.md#notarization-distribution-outside-the-app-store).
 
 ## Local server for developers
