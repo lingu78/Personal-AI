@@ -1,5 +1,5 @@
 #if DEBUG
-import Foundation
+import AppKit
 import LocalAgentCore
 
 /// Debug builds only: `PERSONAL_AI_DEMO=1` plays a scripted conversation with `MockEngine` (no
@@ -11,6 +11,14 @@ import LocalAgentCore
 /// approval; `PERSONAL_AI_DEMO_APPROVE_AFTER=<seconds>` then answers Allow Once after that long,
 /// so the approval window and what follows it can be captured too.
 ///
+/// `PERSONAL_AI_DEMO=long` streams an answer much taller than the window instead, so the transcript
+/// has to scroll while it is written. `PERSONAL_AI_DEMO_CONVERSATIONS=<n>` adds n older
+/// conversations to the sidebar first. `PERSONAL_AI_DEMO_TYPE_AFTER=<seconds>` types a message
+/// into the message field, one character at a time, from that long after launch (as if the user
+/// starts on the next question while the answer is written). `PERSONAL_AI_DEMO_TAINT_AFTER=<seconds>`
+/// marks the turn as having read web content at that time, which shows the notice above the
+/// message field (as a real `fetch_url` does, without any network access).
+///
 /// It only runs with `CFFIXED_USER_HOME` set to a throwaway folder, so it never touches the real
 /// conversations, settings or audit log.
 enum DebugDemo {
@@ -21,8 +29,11 @@ enum DebugDemo {
 
     /// `PERSONAL_AI_DEMO=no-answer` ends the turn without any answer instead.
     static func engine() -> MockEngine {
-        let noAnswer = ProcessInfo.processInfo.environment["PERSONAL_AI_DEMO"] == "no-answer"
-        return MockEngine(script: noAnswer ? [script[0], ""] : script, chunkDelayNanoseconds: 40_000_000)
+        switch ProcessInfo.processInfo.environment["PERSONAL_AI_DEMO"] {
+        case "no-answer": return MockEngine(script: [script[0], ""], chunkDelayNanoseconds: 40_000_000)
+        case "long": return MockEngine(script: [script[0], longAnswer], chunkDelayNanoseconds: 30_000_000)
+        default: return MockEngine(script: script, chunkDelayNanoseconds: 40_000_000)
+        }
     }
 
     static let prompt = "What's the weather in Oslo, and what do my notes say?"
@@ -48,7 +59,35 @@ enum DebugDemo {
         """,
     ]
 
+    /// A normal (closed) think, then an answer two weeks long, taller than the window.
+    static var longAnswer: String {
+        let days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        var answer = "<think>The notes say to bring a coat. Now the week in Oslo.</think>Here is the week in Oslo.\n\n"
+        for (index, day) in (days + days.map { "Next \($0)" }).enumerated() {
+            answer += "**\(day):** \(index % 2 == 0 ? "Light sleet in the morning, then cloudy" : "Clear sky and calm"), "
+            answer += "\(1 - index) °C during the day and \(-3 - index) °C at night. "
+            answer += "The wind comes from the north-west at \(2 + index) m/s.\n\n"
+        }
+        answer += "**Your notes:** “Oslo: bring a warm coat and gloves.”\n\n"
+        answer += "It gets colder every day, so the coat is a good idea. Gloves too: from Thursday the nights are well below zero, "
+        answer += "and the wind makes it feel colder than the thermometer says."
+        return answer
+    }
+
+    static let typedText = "And in Bergen?"
+
     static let notes = "Oslo: bring a warm coat and gloves.\n"
+
+    /// Types `typedText` into the focused text field of the main window, one character at a time,
+    /// the way key presses reach it.
+    @MainActor
+    static func typeIntoFocusedField() async {
+        for character in typedText {
+            let window = NSApplication.shared.windows.first { $0.isVisible && $0.firstResponder is NSTextView }
+            (window?.firstResponder as? NSTextView)?.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
+    }
 }
 
 extension AppModel {
@@ -59,9 +98,14 @@ extension AppModel {
         try? DebugDemo.notes.write(to: folder.appendingPathComponent("notes.txt"), atomically: true, encoding: .utf8)
         modelState = .loaded(LoadedModel(id: "demo", displayName: "Demo model (scripted)", directory: folder, contextLength: 32_768))
         showOnboarding = false
+        let environment = ProcessInfo.processInfo.environment
+        let older = Int(environment["PERSONAL_AI_DEMO_CONVERSATIONS"] ?? "") ?? 0
+        for index in 0..<older {
+            let conversation = newConversation()
+            rename(conversation.id, to: ["What's on my calendar today and tomorrow?", "Summarize the emails I received", "Calendar"][index % 3])
+        }
         let conversation = newConversation()
         guard let session = session(for: conversation.id) else { return }
-        let environment = ProcessInfo.processInfo.environment
         let mode = environment["PERSONAL_AI_DEMO_MODE"].flatMap(PermissionMode.init(rawValue:)) ?? .auto
         update(session) {
             $0.mode = mode
@@ -71,6 +115,18 @@ extension AppModel {
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             self?.send(DebugDemo.prompt, in: session)
+        }
+        if let taintAfter = environment["PERSONAL_AI_DEMO_TAINT_AFTER"].flatMap(Double.init) {
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(taintAfter * 1_000_000_000))
+                session.turnTainted = true
+            }
+        }
+        if let typeAfter = environment["PERSONAL_AI_DEMO_TYPE_AFTER"].flatMap(Double.init) {
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(typeAfter * 1_000_000_000))
+                await DebugDemo.typeIntoFocusedField()
+            }
         }
         if let approveAfter = environment["PERSONAL_AI_DEMO_APPROVE_AFTER"].flatMap(Double.init) {
             Task { [weak self] in

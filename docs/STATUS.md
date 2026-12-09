@@ -85,12 +85,22 @@ From two screenshots of a "väder i oslo" conversation with Qwen3.5 4B:
   `PERSONAL_AI_SNAPSHOT`. `PERSONAL_AI_DEMO_MODE=workspace` and
   `PERSONAL_AI_DEMO_APPROVE_AFTER=2` add an approval window; `PERSONAL_AI_DEMO=no-answer`
   ends without an answer.
-- **Not reproduced:** in the second screenshot the whole window content, sidebar included,
-  sat about 200 points too high, under the window buttons, while yr.no was being opened.
-  Captures of the same sequence, including the approval window, show no shift. If it happens
-  again, note what was on screen just before (an approval window, a resize, a second display).
-- The self-captures don't draw the sidebar's rows (Scheduled Tasks, conversations); that is a
-  capture gap, not a change.
+- **The window content no longer moves up under the toolbar.** While the yellow notice "Content
+  from the internet was read…" was shown (after `fetch_url`), the whole content, sidebar
+  included, sat too high: rows under the window buttons, the search field gone, the answer
+  squeezed to the top. The notice's text had `.fixedSize(horizontal: false, vertical: true)`;
+  it sits outside the transcript's scroll view, so it counts toward the window's minimum
+  size, which SwiftUI measures at a narrow width. That asked for more height than the screen
+  has (1,431 points in a 949-point window in the demo), and the extra went above the window's
+  top edge. The fixed size is gone; the notice still shows its whole text.
+- **Debug:** `PERSONAL_AI_DEMO=long` streams an answer taller than the window,
+  `PERSONAL_AI_DEMO_TAINT_AFTER=<s>` shows that notice, `PERSONAL_AI_DEMO_TYPE_AFTER=<s>` types
+  in the message field and `PERSONAL_AI_DEMO_CONVERSATIONS=<n>` fills the sidebar.
+  `PERSONAL_AI_SNAPSHOT_COUNT` and `PERSONAL_AI_SNAPSHOT_EVERY` take a series of captures, and
+  the view list now includes scroll positions (`bounds=`).
+- The self-captures don't draw the sidebar's rows (Scheduled Tasks, conversations), and
+  while the notice is shown they don't draw the conversation either; those are capture gaps,
+  not changes. The view list (`window-0-views.txt`) still has the real frames.
 
 ## Personal AI: more models (2026-12-07)
 

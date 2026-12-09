@@ -32,13 +32,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #if DEBUG
     /// Debug builds only: `PERSONAL_AI_SNAPSHOT=/some/dir` writes a PNG of each window after a
     /// few seconds (the app draws its own windows, so no screen recording permission is needed).
-    /// Used to check the design from the command line.
+    /// Used to check the design from the command line. With `PERSONAL_AI_SNAPSHOT_COUNT=<n>` and
+    /// `PERSONAL_AI_SNAPSHOT_EVERY=<seconds>` it takes n captures, each in its own `shot-<i>` folder.
     private func writeSnapshotsIfAsked() {
-        guard let directory = ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT"], directory.hasPrefix("/") else {
+        let environment = ProcessInfo.processInfo.environment
+        guard let directory = environment["PERSONAL_AI_SNAPSHOT"], directory.hasPrefix("/") else {
             return
         }
-        let delay = Double(ProcessInfo.processInfo.environment["PERSONAL_AI_SNAPSHOT_DELAY"] ?? "") ?? 4
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+        let delay = Double(environment["PERSONAL_AI_SNAPSHOT_DELAY"] ?? "") ?? 4
+        let count = max(Int(environment["PERSONAL_AI_SNAPSHOT_COUNT"] ?? "") ?? 1, 1)
+        let every = Double(environment["PERSONAL_AI_SNAPSHOT_EVERY"] ?? "") ?? 1
+        for shot in 0..<count {
+            let folder = count == 1 ? directory : (directory as NSString).appendingPathComponent(String(format: "shot-%02d", shot))
+            try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay + Double(shot) * every) {
+                Self.writeSnapshot(to: folder)
+            }
+        }
+    }
+
+    private static func writeSnapshot(to directory: String) {
+        do {
             let summary = NSApplication.shared.windows.map { "\(type(of: $0)) visible=\($0.isVisible) \($0.frame)" }
             try? summary.joined(separator: "\n").write(
                 to: URL(fileURLWithPath: directory).appendingPathComponent("windows.txt"), atomically: true, encoding: .utf8)
@@ -55,7 +69,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let root = window.contentView?.superview {
                     var lines: [String] = []
                     func walk(_ view: NSView, _ depth: Int) {
-                        lines.append(String(repeating: "  ", count: depth) + "\(type(of: view)) \(view.frame) hidden=\(view.isHidden) alpha=\(view.alphaValue)")
+                        // A bounds origin other than zero is a scroll position (clip views).
+                        let bounds = view.bounds.origin == .zero ? "" : " bounds=\(view.bounds)"
+                        lines.append(String(repeating: "  ", count: depth) + "\(type(of: view)) \(view.frame)\(bounds) hidden=\(view.isHidden) alpha=\(view.alphaValue)")
                         for subview in view.subviews { walk(subview, depth + 1) }
                     }
                     walk(root, 0)

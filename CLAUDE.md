@@ -127,6 +127,10 @@ tests pass.
   English (audit log, model-facing text); `Views/Presentation.swift` maps it to UI wording.
 - UI: every control needs an accessibility label when its text isn't self-explanatory. Use
   semantic colors so dark mode works. Keyboard shortcuts for primary actions.
+- In the main window, text outside a scroll view (the message field area, the sidebar's bottom
+  bar, toolbars) must not use `.fixedSize(horizontal: false, vertical: true)`: it raises the
+  window's minimum height, and on a full-height window the content then moves up under the
+  toolbar. Inside scroll views, sheets and popovers it is fine.
 - Errors shown to users say what happened and what to do; errors returned to the model say
   how to fix the call.
 - Update `docs/STATUS.md` when a milestone item changes state. Report eval results as

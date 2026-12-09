@@ -286,10 +286,13 @@ struct NoticeBanner: View {
             Image(systemName: symbol)
                 .foregroundStyle(tint)
                 .accessibilityHidden(true)
+            // No `fixedSize` here: the banner sits outside the transcript's scroll view, so its
+            // height counts toward the window's minimum size. Measured at the narrow width used
+            // for that, a fixed-height text asked for more height than the screen has, and the
+            // whole window content moved up under the toolbar while the banner was shown.
             Text(text)
                 .font(.callout)
                 .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if let onDismiss {
                 Button {
