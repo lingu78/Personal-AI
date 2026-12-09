@@ -236,7 +236,7 @@ struct TranscriptView: View {
                     ForEach(session.visibleMessages) { stored in
                         MessageView(
                             stored: stored, session: session,
-                            isLastUserMessage: stored.id == session.lastUserMessage?.id && !session.isRunning,
+                            isLastUserMessage: stored.id == session.lastUserMessage?.id,
                             isLastAssistantMessage: stored.id == lastAssistantID,
                             onEdit: onEditLast,
                             onRegenerate: { model.regenerate(session) })
@@ -267,6 +267,8 @@ struct TranscriptView: View {
                 withAnimation { proxy.scrollTo("bottom", anchor: .bottom) }
             }
             .onChange(of: session.liveToolCalls.count) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
+            .onChange(of: session.streamingReasoning.isEmpty) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
+            .onChange(of: session.isRunning) { _, _ in proxy.scrollTo("bottom", anchor: .bottom) }
             .onAppear { proxy.scrollTo("bottom", anchor: .bottom) }
         }
     }
@@ -284,10 +286,13 @@ struct NoticeBanner: View {
             Image(systemName: symbol)
                 .foregroundStyle(tint)
                 .accessibilityHidden(true)
+            // No `fixedSize` here: the banner sits outside the transcript's scroll view, so its
+            // height counts toward the window's minimum size. Measured at the narrow width used
+            // for that, a fixed-height text asked for more height than the screen has, and the
+            // whole window content moved up under the toolbar while the banner was shown.
             Text(text)
                 .font(.callout)
                 .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if let onDismiss {
                 Button {

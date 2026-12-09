@@ -233,6 +233,41 @@ final class AgentLoopTests: XCTestCase {
         XCTAssertEqual(finishReason(events), .completed)
     }
 
+    func assistantMessages(_ events: [AgentEvent]) -> [ChatMessage] {
+        events.compactMap { if case .assistantMessage(let message) = $0 { return message } else { return nil } }
+    }
+
+    /// Qwen3.5 sometimes answers after tool results without closing its `<think>` block.
+    func testAnAnswerLeftInTheReasoningBecomesTheAnswer() async throws {
+        let approver = RecordingApprover { _ in .allowOnce }
+        let (events, _, _) = try await run(
+            script: [
+                "<think>I should look first.</think>" + call("list_dir", #"{"path": "."}"#),
+                "<think>The folder is empty.\n\n**Answer:** there are no files.",
+            ],
+            mode: .auto, approver: approver)
+        let messages = assistantMessages(events)
+        XCTAssertEqual(messages.count, 2)
+        XCTAssertEqual(messages[0].reasoning, "I should look first.", "reasoning next to a tool call stays reasoning")
+        XCTAssertEqual(messages[0].content, "")
+        XCTAssertEqual(messages[1].content, "The folder is empty.\n\n**Answer:** there are no files.")
+        XCTAssertNil(messages[1].reasoning)
+        XCTAssertEqual(finishReason(events), .completed)
+    }
+
+    func testReasoningCutOffByTheTokenLimitStaysReasoning() {
+        XCTAssertFalse(
+            AgentLoop.answerIsInReasoning(text: "", reasoning: "thought", calls: [], malformed: [], stopReason: "length"))
+        XCTAssertFalse(
+            AgentLoop.answerIsInReasoning(text: "", reasoning: "Let me", calls: [], malformed: [], stopReason: "cancelled"))
+        XCTAssertFalse(
+            AgentLoop.answerIsInReasoning(text: "Hi", reasoning: "greet", calls: [], malformed: [], stopReason: "stop"))
+        XCTAssertFalse(
+            AgentLoop.answerIsInReasoning(text: "", reasoning: "  \n", calls: [], malformed: [], stopReason: "stop"))
+        XCTAssertTrue(
+            AgentLoop.answerIsInReasoning(text: "", reasoning: "It is 1 °C.", calls: [], malformed: [], stopReason: "stop"))
+    }
+
     func testChatModeHasNoTools() async throws {
         let approver = RecordingApprover { _ in .allowOnce }
         let (events, _, engine) = try await run(

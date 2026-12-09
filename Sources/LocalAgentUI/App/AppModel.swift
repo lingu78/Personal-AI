@@ -25,7 +25,7 @@ enum ModelState: Equatable {
 final class AppModel {
     // Services
     let store: ConversationStore
-    let engine: MLXEngine
+    let engine: any InferenceEngine
     let registry: ToolRegistry
     let audit: FileAuditLog
     let approvals = ApprovalCenter()
@@ -99,7 +99,11 @@ final class AppModel {
         self.store = store
         let loadedSettings = (try? store.loadSettings()) ?? AppSettings()
         self.settings = loadedSettings
+        #if DEBUG
+        self.engine = DebugDemo.isRequested ? DebugDemo.engine() : MLXEngine(cacheLimitMB: loadedSettings.mlxCacheLimitMB)
+        #else
         self.engine = MLXEngine(cacheLimitMB: loadedSettings.mlxCacheLimitMB)
+        #endif
         let inbox = ScheduledTaskInbox()
         self.taskInbox = inbox
         self.registry = ToolRegistry.builtIn(personalData: MacPersonalDataProvider(), scheduler: inbox)
@@ -145,6 +149,7 @@ final class AppModel {
         }
         if environment["PERSONAL_AI_SHOW_ONBOARDING"] != nil { showOnboarding = true }
         if environment["PERSONAL_AI_SHOW_LIBRARY"] != nil { showModelLibrary = true }
+        if DebugDemo.isRequested { startDebugDemo() }
     }
     #endif
 
